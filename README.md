@@ -4,24 +4,39 @@
 
 [![CI](https://github.com/amirwf3-pixel/StrataLab/actions/workflows/ci.yml/badge.svg)](https://github.com/amirwf3-pixel/StrataLab/actions/workflows/ci.yml)
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![Latest release](https://img.shields.io/github/v/release/amirwf3-pixel/StrataLab?include_prereleases&label=release&color=yellow)](https://github.com/amirwf3-pixel/StrataLab/releases/tag/v0.1.0)
 
-> The CI workflow in `.github/workflows/ci.yml` is configured but has not yet run for this
-> repository, so the badge shows no status. Every result quoted in these documents was produced by
-> running the commands locally; none is presented as having been validated by GitHub Actions.
+A soil laboratory produces masses, sieve retentions and temperatures; engineering needs values
+that someone else can check. The arithmetic is the easy part. What is hard is knowing, for any
+number in a report, which observations produced it, in which units, by which formula, against
+which reference — and how far that reference has actually been verified.
 
-StrataLab turns raw soil laboratory observations into engineering values by a method that
-can be checked: every result is deterministic, every number is accompanied by the trace that
-produced it, and every calculation declares the reference it follows and how far that reference
-has actually been reviewed.
+StrataLab is built around that question. Calculations are deterministic: the same input always
+produces byte-identical output. Every result document carries the calculation trace (each
+intermediate quantity with its expression, value and unit), the echoed input, the declared units,
+the assumptions, the limitations, the citations with their review state, and a generated statement
+of the calculation basis that explicitly does not establish conformance with any standard. A
+reviewer can recompute the result from the document alone.
 
-It is deliberately small. It computes; it does not guess, does not "correct" your data, and
-does not involve machine learning in any number it produces.
+**Version 0.1.0 implements three procedures**, all through one command line:
+
+| Procedure | Identifier | Reference the arithmetic follows |
+| --- | --- | --- |
+| Gravimetric water content | `water_content` | ASTM D2216-19 (method identified) |
+| Specific gravity of soil solids | `specific_gravity` | ASTM D854-23 (method identified) |
+| Sieve-based particle size distribution | `particle_size_distribution` | ASTM D6913/D6913M-17(2025) (method identified) |
+
+What it deliberately does **not** do matters as much as what it does. Hydrometer (sedimentation)
+analysis, Atterberg limits and USCS classification are not implemented, so nothing here classifies a
+soil. No standard was read clause by clause, so no procedural requirement of one is implemented. No
+independent human review has been carried out, and no measured laboratory dataset is included. These
+are properties of the release, not disclaimers bolted onto it — they are recorded per procedure and
+rendered into every output. See [Status](#status) and [`DISCLAIMER.md`](DISCLAIMER.md).
 
 ## Status
 
-StrataLab is at **version 0.1.0**: an early implementation with three procedures — gravimetric
-water content, specific gravity of soil solids, and sieve-based particle size distribution. It is
-honest about that.
+StrataLab is at **version 0.1.0**, published as a pre-release:
+[`v0.1.0`](https://github.com/amirwf3-pixel/StrataLab/releases/tag/v0.1.0).
 
 | Procedure | Basis | Verification | Standard clauses |
 | --- | --- | --- | --- |
@@ -37,11 +52,11 @@ Atterberg limits or USCS classification: nothing in this release classifies a so
 
 `BENCHMARK_VERIFIED` means the implementation reproduces independently computed reference cases
 whose arithmetic and provenance are recorded in this repository. It does **not** mean a human has
-reviewed the code. No procedure in this release is marked `HUMAN_REVIEWED`, and none will be
-until a named person has reviewed it and left a record.
+reviewed the code. No procedure in this release is marked `HUMAN_REVIEWED`, and none will be until a
+named person has reviewed it and left a record.
 
-Three further statements hold for all three procedures, and none of them follows from a passing
-test run:
+Three further statements hold for all three procedures, and none of them follows from a passing test
+run:
 
 - **Standard clause review has not been carried out** (`not_reviewed`). A citation identifies the
   method the arithmetic follows; it does not mean the standard's procedural clauses were read or
@@ -51,6 +66,19 @@ test run:
 - **No experimental validation exists.** No measured laboratory dataset is in this repository; the
   reference cases are hand-computed or constructed, and agreement with them proves the arithmetic,
   not agreement with a laboratory.
+
+### Continuous integration
+
+The workflow in [`.github/workflows/ci.yml`](.github/workflows/ci.yml) examines every push. It
+passed on all three supported interpreters for the published release commit:
+
+**CI passed on Python 3.11, 3.12 and 3.13 for commit `073d2aa`.**
+
+Each job runs `ruff check`, `ruff format --check`, `mypy`, the full test suite with a coverage
+floor, a smoke test of the installed command line, and an isolated wheel build that asserts the
+packaged data files are present. The badge at the top of this page reports the current state of
+that workflow on `main`; a green badge is evidence about the test suite, not about any
+individual engineering result.
 
 ### Gradation is reported as a band, not a single curve
 
@@ -79,21 +107,35 @@ Withholding is not rejection: `status` stays `ok`, and the classification, curve
 indicators are all reported. A closed balance, or a mass-recovery percentage inside this project's
 own 1.0 % policy, cannot grant finality; only recorded verification can.
 
-**Read [`DISCLAIMER.md`](DISCLAIMER.md) before using any output.** StrataLab is a calculation aid.
-It is not certified, not accredited, and does not claim conformance with any standard.
-
 ## Install
 
-Python 3.11 or newer.
+Python 3.11 or newer, from source:
 
 ```bash
 git clone https://github.com/amirwf3-pixel/StrataLab.git
 cd StrataLab
-python -m venv .venv && . .venv/bin/activate
+python -m venv .venv
+. .venv/bin/activate
 pip install -e ".[dev]"
 ```
 
+The `dev` extra installs the same tools the automated checks use: `pytest`, `pytest-cov`, `ruff`,
+`mypy` and `hypothesis`.
+
 ## Use
+
+Every procedure takes a JSON input document and writes one JSON output document to standard output,
+or to a file with `--output`. List what is registered, and how far each procedure has been verified:
+
+```bash
+stratalab procedures
+```
+
+The listing shows each identifier, its version, its verification state and its clause-review state.
+Exit codes are `0` when a result is produced, `1` when the input is understood but rejected (no
+result is ever written), and `2` for unreadable input or an unknown command.
+
+### Water content
 
 Given a specimen with a container mass of 40.00 g, container plus moist specimen 115.00 g and
 container plus oven-dry specimen 100.00 g:
@@ -112,16 +154,11 @@ JSON
 stratalab calc water-content specimen.json
 ```
 
-The output document contains the value, the rounded reporting value, the full calculation trace,
-the assumptions, the limitations, the citations with their verification state, and a generated
-conformance statement. It is deterministic: the same input always produces byte-identical output.
-
-```
-stratalab procedures            # what is implemented, and how far it has been verified
-```
-
-Exit codes: `0` result produced, `1` input understood but rejected (no result is ever written),
-`2` unreadable input or unknown command.
+This specimen computes **25.0 %** water content (the rounded reporting value; the full-precision
+result is `24.999999999999996`). The output contains the value, the rounded reporting value, the
+full calculation trace, the assumptions, the limitations, the citations with their verification
+state, and the generated statement of calculation basis. It is deterministic: the same input
+always produces byte-identical output.
 
 ### Sieve-based particle size distribution
 
@@ -154,15 +191,24 @@ The specimen records 900 g retained on the sieves and 95 g in the pan, so 995 g 
 recovered and 0.50 % is not. The document reports that band rather than hiding it: at the No. 200
 sieve the passing percentage is `9.5` to `10.0`, and the characteristic sizes come out as `d10`
 `0.075`/`0.089 mm` and `d60` `8.46`/`8.56 mm` (lower bound / upper bound). The mass balance is
-classified `within_declared_criterion` against this project's own 1.0 % policy — a policy adopted
-by no one — and `engineering_finality.state` is `"withheld"`, as it is for every result in this
+classified `within_declared_criterion` against this project's own 1.0 % policy — a policy adopted by
+no one — and `engineering_finality.state` is `"withheld"`, as it is for every result in this
 release.
 
 ### Specific gravity
 
 The pycnometer procedure takes the route used (`method`: `oven_dry` or `moist`), the three masses
-and the test temperature in degrees Celsius; `tests/fixtures/sg_*.json` shows both routes, and
-`stratalab calc specific-gravity <input.json>` runs it.
+and the test temperature in degrees Celsius. `tests/fixtures/sg_oven_dry_g.json` and
+`tests/fixtures/sg_moist_g.json` show both routes:
+
+```bash
+stratalab calc specific-gravity tests/fixtures/sg_oven_dry_g.json --output specific-gravity.json
+```
+
+The density of water is computed over 0–40 °C rather than assumed to be 1000 kg/m³, a recorded
+temperature outside that interval is refused rather than extrapolated, and the result records the
+uncorrected value, the correction factor and both water densities so that the correction can be
+recomputed from the document alone.
 
 ### Units
 
@@ -172,8 +218,8 @@ converted, never rejected. Every mass is normalised to kilograms before arithmet
 conversion appears as an explicit step in the trace. Incompatible dimensions (`"m"`, `"K"`) are
 refused, and unrecognised unit strings are refused rather than guessed.
 
-Unit symbols follow the conventions of the unit library and are case sensitive: `g` is the gram,
-`G` is the gauss.
+Unit symbols follow the conventions of the unit library and are case sensitive: `g` is the gram, `G`
+is the gauss.
 
 Sieve openings are lengths and take a separate selector: `opening_unit` accepts `mm` (the default
 when the field is absent), `um`, `cm`, `m` and `in`. Masses and openings are declared separately, so
@@ -189,10 +235,10 @@ millimetres before the curve is built.
    Unusual but possible inputs produce a `WARNING` and a result. Nothing is silently clamped or
    corrected.
 3. **Rounding is presentation.** Values are computed in full double precision and rounded once, at
-   the boundary, half up on the decimal representation. Both are published: the full-precision result
-   and the rounded `reported_percent`. Because the former is an IEEE double it can carry binary
-   representation artefacts — 25 % may appear as `24.999999999999996` — which is a property of
-   floating point, not of the measurement. Publish the rounded value.
+   the boundary, half up on the decimal representation. Both are published: the full-precision
+   result and the rounded `reported_percent`. Because the former is an IEEE double it can carry
+   binary representation artefacts — 25 % may appear as `24.999999999999996` — which is a property
+   of floating point, not of the measurement. Publish the rounded value.
 4. **Traceability is enforced by the test suite.** A procedure cannot be registered without a
    complete contract, and every contract is checked for claim language the project is not entitled
    to use.
@@ -201,25 +247,43 @@ millimetres before the curve is built.
 
 ## Repository layout
 
-```
-src/stratalab/
-├── core/           pure calculation core: units, diagnostics, traces, contracts, references
-│   └── references/data/   standards.toml (normative) and literature.toml (academic)
-├── procedures/     one module per calculation procedure
-├── serialization.py       deterministic JSON
-└── cli.py
-tests/              unit · property · benchmark · meta
-docs/               architecture decisions, specifications, verification records, standards policy
+```text
+.
+├── src/stratalab/
+│   ├── core/                  units, rounding, diagnostics, traces, contracts, references
+│   │   └── references/data/   standards.toml (normative), literature.toml (academic)
+│   ├── procedures/            one module per calculation procedure
+│   ├── serialization.py       deterministic JSON input and output
+│   ├── cli.py                 the `stratalab` command
+│   ├── py.typed               PEP 561 marker
+│   └── __init__.py            package version
+├── tests/
+│   ├── unit/                  module behaviour and the command line
+│   ├── property/              invariants: scale, units, ordering, band width
+│   ├── benchmark/             independently computed reference cases
+│   ├── meta/                  the project's own rules, checked against itself
+│   └── fixtures/              input documents and benchmark definitions
+├── docs/
+│   ├── adr/                   architecture decision records
+│   ├── specifications/        the particle size distribution specification
+│   ├── verification/          one verification record per procedure
+│   └── standards/             standards policy and decisions
+├── .github/workflows/ci.yml   the automated checks
+├── pyproject.toml             packaging, dependencies and tool configuration
+├── CHANGELOG.md               what each release contains
+├── DISCLAIMER.md              the terms that apply to every output
+├── CONTRIBUTING.md            how to add a procedure
+└── LICENSE                    Apache License 2.0
 ```
 
 `tests/meta/` deserves a note: those tests do not check arithmetic. They check that the project
-keeps its own promises — that the core is pure, that no module claims a certification it does not
-have, and that every registered procedure is fully described.
+keeps its own promises — that the core is pure, that no module claims a status it is not entitled
+to, and that every registered procedure is fully described.
 
 ## Contributing
 
-See [`CONTRIBUTING.md`](CONTRIBUTING.md). Adding a calculation is a verification exercise with
-some code attached, not the other way round.
+See [`CONTRIBUTING.md`](CONTRIBUTING.md). Adding a calculation is a verification exercise with some
+code attached, not the other way round.
 
 ## Licence
 
