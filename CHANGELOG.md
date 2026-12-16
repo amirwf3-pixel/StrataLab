@@ -9,7 +9,38 @@ even when it corrects a defect.
 
 ## [Unreleased]
 
-_No unreleased changes: 0.1.0 below is the current release._
+### Added
+
+#### Local graphical interface (`stratalab.web`)
+
+- **Optional web interface** (`stratalab-web`, extra `web`): one page per registered procedure, built
+  from server-rendered HTML forms with an explicit unit selector for every mass and sieve opening.
+- **One bridge to the engine.** `src/stratalab/web/engine.py` runs the registered procedure and calls
+  `build_output` and `dump_document`, exactly as the command line does. The interface re-implements no
+  formula, rounds no value and derives no result.
+- **Full result pages.** Each page shows the result values, the diagnostics with severity and code,
+  the calculation trace, the calculation basis with its assumptions and limitations, the references
+  with their provenance, and the verification statement recorded with the output.
+- **Downloadable output document.** The complete JSON document is displayed and can be downloaded; it
+  is byte-identical to the file `stratalab calc` writes for the same input, which a test asserts.
+- **Gradation shown as its reported band.** The particle size page plots the lower and upper passing
+  bounds on a logarithmic opening axis and shades the region between them; the band's width at each
+  opening equals the unrecovered percentage the engine reports. No single curve is interpolated.
+- **Withheld finality preserved.** The particle size page repeats the engine's `engineering_finality`
+  state, its unmet prerequisites and its blockers, and adds no interpretation.
+- **Refusals stay visible.** An input the engine rejects is shown with the engine's diagnostics and no
+  result value, and no result document is offered for download.
+
+#### Packaging, tests and documentation
+
+- New optional extra `web` (Flask), the `stratalab-web` console script, and package data for the
+  interface templates and static assets; the `dev` extra now includes the web framework so the
+  interface tests run with the rest of the suite.
+- `tests/web/` covers dispatch, valid and invalid inputs, diagnostics, trace visibility, the
+  downloadable document, the passing-band geometry, and the layering rules that keep the interface a
+  presentation layer.
+- `README.md` documents installation, launch command, pages, and limitations of the interface;
+  `docs/adr/0005-web-interface-flask.md` records the framework decision.
 
 ## [0.1.0] — 2026-12-16
 

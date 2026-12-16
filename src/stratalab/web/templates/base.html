@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}StrataLab{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="{{ url_for('index') }}">
+        <span class="brand-mark" aria-hidden="true">SL</span>
+        <span class="brand-text">
+          <span class="brand-name">StrataLab</span>
+          <span class="brand-sub">Geotechnical calculation engine</span>
+        </span>
+      </a>
+      <nav class="nav" aria-label="Procedures">
+        {% for item in pages %}
+        <a class="nav-link{% if current_slug == item.slug %} is-active{% endif %}"
+           href="{{ url_for('procedure', slug=item.slug) }}"
+           {% if current_slug == item.slug %}aria-current="page"{% endif %}>{{ item.nav_label }}</a>
+        {% endfor %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    {% block main %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <p>
+        StrataLab computes with a deterministic engine: every value shown here is reported by that
+        engine, together with its trace, its diagnostics and the basis it rests on. Results are
+        calculation aids for engineering use, and responsibility for that use rests with the user.
+      </p>
+      <p class="muted">Local interface &middot; the server listens on the loopback interface only &middot; no accounts, no database, no telemetry.</p>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>

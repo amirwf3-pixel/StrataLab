@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}StrataLab &middot; calculations{% endblock %}
+{% block main %}
+<section class="hero">
+  <p class="eyebrow">Version 1 &middot; three procedures</p>
+  <h1>Deterministic soil calculations, with the evidence attached.</h1>
+  <p class="lede">
+    Each page collects one laboratory record, hands it to the calculation engine, and shows what
+    the engine returned: the value, the diagnostics it raised, the steps it took, the assumptions
+    and limitations it declares, and the references its basis cites. Nothing is filled in,
+    smoothed or estimated by the interface.
+  </p>
+</section>
+
+<section class="cards" aria-label="Procedures">
+  {% for card in cards %}
+  <article class="card">
+    <header class="card-head">
+      <h2>{{ card.contract.title }}</h2>
+      <span class="tag">{{ card.contract.basis_type }}</span>
+    </header>
+    <p class="card-summary">{{ card.page.summary }}</p>
+    <dl class="kv compact">
+      <div><dt>procedure</dt><dd><code>{{ card.contract.procedure_id }}</code></dd></div>
+      <div><dt>version</dt><dd>{{ card.contract.procedure_version }}</dd></div>
+      <div><dt>verification</dt><dd><span class="pill">{{ card.contract.verification_status }}</span></dd></div>
+      <div><dt>clause review</dt><dd>{{ card.contract.clause_review_status }}</dd></div>
+      <div><dt>references</dt><dd>{% for standard in card.contract.standards %}<code>{{ standard }}</code>{% if not loop.last %} {% endif %}{% endfor %}{% if not card.contract.standards %}&mdash;{% endif %}</dd></div>
+    </dl>
+    <a class="button" href="{{ url_for('procedure', slug=card.page.slug) }}">Open {{ card.page.nav_label|lower }}</a>
+  </article>
+  {% endfor %}
+</section>
+
+<section class="panel">
+  <h2>What each result page contains</h2>
+  <div class="split">
+    <div>
+      <h3>Before the calculation</h3>
+      <ul class="bullets">
+        <li>Typed inputs with an explicit unit selector, so a mass or an opening is never a bare number.</li>
+        <li>Inputs passed through to the engine unchanged; the engine, not the form, decides what a valid record is.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>After the calculation</h3>
+      <ul class="bullets">
+        <li>Status and result values, with the reported precision the procedure declares.</li>
+        <li>Diagnostics with severity, code and the field they refer to.</li>
+        <li>The calculation trace: every step, its expression, its value and its source.</li>
+        <li>Calculation basis, references with provenance, and the verification statement written into the output.</li>
+        <li>The complete output document, identical to the file the command line writes.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Scope and limitations</h2>
+  <ul class="bullets">
+    <li>Three procedures are implemented: water content, specific gravity of soil solids, and sieve analysis of the coarse fraction.</li>
+    <li>Sieve analysis reports lower and upper passing bounds. The mass that is not recovered has no known size distribution, so the band between the bounds is reported instead of a single curve.</li>
+    <li>Sub-sieve methods (hydrometer, sedimentation) and classification or design checks are not part of this version and are not simulated here.</li>
+    <li>Finality is withheld wherever the engine withholds it. The specific gravity and particle size procedures state explicitly which prerequisites are unmet, and the interface repeats that state without softening it.</li>
+    <li>Results carry no third-party status. The verification status shown is the one recorded in the repository, and its evidence is listed in the result document.</li>
+    <li>This is a single-user local tool: no accounts, no database, no remote service, and no history is kept between requests.</li>
+  </ul>
+</section>
+
+<section class="panel">
+  <h2>Same engine as the command line</h2>
+  <p>
+    The interface calls the same registered procedures and the same output builder as
+    <code>stratalab calc</code>. A document downloaded here and a document written by the CLI are
+    byte-identical for the same input, so a calculation reviewed in the browser can be filed,
+    diffed and re-run anywhere the command line is installed.
+  </p>
+</section>
+{% endblock %}

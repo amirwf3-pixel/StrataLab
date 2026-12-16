@@ -1,0 +1,228 @@
+{# Reusable building blocks. Every value shown here comes from the engine's
+   output document; no macro formats a number into a different quantity. #}
+
+{% macro form_alert(state) %}
+{% if state.has_errors %}
+<div class="form-alert" role="alert">
+  <strong>Some values could not be read; nothing was sent to the engine.</strong>
+  <ul>
+    {% for message in state.errors.values() %}
+    <li>{{ message }}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+{% endmacro %}
+
+{% macro number_input(name, label, value='', unit='', hint='', error='') %}
+<label class="field{% if error %} has-error{% endif %}">
+  <span class="field-label">{{ label }}{% if unit %}<span class="unit">{{ unit }}</span>{% endif %}</span>
+  <input type="number" step="any" inputmode="decimal" name="{{ name }}" value="{{ value }}"{% if error %} aria-invalid="true"{% endif %}>
+  {% if hint %}<span class="hint">{{ hint }}</span>{% endif %}
+  {% if error %}<span class="error">{{ error }}</span>{% endif %}
+</label>
+{% endmacro %}
+
+{% macro text_input(name, label, value='', hint='') %}
+<label class="field">
+  <span class="field-label">{{ label }}</span>
+  <input type="text" name="{{ name }}" value="{{ value }}" autocomplete="off">
+  {% if hint %}<span class="hint">{{ hint }}</span>{% endif %}
+</label>
+{% endmacro %}
+
+{% macro select_input(name, label, options, selected, hint='') %}
+<label class="field">
+  <span class="field-label">{{ label }}</span>
+  <select name="{{ name }}">
+    {% for option in options %}
+    <option value="{{ option }}"{% if option == selected %} selected{% endif %}>{{ option }}</option>
+    {% endfor %}
+  </select>
+  {% if hint %}<span class="hint">{{ hint }}</span>{% endif %}
+</label>
+{% endmacro %}
+
+{% macro value(value) %}{% if value is boolean %}{{ 'yes' if value else 'no' }}{% elif value is number %}{{ value|num }}{% elif value is none %}&mdash;{% else %}{{ value }}{% endif %}{% endmacro %}
+
+{% macro kv(mapping, skip=()) %}
+<dl class="kv">
+  {% for key, item in mapping.items() %}
+  {% if key not in skip %}
+  <div><dt>{{ key|replace('_', ' ') }}</dt><dd>{{ value(item) }}</dd></div>
+  {% endif %}
+  {% endfor %}
+</dl>
+{% endmacro %}
+
+{% macro num_or_dash(item) %}
+{%- if item is none -%}&mdash;{%- elif item is number -%}{{ item|num }}{%- else -%}{{ item }}{%- endif -%}
+{% endmacro %}
+
+{% macro requirements(mapping) %}
+<ul class="checklist">
+  {% for key, item in mapping.items() %}
+  <li class="{{ 'met' if item else 'unmet' }}">
+    <span class="mark" aria-hidden="true">{{ 'met' if item else 'not met' }}</span>
+    {{ key|replace('_', ' ') }}
+  </li>
+  {% endfor %}
+</ul>
+{% endmacro %}
+
+{% macro status_banner(run) %}
+<div class="status {{ 'ok' if run.ok else 'rejected' }}">
+  {% if run.ok %}
+  <strong>Result produced by the engine.</strong>
+  <span>The document below is identical to the JSON file offered at the end of this page.</span>
+  {% else %}
+  <strong>No result.</strong>
+  <span>The engine rejected this input and produced no result value. The diagnostics below state why; nothing has been estimated to fill the gap.</span>
+  {% endif %}
+</div>
+{% endmacro %}
+
+{% macro diagnostics_list(diagnostics) %}
+<section class="panel" id="diagnostics">
+  <h2>Diagnostics <span class="count">{{ diagnostics|length }}</span></h2>
+  {% if diagnostics %}
+  <ul class="diagnostics">
+    {% for diagnostic in diagnostics %}
+    <li class="sev-{{ diagnostic.severity }}">
+      <div class="diag-head">
+        <span class="sev">{{ diagnostic.severity }}</span>
+        <code>{{ diagnostic.code }}</code>
+        {% if diagnostic.field %}<span class="field-name">field: <code>{{ diagnostic.field }}</code></span>{% endif %}
+      </div>
+      <p>{{ diagnostic.message }}</p>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">The engine raised no diagnostic for this calculation.</p>
+  {% endif %}
+</section>
+{% endmacro %}
+
+{% macro trace_table(trace) %}
+<section class="panel" id="trace">
+  <h2>Calculation trace <span class="count">{{ trace.steps|length }} steps</span></h2>
+  <p class="muted">Procedure <code>{{ trace.procedure_id }}</code> version <code>{{ trace.procedure_version }}</code>. Each step is recorded by the engine as it evaluates the calculation.</p>
+  <div class="table-scroll">
+    <table class="data">
+      <thead>
+        <tr><th>#</th><th>Step</th><th>Expression</th><th class="num">Value</th><th>Unit</th><th>Source</th></tr>
+      </thead>
+      <tbody>
+        {% for step in trace.steps %}
+        <tr>
+          <td>{{ step.step }}</td>
+          <td>{{ step.label }}</td>
+          <td><code>{{ step.expression }}</code></td>
+          <td class="num">{{ step.value|num if step.value is number else value(step.value) }}</td>
+          <td>{{ step.unit }}</td>
+          <td class="source">{{ step.source if step.source else '' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endmacro %}
+
+{% macro basis_section(document) %}
+<section class="panel" id="basis">
+  <h2>Calculation basis</h2>
+  <p>{{ document.calculation_basis.method }}</p>
+  <div class="split">
+    <div>
+      <h3>Input units</h3>
+      {{ kv(document.calculation_basis.input_units) }}
+    </div>
+    <div>
+      <h3>Output units</h3>
+      {{ kv(document.calculation_basis.output_units) }}
+    </div>
+  </div>
+  <h3>Assumptions</h3>
+  <ul class="bullets">{% for item in document.calculation_basis.assumptions %}<li>{{ item }}</li>{% endfor %}</ul>
+  <h3>Limitations</h3>
+  <ul class="bullets">{% for item in document.calculation_basis.limitations %}<li>{{ item }}</li>{% endfor %}</ul>
+  {% if document.calculation_basis.deviations %}
+  <h3>Deviations</h3>
+  <ul class="bullets">{% for item in document.calculation_basis.deviations %}<li>{{ item }}</li>{% endfor %}</ul>
+  {% endif %}
+</section>
+{% endmacro %}
+
+{% macro references_section(references) %}
+<section class="panel" id="references">
+  <h2>References and provenance</h2>
+  {% for reference in references %}
+  <article class="reference">
+    <header>
+      <span class="tag">{{ reference.kind }}</span>
+      <strong>{{ reference.designation or reference.title }}</strong>
+    </header>
+    {% if reference.designation %}<p class="reference-title">{{ reference.title }}</p>{% endif %}
+    <dl class="kv">
+      {% for key, item in reference.items() %}
+      {% if key not in ('kind', 'designation', 'title', 'notes', 'provenance') and item is not none %}
+      <div><dt>{{ key|replace('_', ' ') }}</dt><dd>{% if item is string %}{{ item }}{% elif item is number or item is boolean %}{{ value(item) }}{% else %}{{ item|map('string')|join('; ') }}{% endif %}</dd></div>
+      {% endif %}
+      {% endfor %}
+    </dl>
+    {% if reference.provenance %}<p class="note"><strong>Provenance.</strong> {{ reference.provenance }}</p>{% endif %}
+    {% if reference.notes %}<p class="note">{{ reference.notes }}</p>{% endif %}
+  </article>
+  {% endfor %}
+</section>
+{% endmacro %}
+
+{% macro verification_section(document) %}
+<section class="panel" id="verification">
+  <h2>Verification status</h2>
+  {{ kv(document.verification) }}
+  <h3>Statement recorded with the output</h3>
+  <p class="note">{{ document.conformance_note }}</p>
+</section>
+{% endmacro %}
+
+{% macro download_section(page, run, submitted) %}
+<section class="panel" id="download">
+  <h2>Download</h2>
+  <p>The file is the engine's output document, serialised exactly as the command line writes it: status, input echo, result, calculation basis, references, verification statement, trace and diagnostics.</p>
+  {% if run.ok %}
+  <form method="post" action="{{ url_for('result_json', slug=page.slug) }}" class="inline-form">
+    {% for name, entered in submitted %}
+    <input type="hidden" name="{{ name }}" value="{{ entered }}">
+    {% endfor %}
+    <button type="submit" class="primary">Download result JSON</button>
+    <span class="hint">Runs the same procedure again on the submitted inputs and returns the document.</span>
+  </form>
+  {% else %}
+  <p class="muted">No download is offered: the engine produced no result document for this input.</p>
+  {% endif %}
+</section>
+{% endmacro %}
+
+{% macro json_section(run) %}
+<section class="panel" id="json">
+  <h2>Complete JSON document</h2>
+  <details>
+    <summary>Show the full document ({{ run.json_text|length }} characters)</summary>
+    <pre class="json">{{ run.json_text }}</pre>
+  </details>
+</section>
+{% endmacro %}
+
+{% macro input_echo(document) %}
+<section class="panel" id="input-echo">
+  <h2>Input document</h2>
+  <p class="muted">The exact document the page sent to the engine, echoed back by the engine in its output.</p>
+  <details>
+    <summary>Show the input document</summary>
+    <pre class="json">{{ document.input|tojson(indent=2) }}</pre>
+  </details>
+</section>
+{% endmacro %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Not found &middot; StrataLab{% endblock %}
+{% block main %}
+<section class="panel">
+  <h1>Page not found</h1>
+  <p>That address does not correspond to a procedure page. Available pages:</p>
+  <ul class="bullets">
+    {% for item in pages %}
+    <li><a href="{{ url_for('procedure', slug=item.slug) }}">{{ item.nav_label }}</a> &mdash; {{ item.summary }}</li>
+    {% endfor %}
+  </ul>
+  <p><a class="button" href="{{ url_for('index') }}">Back to the start page</a></p>
+</section>
+{% endblock %}

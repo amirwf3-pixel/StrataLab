@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% from "_macros.html" import form_alert, number_input, text_input, select_input, value, kv, status_banner,
+                             diagnostics_list, trace_table, basis_section, references_section,
+                             verification_section, download_section, json_section, input_echo %}
+{% block title %}Water content &middot; StrataLab{% endblock %}
+{% block main %}
+<header class="page-head">
+  <p class="eyebrow">Procedure <code>{{ page.procedure_id }}</code> &middot; version {{ contract.procedure_version }} &middot; {{ contract.basis_type }}</p>
+  <h1>{{ contract.title }}</h1>
+  <p class="lede">{{ page.summary }}</p>
+</header>
+
+<section class="panel">
+  <h2>Inputs</h2>
+  {{ form_alert(state) }}
+  <form method="post" action="{{ url_for('procedure', slug=page.slug) }}" novalidate>
+    <div class="grid">
+      {{ select_input('mass_unit', 'Mass unit', mass_units, state.values.get('mass_unit', default_mass_unit),
+                      'Applies to all three masses. The engine converts them to kilograms internally.') }}
+      {{ text_input('sample_id', 'Sample identifier (optional)', state.values.get('sample_id', ''),
+                    'Copied into the output document so a result can be traced back to its record.') }}
+      {{ number_input('container_mass', 'Container mass', state.values.get('container_mass', ''),
+                      unit=state.values.get('mass_unit', default_mass_unit),
+                      hint='Empty container, before the specimen is added.',
+                      error=state.errors.get('container_mass', '')) }}
+      {{ number_input('container_plus_moist_mass', 'Container plus moist specimen mass',
+                      state.values.get('container_plus_moist_mass', ''),
+                      unit=state.values.get('mass_unit', default_mass_unit),
+                      hint='As received, before drying.',
+                      error=state.errors.get('container_plus_moist_mass', '')) }}
+      {{ number_input('container_plus_dry_mass', 'Container plus oven-dry specimen mass',
+                      state.values.get('container_plus_dry_mass', ''),
+                      unit=state.values.get('mass_unit', default_mass_unit),
+                      hint='After drying to constant mass.',
+                      error=state.errors.get('container_plus_dry_mass', '')) }}
+    </div>
+    <div class="actions">
+      <button class="primary" type="submit">Calculate water content</button>
+      <span class="hint">The masses are sent to the engine unchanged; the engine decides whether the record is usable.</span>
+    </div>
+  </form>
+</section>
+
+{% if run %}
+{% set result = document.result %}
+{% if run.ok %}
+<section class="panel" id="result">
+  <h2>Result</h2>
+  {{ status_banner(run) }}
+  <div class="headline">
+    <div class="headline-value">{{ result.reported_percent|num }}<span class="headline-unit">%</span></div>
+    <div class="headline-meta">
+      <strong>Water content</strong> reported to {{ result.reported_decimals }} decimal place{{ '' if result.reported_decimals == 1 else 's' }}.
+      The unrounded value and the masses it rests on are given below.
+    </div>
+  </div>
+  <div class="split">
+    <div>
+      <h3>Values reported by the engine</h3>
+      <dl class="kv">
+        <div><dt>water content</dt><dd>{{ result.water_content_percent|num }} %</dd></div>
+        <div><dt>water content ratio</dt><dd>{{ result.water_content_ratio|num }}</dd></div>
+        <div><dt>reported value</dt><dd>{{ result.reported_percent|num }} % ({{ result.reported_decimals }} dp)</dd></div>
+        <div><dt>input mass unit</dt><dd>{{ result.input_mass_unit }}</dd></div>
+        {% if result.sample_id %}<div><dt>sample id</dt><dd>{{ result.sample_id }}</dd></div>{% endif %}
+      </dl>
+    </div>
+    <div>
+      <h3>Masses (kg)</h3>
+      {{ kv(result.masses_kg) }}
+    </div>
+  </div>
+  {% if result.notes %}<p class="note">{{ result.notes }}</p>{% endif %}
+</section>
+{% else %}
+<section class="panel" id="result">{{ status_banner(run) }}</section>
+{% endif %}
+
+{{ input_echo(document) }}
+{{ diagnostics_list(document.diagnostics) }}
+{{ trace_table(document.trace) }}
+{{ basis_section(document) }}
+{{ references_section(document.references) }}
+{{ verification_section(document) }}
+{{ download_section(page, run, submitted) }}
+{{ json_section(run) }}
+{% endif %}
+{% endblock %}

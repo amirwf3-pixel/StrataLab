@@ -39,16 +39,21 @@ classifiers = [
 dependencies = ["pint>=0.25,<0.26"]
 
 [project.optional-dependencies]
+# The graphical interface is an optional presentation layer; the calculation
+# engine and the command line need nothing beyond pint.
+web = ["flask>=3.0,<4"]
 dev = [
   "pytest>=8",
   "pytest-cov>=6",
   "ruff>=0.14",
   "mypy>=1.11",
   "hypothesis>=6",
+  "flask>=3.0,<4",
 ]
 
 [project.scripts]
 stratalab = "stratalab.cli:main"
+stratalab-web = "stratalab.web.app:main"
 
 [project.urls]
 Homepage = "https://github.com/amirwf3-pixel/StrataLab"
@@ -61,6 +66,7 @@ include-package-data = true
 
 [tool.setuptools.package-data]
 stratalab = ["py.typed", "core/references/data/*.toml"]
+"stratalab.web" = ["templates/*.html", "static/*.css", "static/*.js"]
 
 # --------------------------------------------------------------------------
 # Ruff

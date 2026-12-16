@@ -55,6 +55,18 @@ jobs:
           stratalab calc water-content tests/fixtures/wc_g_basic.json -o /tmp/result.json
           python -c "import json;d=json.load(open('/tmp/result.json'));assert d['status']=='ok', d['status'];print('reported:', d['result']['reported_percent'])"
 
+      - name: Verify the interface serves its start page
+        run: |
+          stratalab-web --help
+          python - <<'PY'
+          from stratalab.web import create_app
+          client = create_app().test_client()
+          page = client.get("/")
+          assert page.status_code == 200, page.status_code
+          assert b"Water content" in page.data
+          print("interface serves its start page")
+          PY
+
       - name: Verify the calculation package builds with its data files
         run: |
           python -m pip install --upgrade build
@@ -67,6 +79,15 @@ jobs:
               "stratalab/py.typed",
               "stratalab/core/references/data/standards.toml",
               "stratalab/core/references/data/literature.toml",
+              "stratalab/web/templates/base.html",
+              "stratalab/web/templates/index.html",
+              "stratalab/web/templates/_macros.html",
+              "stratalab/web/templates/water_content.html",
+              "stratalab/web/templates/specific_gravity.html",
+              "stratalab/web/templates/particle_size_distribution.html",
+              "stratalab/web/templates/not_found.html",
+              "stratalab/web/static/app.css",
+              "stratalab/web/static/app.js",
           ]
           missing = [item for item in required if item not in names]
           assert not missing, f"wheel is missing {missing}"

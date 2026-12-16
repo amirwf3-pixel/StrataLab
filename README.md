@@ -120,7 +120,9 @@ pip install -e ".[dev]"
 ```
 
 The `dev` extra installs the same tools the automated checks use: `pytest`, `pytest-cov`, `ruff`,
-`mypy` and `hypothesis`.
+`mypy`, `hypothesis` and the web framework the optional interface is built on. To install the
+calculation engine and the command line without the interface, install the package without extras;
+to add only the interface, use `pip install -e ".[web]"`.
 
 ## Use
 
@@ -226,11 +228,60 @@ when the field is absent), `um`, `cm`, `m` and `in`. Masses and openings are dec
 one document may record masses in grams and openings in inches; every opening is converted to
 millimetres before the curve is built.
 
+## Graphical interface
+
+An optional local web interface is included. It is a presentation layer over the same engine: it
+collects the inputs of one procedure, builds the input document the command line accepts, calls the
+same registered procedure, and displays the output document that `stratalab calc` would write. It
+performs no engineering arithmetic of its own.
+
+```bash
+pip install -e ".[web]"
+stratalab-web
+```
+
+The interface then serves <http://127.0.0.1:8000>. `stratalab-web --port 8010` changes the port and
+`stratalab-web --host 127.0.0.1` makes the bind address explicit; both default to the loopback
+interface, so nothing is exposed to the network unless you ask for it. `stratalab-web --help` lists
+the options. The server is the development server shipped with the web framework: it is intended for
+one local operator, with no accounts, no database, no history between requests and no telemetry.
+
+There is one page per procedure:
+
+| Page | Procedure | What it shows |
+| --- | --- | --- |
+| `/water-content` | `water_content` | reported water content, the masses it rests on, the seven trace steps |
+| `/specific-gravity` | `specific_gravity` | specific gravity at the test temperature, corrected to 20 °C, the correction factor and both water densities |
+| `/particle-size-distribution` | `particle_size_distribution` | the two passing bounds, the mass balance, characteristic sizes, coefficient indicators, and the withheld finality state |
+
+Every result page carries the same six sections: the result values, the diagnostics with their
+severity and code, the calculation trace, the calculation basis with its assumptions and
+limitations, the references with their provenance, and the verification statement recorded with the
+output. The complete output document is shown and can be downloaded; the downloaded file is
+byte-identical to the one the command line writes for the same input, because both come from the
+same serialiser.
+
+Two properties of the engine are preserved rather than smoothed over:
+
+- **A gradation is drawn as a band.** The page plots the reported lower and upper passing bounds on a
+  logarithmic opening axis and shades the region between them. The band's width at every opening is
+  exactly the unrecovered percentage the engine reports. No single curve is interpolated, because the
+  engine does not produce one.
+- **Withheld finality stays withheld.** Where the engine reports `engineering_finality.state` as
+  `withheld`, the page repeats that state, lists the unmet prerequisites and the blockers, and adds
+  no interpretation of its own.
+
+The interface is independent of the calculation core: `src/stratalab/web/` imports only the procedure
+registry, the serialiser and its own modules, and `tests/web/test_web_layering.py` enforces that.
+Removing the package, or never installing the `web` extra, leaves the engine and the command line
+untouched.
+
 ## Design principles
 
 1. **One implementation of each formula.** Engineering arithmetic lives in a pure Python core with
    no I/O, no clock, no randomness and no web framework. Nothing else in the project recomputes a
-   quantity.
+   quantity — the optional interface in `src/stratalab/web/` is a presentation layer that calls that
+   core and formats what it returns.
 2. **Refuse rather than guess.** Impossible inputs produce an `ERROR` diagnostic and *no result*.
    Unusual but possible inputs produce a `WARNING` and a result. Nothing is silently clamped or
    corrected.
@@ -255,6 +306,11 @@ millimetres before the curve is built.
 │   ├── procedures/            one module per calculation procedure
 │   ├── serialization.py       deterministic JSON input and output
 │   ├── cli.py                 the `stratalab` command
+│   ├── web/                   optional local interface: forms, pages, passing-band plot
+│   │   ├── engine.py          the only bridge to the registry and the serialiser
+│   │   ├── forms.py           form fields to input documents
+│   │   ├── chart.py           the two passing bounds, as geometry and SVG
+│   │   └── templates/ static/ server-rendered pages, stylesheet, progressive-enhancement script
 │   ├── py.typed               PEP 561 marker
 │   └── __init__.py            package version
 ├── tests/
@@ -262,6 +318,7 @@ millimetres before the curve is built.
 │   ├── property/              invariants: scale, units, ordering, band width
 │   ├── benchmark/             independently computed reference cases
 │   ├── meta/                  the project's own rules, checked against itself
+│   ├── web/                   the interface, end to end through the real engine
 │   └── fixtures/              input documents and benchmark definitions
 ├── docs/
 │   ├── adr/                   architecture decision records

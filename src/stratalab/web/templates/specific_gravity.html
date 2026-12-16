@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% from "_macros.html" import form_alert, number_input, text_input, select_input, kv, status_banner,
+                             diagnostics_list, trace_table, basis_section, references_section,
+                             verification_section, download_section, json_section, input_echo %}
+{% block title %}Specific gravity &middot; StrataLab{% endblock %}
+{% block main %}
+<header class="page-head">
+  <p class="eyebrow">Procedure <code>{{ page.procedure_id }}</code> &middot; version {{ contract.procedure_version }} &middot; {{ contract.basis_type }}</p>
+  <h1>{{ contract.title }}</h1>
+  <p class="lede">{{ page.summary }}</p>
+</header>
+
+<section class="panel">
+  <h2>Inputs</h2>
+  {{ form_alert(state) }}
+  <form method="post" action="{{ url_for('procedure', slug=page.slug) }}" novalidate>
+    <div class="grid">
+      {{ select_input('method', 'Calculation route', methods, state.values.get('method', default_method),
+                      'oven_dry uses a directly measured dry soil mass; moist derives it from the moist mass and the water content.') }}
+      {{ select_input('mass_unit', 'Mass unit', mass_units, state.values.get('mass_unit', default_mass_unit),
+                      'Applies to every mass below.') }}
+      {{ text_input('sample_id', 'Sample identifier (optional)', state.values.get('sample_id', '')) }}
+      {{ number_input('test_temperature_celsius', 'Test temperature', state.values.get('test_temperature_celsius', ''),
+                      unit='&deg;C', hint='Temperature of the pycnometer contents, 0 to 40.',
+                      error=state.errors.get('test_temperature_celsius', '')) }}
+      {{ number_input('pycnometer_water_mass', 'Pycnometer plus water mass', state.values.get('pycnometer_water_mass', ''),
+                      unit=state.values.get('mass_unit', default_mass_unit),
+                      hint='Calibration mass, without soil.',
+                      error=state.errors.get('pycnometer_water_mass', '')) }}
+      {{ number_input('pycnometer_soil_water_mass', 'Pycnometer plus soil plus water mass',
+                      state.values.get('pycnometer_soil_water_mass', ''),
+                      unit=state.values.get('mass_unit', default_mass_unit),
+                      hint='Filled to the same mark, with the specimen and de-aired water.',
+                      error=state.errors.get('pycnometer_soil_water_mass', '')) }}
+    </div>
+
+    <h3 class="section-title">Mass of solids</h3>
+    <p class="muted">Supply the group that matches the calculation route. A value belonging to the other route is passed to the engine, which reports it as not used rather than silently discarding it.</p>
+    <div class="grid" data-route-group>
+      <div data-route="oven_dry" class="route-group">
+        {{ number_input('dry_soil_mass', 'Oven-dry soil mass', state.values.get('dry_soil_mass', ''),
+                        unit=state.values.get('mass_unit', default_mass_unit),
+                        hint='oven_dry route: the dry mass placed in the pycnometer.',
+                        error=state.errors.get('dry_soil_mass', '')) }}
+      </div>
+      <div data-route="moist" class="route-group">
+        {{ number_input('moist_soil_mass', 'Moist soil mass', state.values.get('moist_soil_mass', ''),
+                        unit=state.values.get('mass_unit', default_mass_unit),
+                        hint='moist route: the as-received mass placed in the pycnometer.',
+                        error=state.errors.get('moist_soil_mass', '')) }}
+        {{ number_input('water_content_percent', 'Water content of that specimen',
+                        state.values.get('water_content_percent', ''),
+                        unit='%', hint='moist route: determined on a companion specimen.',
+                        error=state.errors.get('water_content_percent', '')) }}
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="primary" type="submit">Calculate specific gravity</button>
+      <span class="hint">The greenness of the route groups is a visual cue only; the engine validates the record itself.</span>
+    </div>
+  </form>
+</section>
+
+{% if run %}
+{% set result = document.result %}
+{% if run.ok %}
+<section class="panel" id="result">
+  <h2>Result</h2>
+  {{ status_banner(run) }}
+  <div class="headline">
+    <div class="headline-value">{{ result.reported_specific_gravity|num }}</div>
+    <div class="headline-meta">
+      <strong>Specific gravity of soil solids</strong> at 20 &deg;C, reported to
+      {{ result.reported_decimals }} decimal place{{ '' if result.reported_decimals == 1 else 's' }}, by the
+      <code>{{ result.method }}</code> route.
+    </div>
+  </div>
+  <div class="split">
+    <div>
+      <h3>Values reported by the engine</h3>
+      <dl class="kv">
+        <div><dt>at test temperature ({{ result.test_temperature_celsius|num }} &deg;C)</dt><dd>{{ result.specific_gravity_at_test_temperature|num }}</dd></div>
+        <div><dt>corrected to 20 &deg;C</dt><dd>{{ result.specific_gravity_20c|num }}</dd></div>
+        <div><dt>reported value</dt><dd>{{ result.reported_specific_gravity|num }} ({{ result.reported_decimals }} dp)</dd></div>
+        <div><dt>temperature correction factor</dt><dd>{{ result.temperature_correction_factor|num }}</dd></div>
+        <div><dt>water density at test temperature</dt><dd>{{ result.water_density_kg_m3|num }} kg/m&sup3;</dd></div>
+        <div><dt>water density at 20 &deg;C</dt><dd>{{ result.water_density_at_20c_kg_m3|num }} kg/m&sup3;</dd></div>
+        <div><dt>calculation route</dt><dd><code>{{ result.method }}</code></dd></div>
+        <div><dt>input mass unit</dt><dd>{{ result.input_mass_unit }}</dd></div>
+        {% if result.water_content_percent is not none %}<div><dt>water content used</dt><dd>{{ result.water_content_percent|num }} %</dd></div>{% endif %}
+        {% if result.sample_id %}<div><dt>sample id</dt><dd>{{ result.sample_id }}</dd></div>{% endif %}
+      </dl>
+    </div>
+    <div>
+      <h3>Masses (kg)</h3>
+      {{ kv(result.masses_kg) }}
+      {% if result.notes %}<p class="note">{{ result.notes }}</p>{% endif %}
+    </div>
+  </div>
+</section>
+{% else %}
+<section class="panel" id="result">{{ status_banner(run) }}</section>
+{% endif %}
+
+{{ input_echo(document) }}
+{{ diagnostics_list(document.diagnostics) }}
+{{ trace_table(document.trace) }}
+{{ basis_section(document) }}
+{{ references_section(document.references) }}
+{{ verification_section(document) }}
+{{ download_section(page, run, submitted) }}
+{{ json_section(run) }}
+{% endif %}
+{% endblock %}
