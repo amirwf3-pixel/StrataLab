@@ -240,6 +240,9 @@ pip install -e ".[web]"
 stratalab-web
 ```
 
+`python -m stratalab.web` is the same launcher, for an environment where the console script is not
+on the path.
+
 The interface then serves <http://127.0.0.1:8000>. `stratalab-web --port 8010` changes the port and
 `stratalab-web --host 127.0.0.1` makes the bind address explicit; both default to the loopback
 interface, so nothing is exposed to the network unless you ask for it. `stratalab-web --help` lists

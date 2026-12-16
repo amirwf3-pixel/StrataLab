@@ -8,10 +8,13 @@ downloaded file with the document the engine produced for the same input.
 from __future__ import annotations
 
 import html
+import importlib
 import json
 import re
+import sys
 from collections.abc import Callable, Mapping
 from pathlib import Path
+from runpy import run_module
 from typing import Any
 
 import pytest
@@ -503,3 +506,43 @@ def test_the_download_form_on_the_page_returns_the_document(
 
     assert download.status_code == 200
     assert download.data == direct.data
+
+
+def test_python_dash_m_launches_the_same_interface(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The documented module entry point serves on the loopback interface too."""
+    recorded: dict[str, Any] = {}
+
+    def fake_run(
+        self: Flask,
+        host: str | None = None,
+        port: int | None = None,
+        **kwargs: Any,
+    ) -> None:
+        """Record how the application was asked to serve.
+
+        Args:
+            self: The application being served.
+            host: Requested bind address.
+            port: Requested port.
+            kwargs: Further serving options.
+        """
+        recorded.update(host=host, port=port, debug=kwargs.get("debug"))
+
+    monkeypatch.setattr(Flask, "run", fake_run)
+    monkeypatch.setattr(sys, "argv", ["stratalab-web", "--port", "8125"])
+
+    with pytest.raises(SystemExit) as raised:
+        run_module("stratalab.web", run_name="__main__")
+
+    assert raised.value.code == 0
+    assert recorded == {"host": "127.0.0.1", "port": 8125, "debug": False}
+    assert "http://127.0.0.1:8125" in capsys.readouterr().out
+
+
+def test_importing_the_module_entry_point_has_no_side_effect() -> None:
+    """Importing the entry point does not start a server."""
+    module = importlib.import_module("stratalab.web.__main__")
+
+    assert module.main is web_main
