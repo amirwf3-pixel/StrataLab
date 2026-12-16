@@ -1,0 +1,45 @@
+# Normative test standards registry.
+#
+# Kept deliberately separate from the academic literature registry: a
+# standard defines a test procedure, a textbook explains it. A normative
+# claim may never rest on the textbook alone.
+#
+# Edition status vocabulary:
+#   verified_current | verified_superseded | verified_withdrawn | not_verified
+# Clause review vocabulary (mirrors ClauseReviewStatus):
+#   not_reviewed | partially_reviewed | reviewed
+#
+# Do not record a status that has not been checked against the publisher's
+# own catalogue. When it has not been checked, say "not_verified".
+
+schema_version = 1
+
+[[standards]]
+id = "astm-d2216-19"
+designation = "ASTM D2216-19"
+title = "Standard Test Methods for Laboratory Determination of Water (Moisture) Content of Soil and Rock by Mass"
+publisher = "ASTM International"
+edition_status = "not_verified"
+edition_status_source = "Designation observed in the ASTM D18.03 subcommittee standards listing on 2026-12-16. Whether this is the current edition has not been confirmed against ASTM's catalogue by the project owner."
+clause_review = "not_reviewed"
+notes = "Cited so that the calculation basis of the water-content procedure is identifiable. No clause of this standard has been read by the implementation. The gravimetric relation used (mass of water divided by mass of dry soil solids) is a standard physical definition and appears in the general technical literature, but the procedural requirements of the standard - specimen masses, drying temperature and duration, balance accuracy, reporting - have not been implemented or verified against the published text."
+
+[[standards]]
+id = "astm-d854-23"
+designation = "ASTM D854-23"
+title = "Standard Test Methods for Specific Gravity of Soil Solids by Water Pycnometer"
+publisher = "ASTM International"
+edition_status = "not_verified"
+edition_status_source = "Designation supplied by the project owner as the edition to be cited on 2026-12-16. ASTM's catalogue was not reachable from the implementation environment, so neither the currency of this edition nor its exact title has been confirmed against the publisher."
+clause_review = "not_reviewed"
+notes = "Cited so that the calculation basis of the specific-gravity procedure is identifiable. No clause of this standard has been read by the implementation and the published text was not available to it. The mass balance used (Gs of the solids from the displaced mass of water) is a derived relationship from the definition of specific gravity and conservation of volume, not a transcription of any clause. The procedural requirements of the standard - removing entrained air, temperature equilibration, filling to the mark, balance accuracy, replicate determinations, the standard's own temperature-correction table and its reporting rules - have not been implemented or verified against the published text. Neither the moist-specimen nor the oven-dry route is claimed to be carried out as the standard directs."
+
+[[standards]]
+id = "astm-d6913-17-2025"
+designation = "ASTM D6913/D6913M-17(2025)"
+title = "Standard Test Methods for Particle-Size Distribution (Gradation) of Soils Using Sieve Analysis"
+publisher = "ASTM International"
+edition_status = "verified_current"
+edition_status_source = "ASTM's own store listing for this standard was read on 2026-12-16: it shows the designation with the 2025 date suffix, the label 'Standard Active', a last-updated date of 2025-10-10 and DOI 10.1520/D6913_D6913M-17R25. The (2025) suffix marks a re-affirmation of the 2017 edition; no technical change is implied by it and none is assumed."
+clause_review = "not_reviewed"
+notes = "Cited so that the reduction implemented here is identifiable. The scope and significance text of the standard was read (sections 1.1-1.14 and 5.1-5.2 of the 2017 edition, as published); no other clause was read, and no clause is implemented. Sieve-set selection, specimen mass, sieving duration, agitation, overloading limits, balance accuracy, drying, replicate determinations, the standard's own mass-balance criterion and its reporting rules are not implemented, performed or checked. The arithmetic implemented here is the definitional mass-fraction reduction of a set of recorded masses, which is algebra rather than a transcription of any clause."

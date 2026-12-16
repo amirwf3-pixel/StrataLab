@@ -1,0 +1,78 @@
+{
+  "provenance": {
+    "description": "Independently computed reference cases for the gravimetric water-content procedure.",
+    "method": "Hand calculation from the recorded masses, reproducible with a pencil and the arithmetic shown in each case.",
+    "relation": "w[%] = 100 * (m1 - m2) / (m2 - mc), where mc = container, m1 = container + moist specimen, m2 = container + dry specimen",
+    "computed_on": "2026-12-16",
+    "computed_by": "StrataLab implementation author, by direct arithmetic. This is not a human review and is not presented as one: see the verification status recorded in docs/verification/water_content.md.",
+    "human_confirmation": "PENDING",
+    "note": "These cases verify the arithmetic, not the procedural requirements of any test standard."
+  },
+  "cases": [
+    {
+      "id": "WC-B1",
+      "description": "Exact 25 % case, masses in grams",
+      "document": {
+        "mass_unit": "g",
+        "container_mass": 40.0,
+        "container_plus_moist_mass": 115.0,
+        "container_plus_dry_mass": 100.0
+      },
+      "arithmetic": "m_w = 115.00 - 100.00 = 15.00 g; m_s = 100.00 - 40.00 = 60.00 g; w = 100 * 15.00 / 60.00 = 25.00 %",
+      "expected_percent": 25.0,
+      "expected_reported": 25.0
+    },
+    {
+      "id": "WC-B2",
+      "description": "Exact 30 % case, masses in grams",
+      "document": {
+        "mass_unit": "g",
+        "container_mass": 36.0,
+        "container_plus_moist_mass": 67.2,
+        "container_plus_dry_mass": 60.0
+      },
+      "arithmetic": "m_w = 67.20 - 60.00 = 7.20 g; m_s = 60.00 - 36.00 = 24.00 g; w = 100 * 7.20 / 24.00 = 30.00 %",
+      "expected_percent": 30.0,
+      "expected_reported": 30.0
+    },
+    {
+      "id": "WC-B3",
+      "description": "Same specimen as WC-B1 recorded in kilograms; the result must not depend on the unit",
+      "document": {
+        "mass_unit": "kg",
+        "container_mass": 0.04,
+        "container_plus_moist_mass": 0.115,
+        "container_plus_dry_mass": 0.1
+      },
+      "arithmetic": "m_w = 0.115 - 0.100 = 0.015 kg; m_s = 0.100 - 0.040 = 0.060 kg; w = 100 * 0.015 / 0.060 = 25.00 %",
+      "expected_percent": 25.0,
+      "expected_reported": 25.0
+    },
+    {
+      "id": "WC-B4",
+      "description": "Exact 31.25 % case; reporting to one decimal place must round half up to 31.3",
+      "document": {
+        "mass_unit": "g",
+        "container_mass": 40.0,
+        "container_plus_moist_mass": 145.0,
+        "container_plus_dry_mass": 120.0
+      },
+      "arithmetic": "m_w = 145.00 - 120.00 = 25.00 g; m_s = 120.00 - 40.00 = 80.00 g; w = 100 * 25.00 / 80.00 = 31.25 %",
+      "expected_percent": 31.25,
+      "expected_reported": 31.3
+    },
+    {
+      "id": "WC-B5",
+      "description": "Repeating decimal; the reported value is rounded, the full-precision value is retained",
+      "document": {
+        "mass_unit": "g",
+        "container_mass": 50.0,
+        "container_plus_moist_mass": 130.0,
+        "container_plus_dry_mass": 110.0
+      },
+      "arithmetic": "m_w = 130.00 - 110.00 = 20.00 g; m_s = 110.00 - 50.00 = 60.00 g; w = 100 * 20.00 / 60.00 = 33.3333... %",
+      "expected_percent": 33.333333333333336,
+      "expected_reported": 33.3
+    }
+  ]
+}

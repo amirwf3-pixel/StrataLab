@@ -1,0 +1,8 @@
+{
+  "mass_unit": "g",
+  "container_mass": 40.0,
+  "container_plus_moist_mass": 145.0,
+  "container_plus_dry_mass": 120.0,
+  "sample_id": "BH-02/S3",
+  "notes": "m_w = 25.00 g, m_s = 80.00 g, w = 31.25 % exactly; reporting must round half up to 31.3"
+}

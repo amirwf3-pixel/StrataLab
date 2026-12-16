@@ -1,0 +1,30 @@
+{
+  "mass_unit": "g",
+  "opening_unit": "in",
+  "total_dry_mass": 500.0,
+  "pan_mass": 100.0,
+  "sieves": [
+    {
+      "sieve": "1 in",
+      "opening": 1.0,
+      "retained_mass": 50.0
+    },
+    {
+      "sieve": "3/4 in",
+      "opening": 0.75,
+      "retained_mass": 100.0
+    },
+    {
+      "sieve": "3/8 in",
+      "opening": 0.375,
+      "retained_mass": 150.0
+    },
+    {
+      "sieve": "No. 4",
+      "opening": 0.187,
+      "retained_mass": 100.0
+    }
+  ],
+  "sample_id": "BH-02/S1",
+  "notes": "openings recorded in inches; complete recovery"
+}

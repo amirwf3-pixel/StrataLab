@@ -1,0 +1,60 @@
+{
+  "mass_unit": "g",
+  "opening_unit": "mm",
+  "total_dry_mass": 1000.0,
+  "pan_mass": 100.0,
+  "sieves": [
+    {
+      "sieve": "3/4 in",
+      "opening": 19.0,
+      "retained_mass": 0.0
+    },
+    {
+      "sieve": "3/8 in",
+      "opening": 9.5,
+      "retained_mass": 60.0
+    },
+    {
+      "sieve": "No. 4",
+      "opening": 4.75,
+      "retained_mass": 130.0
+    },
+    {
+      "sieve": "No. 8",
+      "opening": 2.36,
+      "retained_mass": 240.0
+    },
+    {
+      "sieve": "No. 16",
+      "opening": 1.18,
+      "retained_mass": 160.0
+    },
+    {
+      "sieve": "No. 30",
+      "opening": 0.6,
+      "retained_mass": 130.0
+    },
+    {
+      "sieve": "No. 40",
+      "opening": 0.425,
+      "retained_mass": 60.0
+    },
+    {
+      "sieve": "No. 50",
+      "opening": 0.3,
+      "retained_mass": 50.0
+    },
+    {
+      "sieve": "No. 100",
+      "opening": 0.15,
+      "retained_mass": 70.0
+    },
+    {
+      "sieve": "No. 200",
+      "opening": 0.075,
+      "retained_mass": 0.0
+    }
+  ],
+  "sample_id": "BH-03/S1",
+  "notes": "the two finest sieves retain nothing and both report 10.0 % passing, so the curve ends in a plateau at the target of D10"
+}

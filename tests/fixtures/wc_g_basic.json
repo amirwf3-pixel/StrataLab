@@ -1,0 +1,8 @@
+{
+  "mass_unit": "g",
+  "container_mass": 40.0,
+  "container_plus_moist_mass": 115.0,
+  "container_plus_dry_mass": 100.0,
+  "sample_id": "BH-01/S1",
+  "notes": "Reference case: m_w = 15.00 g, m_s = 60.00 g, w = 25.0 %"
+}

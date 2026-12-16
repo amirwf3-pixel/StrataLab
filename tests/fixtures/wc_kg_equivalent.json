@@ -1,0 +1,8 @@
+{
+  "mass_unit": "kg",
+  "container_mass": 0.040,
+  "container_plus_moist_mass": 0.115,
+  "container_plus_dry_mass": 0.100,
+  "sample_id": "BH-01/S1",
+  "notes": "Same physical specimen as wc_g_basic.json, recorded in kilograms"
+}

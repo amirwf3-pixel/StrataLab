@@ -1,0 +1,8 @@
+{
+  "method": "oven_dry",
+  "mass_unit": "g",
+  "dry_soil_mass": 25.0,
+  "pycnometer_water_mass": 650.0,
+  "pycnometer_soil_water_mass": 690.0,
+  "test_temperature_celsius": 20.0
+}

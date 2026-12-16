@@ -1,0 +1,8 @@
+{
+  "mass_unit": "g",
+  "container_mass": 40.0,
+  "container_plus_moist_mass": 95.0,
+  "container_plus_dry_mass": 100.0,
+  "sample_id": "BH-03/S2",
+  "notes": "Moist specimen lighter than dry specimen: impossible, must be refused"
+}

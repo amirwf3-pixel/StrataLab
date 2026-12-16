@@ -1,0 +1,37 @@
+# Academic literature registry.
+#
+# Bibliographic fields that have not been checked against a physical copy
+# are OMITTED, not guessed. The loader reports them as "pending_fields".
+# Never invent a publication year, ISBN, page number or example number.
+
+schema_version = 1
+
+[[literature]]
+id = "das-principles-7e-ch3"
+authors = ["Das, Braja M."]
+title = "Principles of Geotechnical Engineering"
+edition = "7th"
+chapter = "3"
+chapter_topic = "Weight-volume relationships and moisture content"
+provenance = "Chapter mapping supplied by the project owner from the local copy of the book on 2026-12-16. The book itself is not accessible to the implementation and was not read by it."
+notes = "Used as an explanatory cross-reference for the gravimetric water-content relation and the weight-volume relationships. Publication year, publisher, ISBN and page numbers are pending verification by the project owner and are deliberately absent. This work is not a substitute for the current edition of the applicable test standard."
+
+[[literature]]
+id = "das-principles-7e-ch2"
+authors = ["Das, Braja M."]
+title = "Principles of Geotechnical Engineering"
+edition = "7th"
+chapter = "2"
+chapter_topic = "Origin of soil and grain size - section 2.4, specific gravity (Gs), with table 2.4, specific gravity of common minerals"
+provenance = "Chapter, section and table mapping verified by the project owner on 2026-12-16 from the extracted text of their local copy of the book: chapter 2, 'Origin of Soil and Grain Size'; section 2.4, 'Specific Gravity (Gs)'; table 2.4, 'Specific Gravity of Common Minerals', which lists quartz at Gs = 2.65. The book itself was not opened by the implementation, which records the mapping on the owner's report of that extracted text. The printed page number is deliberately absent: it has not been confirmed directly from the local copy, and it is reported as a pending field until someone confirms it."
+notes = "Cited as the academic cross-reference for the definition of specific gravity, for the reference value of quartz (2.65) and for the observation that most of the minerals in that table fall between roughly 2.6 and 2.9 while individual minerals fall outside that interval. The procedure uses that interval as a typical-range diagnostic only - never as a physical limit and never as a rejection criterion. Publication year, publisher, ISBN and page numbers are pending verification by the project owner and are deliberately absent. This work is not a substitute for the current edition of the applicable test standard, and it carries no normative weight."
+
+[[literature]]
+id = "das-principles-7e-ch2-gradation"
+authors = ["Das, Braja M."]
+title = "Principles of Geotechnical Engineering"
+edition = "7th"
+chapter = "2"
+chapter_topic = "Origin of soil and grain size - particle-size distribution (gradation), the semi-log gradation curve and the characteristic sizes read from it"
+provenance = "Chapter mapping supplied by the project owner from their local copy of the book and recorded in docs/standards/decisions.md (D4). The section within chapter 2 that covers gradation is NOT recorded, because it has not been confirmed; no section number is guessed. The book was not opened by the implementation. Publication year, publisher, ISBN and page number are deliberately absent and reported as pending fields."
+notes = "Cited as the academic cross-reference for the conventional semi-log plot of the gradation curve, for reading D10, D30 and D60 from it, and for the relations Cu = D60/D10 and Cc = D30^2/(D10*D60). It carries no normative weight and is not a substitute for the applicable standard."

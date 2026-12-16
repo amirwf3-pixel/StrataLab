@@ -1,0 +1,409 @@
+{
+  "provenance": {
+    "description": "Independent reference cases A-E for the sieve-based particle size distribution procedure.",
+    "method": "Each specimen is constructed: the retained masses are chosen so that the mass balance, the two passing bounds and the characteristic sizes can be checked by hand from the arithmetic recorded with every case. No laboratory data was used.",
+    "relation": "R_i = 100*m_i/M; CR_i = sum R; P^lo = 100 - CR - 100*U/M; P^up = 100 - CR; D_t read by linear interpolation in log10(opening); Cu = D60/D10; Cc = D30^2/(D10*D60).",
+    "computed_on": "2026-12-16",
+    "computed_by": "Derived by hand and recomputed with an independent script written for the review of the specification. This is not a human review: the reviewer field stays pending.",
+    "human_confirmation": "PENDING",
+    "not_experimental": "Cases A-E are constructed specimens, not experimental data, and reproducing them is not evidence that the procedure agrees with a laboratory determination."
+  },
+  "cases": [
+    {
+      "id": "PSD-B1",
+      "kind": "hand_calculated",
+      "description": "Case A / E1 - complete recovery, so the two passing bounds coincide",
+      "arithmetic": "M = 1000 g; sum m = 900 g; pan = 100 g; U = 0. R_i = 100*m_i/1000. D60: 60 % between (4.75, 81) and (2.36, 57): log10 D = log10 4.75 + (60-81)/(57-81)*(log10 2.36 - log10 4.75) = 2.5756372878 mm. D30 between (1.18, 41) and (0.6, 28): 0.6657951046 mm. D10 on the recorded point 0.075 mm (10.0 %). Cu = D60/D10 = 34.3418305044; Cc = D30^2/(D10*D60) = 2.2947492047.",
+      "document": {
+        "mass_unit": "g",
+        "opening_unit": "mm",
+        "total_dry_mass": 1000.0,
+        "pan_mass": 100.0,
+        "sieves": [
+          {
+            "sieve": "3/4 in",
+            "opening": 19.0,
+            "retained_mass": 0.0
+          },
+          {
+            "sieve": "3/8 in",
+            "opening": 9.5,
+            "retained_mass": 60.0
+          },
+          {
+            "sieve": "No. 4",
+            "opening": 4.75,
+            "retained_mass": 130.0
+          },
+          {
+            "sieve": "No. 8",
+            "opening": 2.36,
+            "retained_mass": 240.0
+          },
+          {
+            "sieve": "No. 16",
+            "opening": 1.18,
+            "retained_mass": 160.0
+          },
+          {
+            "sieve": "No. 30",
+            "opening": 0.6,
+            "retained_mass": 130.0
+          },
+          {
+            "sieve": "No. 40",
+            "opening": 0.425,
+            "retained_mass": 60.0
+          },
+          {
+            "sieve": "No. 50",
+            "opening": 0.3,
+            "retained_mass": 50.0
+          },
+          {
+            "sieve": "No. 100",
+            "opening": 0.15,
+            "retained_mass": 40.0
+          },
+          {
+            "sieve": "No. 200",
+            "opening": 0.075,
+            "retained_mass": 30.0
+          }
+        ]
+      },
+      "expected": {
+        "classification": "complete",
+        "unrecovered_percent": 0.0,
+        "d10_lower": 0.075,
+        "d10_upper": 0.075,
+        "d30_lower": 0.6657951046192743,
+        "d30_upper": 0.6657951046192743,
+        "d60_lower": 2.5756372878280227,
+        "d60_upper": 2.5756372878280227,
+        "cu_upper": 34.34183050437364,
+        "cc_upper": 2.2947492046848006,
+        "cu_lower": 34.34183050437364,
+        "cc_lower": 2.2947492046848006,
+        "max_relative_difference_percent": 0.0,
+        "reported_finest_passing": 10.0
+      }
+    },
+    {
+      "id": "PSD-B2",
+      "kind": "hand_calculated",
+      "description": "Case B - 0.50 % unrecovered, inside the declared criterion, still withheld",
+      "arithmetic": "Same masses as case A with pan = 95 g, so U = 5 g and U % = 0.5. Upper passing bound = case A curve; lower = case A minus 0.5 at every sieve. D10 on the lower passing curve between (0.15, 12.5) and (0.075, 9.5): 0.0841846536 mm; D30 0.6833417188 mm; D60 2.6134457370 mm. Cu(lower) = 31.0442060942; Cc(lower) = 2.1224108259. Relative difference of D10 = (0.0841846536 - 0.075)/0.075 = 12.246 %.",
+      "document": {
+        "mass_unit": "g",
+        "opening_unit": "mm",
+        "total_dry_mass": 1000.0,
+        "pan_mass": 95.0,
+        "sieves": [
+          {
+            "sieve": "3/4 in",
+            "opening": 19.0,
+            "retained_mass": 0.0
+          },
+          {
+            "sieve": "3/8 in",
+            "opening": 9.5,
+            "retained_mass": 60.0
+          },
+          {
+            "sieve": "No. 4",
+            "opening": 4.75,
+            "retained_mass": 130.0
+          },
+          {
+            "sieve": "No. 8",
+            "opening": 2.36,
+            "retained_mass": 240.0
+          },
+          {
+            "sieve": "No. 16",
+            "opening": 1.18,
+            "retained_mass": 160.0
+          },
+          {
+            "sieve": "No. 30",
+            "opening": 0.6,
+            "retained_mass": 130.0
+          },
+          {
+            "sieve": "No. 40",
+            "opening": 0.425,
+            "retained_mass": 60.0
+          },
+          {
+            "sieve": "No. 50",
+            "opening": 0.3,
+            "retained_mass": 50.0
+          },
+          {
+            "sieve": "No. 100",
+            "opening": 0.15,
+            "retained_mass": 40.0
+          },
+          {
+            "sieve": "No. 200",
+            "opening": 0.075,
+            "retained_mass": 30.0
+          }
+        ]
+      },
+      "expected": {
+        "classification": "within_declared_criterion",
+        "unrecovered_percent": 0.5,
+        "d10_lower": 0.075,
+        "d10_upper": 0.08418465362320275,
+        "d30_lower": 0.6657951046192743,
+        "d30_upper": 0.6833417167484451,
+        "d60_lower": 2.5756372878280227,
+        "d60_upper": 2.6134457370434485,
+        "cu_upper": 34.34183050437364,
+        "cc_upper": 2.2947492046848006,
+        "cu_lower": 31.04420609415125,
+        "cc_lower": 2.122410825873688,
+        "max_relative_difference_percent": 12.246204830937007
+      }
+    },
+    {
+      "id": "PSD-B3",
+      "kind": "hand_calculated",
+      "description": "Case C - 5.00 % unrecovered, outside the declared criterion",
+      "arithmetic": "pan = 50 g, U = 50 g, U % = 5.0. Lower passing bound is case A minus 5. D10 between (0.15, 8.5) and (0.075, 5.5): 0.2121320344 mm; D30 0.8636026487 mm; D60 2.9796999833 mm; Cu(lower) = 14.0464404273; Cc(lower) = 1.1799106901.",
+      "document": {
+        "mass_unit": "g",
+        "opening_unit": "mm",
+        "total_dry_mass": 1000.0,
+        "pan_mass": 50.0,
+        "sieves": [
+          {
+            "sieve": "3/4 in",
+            "opening": 19.0,
+            "retained_mass": 0.0
+          },
+          {
+            "sieve": "3/8 in",
+            "opening": 9.5,
+            "retained_mass": 60.0
+          },
+          {
+            "sieve": "No. 4",
+            "opening": 4.75,
+            "retained_mass": 130.0
+          },
+          {
+            "sieve": "No. 8",
+            "opening": 2.36,
+            "retained_mass": 240.0
+          },
+          {
+            "sieve": "No. 16",
+            "opening": 1.18,
+            "retained_mass": 160.0
+          },
+          {
+            "sieve": "No. 30",
+            "opening": 0.6,
+            "retained_mass": 130.0
+          },
+          {
+            "sieve": "No. 40",
+            "opening": 0.425,
+            "retained_mass": 60.0
+          },
+          {
+            "sieve": "No. 50",
+            "opening": 0.3,
+            "retained_mass": 50.0
+          },
+          {
+            "sieve": "No. 100",
+            "opening": 0.15,
+            "retained_mass": 40.0
+          },
+          {
+            "sieve": "No. 200",
+            "opening": 0.075,
+            "retained_mass": 30.0
+          }
+        ]
+      },
+      "expected": {
+        "classification": "outside_declared_criterion",
+        "unrecovered_percent": 5.0,
+        "d10_lower": 0.075,
+        "d10_upper": 0.21213203435596356,
+        "d30_lower": 0.6657951046192743,
+        "d30_upper": 0.8636026486776418,
+        "d60_lower": 2.5756372878280227,
+        "d60_upper": 2.979699983309214,
+        "cu_upper": 34.34183050437364,
+        "cc_upper": 2.2947492046848006,
+        "cu_lower": 14.046440427329262,
+        "cc_lower": 1.179910690084816,
+        "max_relative_difference_percent": 182.84271247461808
+      }
+    },
+    {
+      "id": "PSD-B4",
+      "kind": "hand_calculated",
+      "description": "Case D - 10.00 % unrecovered with an empty pan",
+      "arithmetic": "pan = 0 g, U = 100 g, U % = 10.0. D10 between (0.15, 3.5) and (0.075, 0.5): 0.3697275900 mm; D30 1.1201787601 mm; D60 3.4471515195 mm; Cu(lower) = 9.3234900852; Cc(lower) = 0.9845378891.",
+      "document": {
+        "mass_unit": "g",
+        "opening_unit": "mm",
+        "total_dry_mass": 1000.0,
+        "pan_mass": 0.0,
+        "sieves": [
+          {
+            "sieve": "3/4 in",
+            "opening": 19.0,
+            "retained_mass": 0.0
+          },
+          {
+            "sieve": "3/8 in",
+            "opening": 9.5,
+            "retained_mass": 60.0
+          },
+          {
+            "sieve": "No. 4",
+            "opening": 4.75,
+            "retained_mass": 130.0
+          },
+          {
+            "sieve": "No. 8",
+            "opening": 2.36,
+            "retained_mass": 240.0
+          },
+          {
+            "sieve": "No. 16",
+            "opening": 1.18,
+            "retained_mass": 160.0
+          },
+          {
+            "sieve": "No. 30",
+            "opening": 0.6,
+            "retained_mass": 130.0
+          },
+          {
+            "sieve": "No. 40",
+            "opening": 0.425,
+            "retained_mass": 60.0
+          },
+          {
+            "sieve": "No. 50",
+            "opening": 0.3,
+            "retained_mass": 50.0
+          },
+          {
+            "sieve": "No. 100",
+            "opening": 0.15,
+            "retained_mass": 40.0
+          },
+          {
+            "sieve": "No. 200",
+            "opening": 0.075,
+            "retained_mass": 30.0
+          }
+        ]
+      },
+      "expected": {
+        "classification": "outside_declared_criterion",
+        "unrecovered_percent": 10.0,
+        "d10_lower": 0.075,
+        "d10_upper": 0.36972758999344124,
+        "d30_lower": 0.6657951046192743,
+        "d30_upper": 1.1201787601450148,
+        "d60_lower": 2.5756372878280227,
+        "d60_upper": 3.447151519544924,
+        "cu_upper": 34.34183050437364,
+        "cc_upper": 2.2947492046848006,
+        "cu_lower": 9.323490085243767,
+        "cc_lower": 0.9845378890679599,
+        "max_relative_difference_percent": 392.970119991255
+      }
+    },
+    {
+      "id": "PSD-B5",
+      "kind": "hand_calculated",
+      "description": "Case E - coarse set, 12.00 % unrecovered: an availability flip in both directions",
+      "arithmetic": "sum m = 780 g, pan = 100 g, U = 120 g, U % = 12.0. Upper passing bound: 70/55/45/37/32/28/25/23/22.2/22. It never reaches 10 %, so d10 has no lower bound; at 30 % between (4.75, 45) and (2.36, 37): 0.8414273587 mm; at 60 % between (9.5, 55) and (4.75, 45): 11.9692499740 mm. Lower passing bound: 58/43/33/25/20/16/13/11/10.2/10. It reaches 10 % exactly at 0.075 mm, so d10 upper = 0.075; it never reaches 58 % beyond its first point, so d60 has no upper bound; at 30 % between (4.75, 33) and (2.36, 25): 3.6540585940 mm. Cu and Cc are null on both curves.",
+      "document": {
+        "mass_unit": "g",
+        "opening_unit": "mm",
+        "total_dry_mass": 1000.0,
+        "pan_mass": 100.0,
+        "sieves": [
+          {
+            "sieve": "3/4 in",
+            "opening": 19.0,
+            "retained_mass": 300.0
+          },
+          {
+            "sieve": "3/8 in",
+            "opening": 9.5,
+            "retained_mass": 150.0
+          },
+          {
+            "sieve": "No. 4",
+            "opening": 4.75,
+            "retained_mass": 100.0
+          },
+          {
+            "sieve": "No. 8",
+            "opening": 2.36,
+            "retained_mass": 80.0
+          },
+          {
+            "sieve": "No. 16",
+            "opening": 1.18,
+            "retained_mass": 50.0
+          },
+          {
+            "sieve": "No. 30",
+            "opening": 0.6,
+            "retained_mass": 40.0
+          },
+          {
+            "sieve": "No. 40",
+            "opening": 0.425,
+            "retained_mass": 30.0
+          },
+          {
+            "sieve": "No. 50",
+            "opening": 0.3,
+            "retained_mass": 20.0
+          },
+          {
+            "sieve": "No. 100",
+            "opening": 0.15,
+            "retained_mass": 8.0
+          },
+          {
+            "sieve": "No. 200",
+            "opening": 0.075,
+            "retained_mass": 2.0
+          }
+        ]
+      },
+      "expected": {
+        "classification": "outside_declared_criterion",
+        "unrecovered_percent": 12.0,
+        "d10_lower": null,
+        "d10_upper": 0.075,
+        "d30_lower": 0.8414273587185052,
+        "d30_upper": 3.6540585940492103,
+        "d60_lower": 11.969249974001293,
+        "d60_upper": null,
+        "cu_upper": null,
+        "cc_upper": null,
+        "cu_lower": null,
+        "cc_lower": null,
+        "max_relative_difference_percent": 334.26904963184774
+      }
+    }
+  ]
+}
