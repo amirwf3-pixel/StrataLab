@@ -14,6 +14,9 @@ and approves nothing.
 **Source of truth:** [`2027_public_product_roadmap.md`](2027_public_product_roadmap.md) — §8.2 (routes),
 §10.8 (jurisdiction), §10.9 (README/footer), §11 Phase 0, §13.2 (D-1…D-13), §14.3 (U-1…U-12).
 **Companion document:** [`claims_register.md`](claims_register.md) — also draft, also unreviewed.
+**Approval record for criteria 2–3:** [`legal-content-approval.md`](legal-content-approval.md) — a **pending
+template**: no supplier, no adviser, no approval, no hash. Nothing in it is a decision, and it is the only
+artefact that can evidence those two criteria.
 **Owner of this record:** unresolved — no owner is established by repository evidence.
 **Reviewer:** unresolved. Required method **M6** (review of a document by a named person).
 
