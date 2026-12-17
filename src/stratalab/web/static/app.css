@@ -4,9 +4,12 @@
   --surface-alt: #fbfcfd;
   --ink: #14202b;
   --ink-soft: #46586a;
-  --muted: #6b7c8c;
+  --muted: #627281;
   --line: #dde4ea;
   --line-strong: #c4cfda;
+  /* The boundary of a control, which WCAG 2.2 SC 1.4.11 requires to reach 3:1
+     against what surrounds it. Decorative rules keep --line-strong. */
+  --control-line: #758fa9;
   --accent: #1f4e79;
   --accent-soft: #e8f0f7;
   --ok: #1e6b45;
@@ -231,7 +234,7 @@ select {
   font-size: 0.92rem;
   color: var(--ink);
   background: var(--surface);
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--control-line);
   border-radius: 8px;
   transition: border-color 0.12s ease, box-shadow 0.12s ease;
 }
@@ -289,7 +292,7 @@ button {
 
 button.primary { background: var(--accent); color: #fff; }
 button.primary:hover { background: #18405f; }
-button.secondary { background: var(--surface); border-color: var(--line-strong); color: var(--ink-soft); }
+button.secondary { background: var(--surface); border-color: var(--control-line); color: var(--ink-soft); }
 button.secondary:hover { border-color: var(--accent); color: var(--accent); }
 button.ghost {
   background: transparent;
