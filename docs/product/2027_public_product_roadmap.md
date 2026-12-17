@@ -756,8 +756,9 @@ the `(endpoint, method)` keying described above. ADR 0006 remains `proposed — 
   itself; and `/accessibility` only once it is published under §8.2.5.
 - **Never linked:** `/livez`, `/readyz`, `/status`, `/api/v1/*` and the legacy redirects. They are
   reachable when known, which is why they carry no internals.
-- **Every page links the disclaimer** — the text is approved and the placement recorded in Phase 0
-  (criterion 2), and the link ships with the pages each phase implements. The command-line page is a separate
+- **Every page links the disclaimer** — Phase 0 approves the text and records where the link appears
+  (criterion 2, **not met: nothing is approved today**), and the link then ships with the pages each
+  phase implements. The command-line page is a separate
   informational page reached from the footer, not a fifth header item — the header stays at the four
   entries §8.4 fixes.
 
