@@ -137,10 +137,17 @@ available without payment. What matters, in order:
 
 Candidate providers exist across these categories — platform hosts with a free web-service tier,
 container hosts with a free allowance, notebook/hosting platforms with a free CPU tier, and
-free-forever virtual machines from a cloud provider. **Availability, limits and terms change and none
-of them was verified for this assessment** (no account was created, no terms were read in this
-session). The check list above, not a provider name, is the decision criterion. Verify the five points
+free-forever virtual machines from a cloud provider. **Availability, limits and terms change**, so the
+check list above, not a provider name, is the decision criterion, and all five points must be verified
 on the provider's own page on the day of the decision.
+
+*Updated 2026-12-17.* Five providers were then examined against these five points and against the
+eligibility question, and **none was verified as usable**: two require a payment card for the free tier,
+one offers no free plan at all, and the card-free candidates fail on capacity or on their own free-plan
+rules. The findings, the source URLs and the reading dates are in
+[`../product/free-hosting-assessment.md`](../product/free-hosting-assessment.md); no account was
+created and no provider is recommended. §13 below is the provider-neutral checklist to run once a host
+is chosen.
 
 ## 7. Data, privacy and logs
 
@@ -150,10 +157,15 @@ on the provider's own page on the day of the decision.
   from the same origin; the content-security policy in `web/app.py` enforces that.
 - **Calculation responses are never cached by a shared cache** (`Cache-Control: no-store`) and are
   marked `noindex`, so a result cannot be served to another visitor or picked up by a crawler.
-- **Access logs record the request line, not the body.** Gunicorn's access log format is set in
-  `gunicorn.conf.py`; a path is logged, a mass is not. A platform's own proxy or CDN may log client
-  addresses independently of this application — that is a property of the host, and it belongs in the
-  privacy notice the operator still has to supply (D-1).
+- **Access logs record the client address and the request line, not the body.** Gunicorn's access log
+  format in `gunicorn.conf.py` is `'%(h)s "%(r)s" %(s)s %(b)s %(L)ss'`: the **client IP address**, the
+  method and path, the status, the response size and the latency. A path is logged; a mass is not, and
+  no form value is logged anywhere. The IP address is nevertheless the one place where data about a
+  visitor survives the request, and many legal regimes treat it as personal data — so it belongs in the
+  privacy notice the operator still has to supply (D-1), together with how long the host keeps logs.
+  A platform's own proxy or CDN may log addresses independently of this application; that is a
+  property of the host. `STRATALAB_LOG_LEVEL` does not remove the access log; removing it would mean
+  editing the configuration, and it is not edited here.
 - **Uploaded data is not "uploaded" anywhere else.** The JSON download is generated in the response
   from the same request; nothing is written to disk.
 
@@ -191,7 +203,17 @@ configuration, they are not protected, and nothing in the code reads a credentia
 
 ## 11. Evidence behind this document
 
-Recorded on 2026-12-17 in the assessment workspace, not on a public host:
+Recorded on 2026-12-17 in the assessment workspace, not on a public host. **Re-run on 2026-12-17
+against `3a462e7`, with the same result** (`gunicorn 23.0.0`, `PORT=8011`,
+`STRATALAB_BEHIND_PROXY=1`, `STRATALAB_HSTS_SECONDS=31536000`): start page `200`, procedure page `200`,
+unknown path `404`, download `200` with `Content-Disposition: attachment`,
+`Cache-Control: no-store` and `X-Robots-Tag: noindex`, `reported_percent` `25.0`, a 2 MB body `413`,
+`PUT` `405`. **One deliberate observation from that run:** no `Strict-Transport-Security` header was
+sent, although the variable was set — correct, because the request was plain HTTP and the header is
+only ever emitted over TLS. Confirming the header *is* sent needs a TLS-terminating proxy in front of
+the server, which this environment does not have.
+
+The original record, kept as written:
 
 - `gunicorn 23.0.0`, one `gthread` worker, this repository's `wsgi.py` and `gunicorn.conf.py`:
   `GET /` returned `200` with the full policy header set and `Cache-Control: public, max-age=300`;
@@ -201,8 +223,10 @@ Recorded on 2026-12-17 in the assessment workspace, not on a public host:
 - Resident memory after a request burst: about 40 MiB for one worker including the engine.
 - Configuration parsing is covered by `tests/web/test_wsgi_entrypoint.py`; the response policy by
   `tests/web/test_web_response_policy.py`.
-- **Not verified:** any hosted deployment, any provider's current free-tier terms, any DNS or
-  certificate configuration, and any monitoring (`D-8`). There is no public URL.
+- **Not verified:** any hosted deployment, any DNS or certificate configuration, the HSTS header over
+  real TLS, any browser rendering of these pages, and any monitoring (`D-8`). The providers' current
+  free-tier terms were read on 2026-12-17 and none was found usable — `free-hosting-assessment.md`.
+  There is no public URL.
 
 ## 12. The owner's minimal action list
 
@@ -222,3 +246,33 @@ Recorded on 2026-12-17 in the assessment workspace, not on a public host:
 
 Steps 1, 2 and 6 are actions only the owner can take. Steps 3–5 are mechanical. Steps 7–8 are the
 remaining genuine gates, and no engineering work in this repository substitutes for them.
+
+## 13. Provider-neutral deployment checklist
+
+Written because **no free provider has been verified**
+([`../product/free-hosting-assessment.md`](../product/free-hosting-assessment.md)), so the deployment
+cannot be described with a provider's instructions. Each row has a pass condition and the evidence that
+proves it; a row without its evidence is not done. The last column says who can produce it.
+
+| # | Step | Pass condition | Evidence to keep | Who |
+| --- | --- | --- | --- | --- |
+| 1 | Provider chosen, and its terms read on the day of the decision | the free tier serves a persistent WSGI app or container, needs no card or company account, allows a 1 MiB body, and is lawful for this operator — the last point is the adviser's, not the repository's | the provider's terms URLs and reading date, recorded in the deployment record | owner (+ adviser) |
+| 2 | Account created in the owner's name, truthful details | the account exists and the owner can reach its dashboard | account name and provider region, no credentials in the repository | owner |
+| 3 | Repository or image connected | the host builds from this commit, or pulls the image built from `Dockerfile` | the deployed commit SHA, and the CI run that built the image | owner |
+| 4 | Start command and environment | `gunicorn -c gunicorn.conf.py wsgi:application`; `PORT` as injected; `STRATALAB_BEHIND_PROXY=1`; `STRATALAB_HSTS_SECONDS` set **only after** TLS is confirmed | the host's configuration page, screenshotted or exported | owner |
+| 5 | TLS and the public address | the provider hostname answers over HTTPS with a valid certificate, and the page loads without mixed content | the URL, and the certificate's issuer and expiry date | owner |
+| 6 | Smoke check (§5) against the host | every line matches §5's expected values | the command output, pasted into the deployment record | owner or Arena |
+| 7 | Headers over TLS re-checked | `Strict-Transport-Security` present exactly once, with the intended max-age; CSP, `X-Frame-Options`, `Referrer-Policy` present; the calculation download still `no-store` | the header block from `curl -sSI` over the public URL | owner or Arena |
+| 8 | Body limit confirmed at the edge | a 2 MB submission receives this site's `413`, not the host's error page | the status code and a screenshot | owner or Arena |
+| 9 | Monitoring named and reachable | a person and a channel exist; a deliberately broken deployment produces one alert | the alert message, and the name recorded in the decision record (`D-8`) | owner |
+| 10 | Legal and about content live and approved | the four documents are approved by hash and render at their routes — **or** the instance is treated as private and is not announced | `legal-content-approval.md` §3 rows with hashes | owner |
+| 11 | Reachability checked from where the audience is | at least one request from the intended audience's network answers `200` | the request, the date and the network | owner |
+| 12 | Launch recorded | the owner's authorisation is recorded in the sense of `legal-content-approval.md` §2 responsibility 5 | the record itself | owner |
+
+Rows 1, 2, 9, 10, 11 and 12 cannot be done by an agent: they need a contract, an identity, a person, an
+approval, a network outside this sandbox and an authorisation. Rows 3–8 are mechanical once rows 1–2
+exist.
+
+**Today's state of this checklist: not started.** Row 1 has no passing provider, so rows 2–12 have no
+subject. That is the honest summary of deployment readiness, and it is why the application is described
+as *ready in the repository, not performed* in the launch-gate ledger.
