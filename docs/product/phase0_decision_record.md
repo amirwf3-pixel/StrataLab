@@ -100,18 +100,22 @@ on the pair — not only to successes.
 | `POST /<old-slug>/result.json` | `308 Permanent Redirect` | `POST /procedures/<slug>/document.json` |
 
 Explicit per-slug routes, never a catch-all; `308` preserves method and body; `GET` and `POST` are
-redirected, `HEAD` follows `GET` and returns the same `308` and `Location`, `OPTIONS` returns `200` with
-`Allow: OPTIONS, GET, HEAD, POST`, and any other method returns `405`; the canonical path only — query
+redirected, `HEAD` follows `GET` and returns the same `308` and `Location`, `OPTIONS` returns `200` with an
+`Allow` **set** of {`GET`, `HEAD`, `POST`, `OPTIONS`} (compared normalized, never as an ordered string),
+and any other method returns `405`; the canonical path only — query
 strings are discarded, by requirement and by test; the redirect sets `Cache-Control: public,
 max-age=3600` and no `X-Robots-Tag`; the redirects land in the same change as the canonical routes.
 
 ### 2.3 Dependencies and gates, by route
 
-Phase assignments are the roadmap's, and the roadmap separates three things this record must not conflate:
-**contract definition** (this section and §8.2, prepared in Phase 0), **Phase 0 exit criteria** (the inputs
-that make freezing and implementing defensible) and **implementation authorisation** (Phase 1, and only
-once Phase 0 is accepted). Phase 0 builds no route, including `/about` and the three legal pages: their
-*content* is a Phase 0 deliverable, their *implementation* is Phase 1.
+Phase assignments are the roadmap's, and the roadmap separates five things this record must not conflate:
+**contract definition** (this section and §8.2, prepared in Phase 0), **content preparation, legal review
+and product approval** (the text and operator facts D-1 must supply, evidenced in
+[`legal-content-approval.md`](legal-content-approval.md)), **Phase 0 exit criteria** (the in-repo work
+those inputs feed), **implementation authorisation** (Phase 1, and only once Phase 0 is accepted against
+all of its criteria) and **publication** (the Phase 2 hostname and release gate, which implementation does
+not grant). Phase 0 builds no route, including `/about` and the three legal pages: their *content* is a
+Phase 0 deliverable, their *implementation* is Phase 1, and their *publication* is later still.
 
 | Routes | Depends on | Gate or blocker |
 | --- | --- | --- |
@@ -145,8 +149,11 @@ Level 1 establishes that the transcription is faithful. It establishes nothing a
 design is right, complete or safe, and it is not approval of any kind.
 
 **Approval still required, stated exactly:** one named person must review this contract against the
-product intent, confirm or amend it, record the confirmation in the review of the change that carries
-it, and only then may Phase 0 criterion 4 be marked met and Phase 1 open. Until then the contract is
+product intent, confirm or amend it, and record the confirmation in the review of the change that carries
+it. That satisfies **criterion 4** and nothing else: criterion 4 being met is not Phase 0 acceptance and
+does not open Phase 1. Phase 1 opens only when all applicable criteria (1–5) are met, the D-1 content is
+approved and recorded in [`legal-content-approval.md`](legal-content-approval.md), and Phase 0's
+acceptance and the implementation authorisation are recorded as decisions. Until then the contract is
 marked `PROPOSED — AWAITING NAMED HUMAN REVIEWER` and the routes remain open to change.
 
 Note for that reviewer: the class column is the part with consequences. A route reclassified out of
@@ -280,7 +287,7 @@ plan. It does not describe an approved or implemented system.
 | ID | Decision (roadmap meaning) | Status | Owner | Feeds / dependency |
 | --- | --- | --- | --- | --- |
 | **D-1** | Who operates the service, in which legal form and jurisdiction; who supplies the required identification and legal pages | **Open — input required.** User input **and** qualified legal review are both required; no operator, entity, address, jurisdiction or contact route exists in the repository | **Unresolved** — not established by repository evidence | Phase 0; blocks `/about` and all three `/legal/*` routes, the footer and the privacy notice; settles U-1, U-2, U-10 |
-| **D-2** | Domain and public name | **Open — input required.** User decision; no domain, hostname or public product name is recorded anywhere | **Unresolved** | Phase 0; blocks canonical URLs, `sitemap.xml` absolute URLs, TLS, contact address; affects CR-W-03 and the header wordmark |
+| **D-2** | Domain and public name | **Open — input required.** User decision; no domain, hostname or public product name is recorded anywhere. **A Phase 0 precondition, not an exit test of its own:** Phase 0 publishes nothing, so no criterion checks a canonical origin; the requirement is that the owner records the answer here, and the first criterion that consumes it is Phase 3's sitemap (M2) | **Unresolved** | Phase 0 (precondition); blocks canonical URLs, `sitemap.xml` absolute URLs, TLS, contact address; affects CR-W-03 and the header wordmark |
 | **D-3** | Hosting platform and region, and who holds the account | **Open — input required.** User decision | **Unresolved** | Phase 2; determines the deploy job, the data-protection analysis and the rollback mechanism; ADR 0006 |
 | **D-4** | The public claims register: which sentences about capability may appear, and the exact wording for withheld finality | **Open — pending review.** The register now exists as a draft ([`claims_register.md`](claims_register.md)); that draft is not approval, and approval of it *is* the decision | **Unresolved** — this is the decision's own owner question | Phase 0, Phase 3; gates every public sentence; G-DOC keeps it current |
 | **D-5** | Decimal separator policy: point only with guidance, or a text field accepting comma with an explicit normalisation and grouping-separator rule | **Open — options recorded, none chosen.** The roadmap states two options and selects neither | **Unresolved** | Phase 1; changes the form contract, the parser and the error text; affects U-4 |
@@ -369,13 +376,15 @@ None of these is a defect in this package. Each is an input the repository canno
 Reproduced from roadmap §11 Phase 0 **as revised by this revision**: the criteria are about *content and
 documents*, because Phase 0 builds no route. **No criterion is met: four are not met and the fifth is
 partially met.** A draft document is not a met criterion, and nothing below is upgraded because a draft
-exists.
+exists. Criteria 2 and 3 now have an evidence artefact — [`legal-content-approval.md`](legal-content-approval.md)
+— and that artefact is empty of approvals, so the two criteria are still not met, and are now *testably*
+not met rather than merely unapproved.
 
 | # | Criterion | Method | State |
 | --- | --- | --- | --- |
 | 1 | No public text claims a capability, standard relationship or engineering status not recorded in a contract, the registry or the claims register | M6, M2 | **Not met** — the register exists as a draft; README and footer are unchanged; three claims need correction (P0-B10) |
-| 2 | The disclaimer text is approved for publication, and §8.2.4 records where its link appears on each page type | M6 | **Not met** — the text is unapproved; no page is required by this criterion |
-| 3 | The legal and about content set is supplied and approved — D-1 answered, identification and contact route recorded, terms, privacy and disclaimer text reviewed | M6 | **Not met** — D-1 is unanswered. This is a content criterion; Phase 0 implements no page |
+| 2 | The disclaimer text is approved for publication, and §8.2.4 records where its link appears on each page type | M6, M2 | **Not met** — the approval record has no row for `DISCLAIMER.md` beyond the pending one: no review reference, no approval and no hash. No page is required by this criterion |
+| 3 | The legal and about content set is supplied and approved — D-1 answered, identification and contact route recorded, terms, privacy and disclaimer text reviewed | M6, M2 | **Not met** — D-1 is unanswered and no content document exists, so the approval record's four rows are all `not supplied`. This is a content criterion; Phase 0 implements no page |
 | 4 | The route table is frozen and Phase 1 tests reference final URLs only | M6 | **Not met** — the table is proposed and unreviewed; that its transcription matches roadmap §8.2 has been checked and recorded (§2.4), which is not a review |
 | 5 | The claims register exists and covers every public sentence class | M6 | **Partially met** — the draft exists and covers README, templates, footer, disclaimer and proposed claims; review has not happened |
 
@@ -393,9 +402,10 @@ left standing in the roadmap.
    publisher access is **U-10** and U-2 is the German-identification / GDPR assumption. Likely a
    cross-reference slip. The Phase 5 gate itself is unambiguous: without publisher access the two
    editions stay `not_verified`.
-2. **§11 Phase 0 dependencies vs §11.10.** The Phase 0 row in §11 names D-1, D-2, D-4, D-7 **and
-   D-11** (for ADR 0007 by Phase 1); the "requires before it opens" column of §11.10 lists D-1, D-2,
-   D-4, D-7 only. The stricter reading — five decisions — is the one used above.
+2. **§11 Phase 0 dependencies vs §11.10 — now resolved in both documents.** §11 names D-1, D-2, D-4,
+   D-7 **and D-11**; §11.10 lists D-1, D-2, D-4, D-7. The roadmap now states that D-1, D-2, D-4 and D-7
+   are **preconditions** recorded as resolved in §3 of this record, and that D-11 belongs to ADR 0007,
+   which Phase 1 drafts — so the two tables agree and neither reading is left implicit.
 3. **D-11 is a proposal, not the current behaviour.** `app.py:218` returns 400 for invalid form input
    today; the roadmap proposes 200 for the HTML route. Nothing in this package implements the change,
    and no page should describe the 200 behaviour as current.
@@ -404,12 +414,33 @@ left standing in the roadmap.
 
 ## 8. Sign-off
 
+**Five responsibilities, and none of them is another.** They exist so that a later reader cannot mistake
+one for another: an adviser's review is not a product approval, the route reviewer's confirmation is not a
+legal opinion, and implementation authorisation is not publication permission.
+
+| # | Responsibility | Who holds it | What it authorises | State |
+| --- | --- | --- | --- | --- |
+| 1 | **Content supplier** | the owner, once D-1 is answered | nothing on its own — supplies operator facts and the draft text | **Not supplied** |
+| 2 | **Qualified legal adviser** | unresolved; named by the owner | advice on legal accuracy and jurisdiction-specific requirements, recorded by reference | **No adviser identified; no review exists** |
+| 3 | **Product approver** | the human StrataLab Product Owner | approval of the exact content version for publication, by hash | **No approval exists** |
+| 4 | **Implementation authority** | the Product Owner, at Phase 0 acceptance | the first change that creates a route | **Not granted** |
+| 5 | **Publication authority** | the Product Owner, at the Phase 2 release gate | making a route reachable on a public hostname | **Not reached** |
+
+The evidence artefact for responsibilities 1–3 is [`legal-content-approval.md`](legal-content-approval.md):
+it is a **pending template** that records no supplier, no adviser, no approval, no date and no hash, and
+it must not be filled in until those acts actually happen. Responsibility 4 is recorded in this section
+when Phase 0 is accepted; responsibility 5 is recorded at the release gate in Phase 2. None of the five is
+exercised by merging a pull request, by reviewing this record, or by any entry in Appendix A of the
+roadmap.
+
 | Role | Required action | Name | Date | Evidence |
 | --- | --- | --- | --- | --- |
 | Route-table reviewer (M6) | Confirm or amend the table against §8.2 | *unresolved* | — | — |
 | Claims-register reviewer (D-4) | Line-by-line review of every claim row | *unresolved* | — | — |
 | Decision holder (D-1, D-2) | Supply operator, legal form, jurisdiction, domain, name | *unresolved* | — | — |
 | Legal reviewer (D-1) | Advise on provider identification, privacy notice, terms, EAA scope | *unresolved* | — | — |
+| Content approver (criteria 2–3) | Approve the exact content version for publication, and sign the hash of each document | *unresolved* | — | [`legal-content-approval.md`](legal-content-approval.md) — pending, empty |
+| Phase 0 acceptance (criterion 4 is not this) | Record that criteria 1–5 are met and authorise implementation | *unresolved* | — | this section, when it exists |
 
 **This package is a preparation package.** It is not Phase 0 approval, not a route freeze, and not
 authorisation to begin Phase 1.

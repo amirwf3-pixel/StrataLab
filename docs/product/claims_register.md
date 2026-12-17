@@ -29,7 +29,10 @@ It is **not**:
   offered as legally sufficient;
 - a licence to publish. Phase 0 also requires a README rewrite, a footer rewrite, the approved legal and
   about content, and a reviewed route contract; Phase 1 then renders that content on four pages. All of
-  it remains **blocked** (see §5 of [`phase0_decision_record.md`](phase0_decision_record.md));
+  it remains **blocked** (see §5 of [`phase0_decision_record.md`](phase0_decision_record.md)). Legal and
+  about content is approved, if ever, through
+  [`legal-content-approval.md`](legal-content-approval.md), which is a pending template with no approval
+  in it — and approval of wording is not approval of a page, which this register does not grant;
 - evidence in itself. Every row cites evidence that exists in the repository at the commit named
   above, or states that the evidence does not exist.
 

@@ -45,6 +45,15 @@ If and when taken, this ADR must record and justify:
    broad route class, because `GET` and `POST` on `/procedures/<slug>` are governed independently:
    `no-store` and `X-Robots-Tag: noindex` on every response of every calculation pair, error responses
    included (roadmap §8.2.3).
+   The key cannot cover an **unmatched** request: a `405` is produced because no rule matched the
+   method, and there `request.endpoint` and `request.url_rule` are both `None` (framework behaviour, not
+   repository behaviour — roadmap §8.2 records the observation). The same is true of a `404` for a path
+   no rule matches. This ADR must therefore also record the **fallback**: `Cache-Control: no-store` and
+   `X-Robots-Tag: noindex` on every unmatched `404` and `405`; the `405`'s `Allow` set re-derived from
+   the URL map's valid methods for the requested path, never from `request.endpoint`; and where the
+   fallback is implemented — in the `after_request` hook, in the 404/405 handlers, or in both. A matched
+   automatic `OPTIONS` is not an unmatched request: it keeps its pair's policy. Roadmap §8.2, §8.2.1 and
+   §8.2.3 state the two rules; this stub adopts neither and decides nothing.
 5. The health model: what `/livez` asserts (process up), what `/readyz` asserts (registry loads and a
    named fixture executes through `engine.run`), and what failure each returns.
 6. What `/status` exposes exactly — versions and a platform-supplied deployment commit, no uptime, no
