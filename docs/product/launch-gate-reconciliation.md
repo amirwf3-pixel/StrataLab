@@ -90,7 +90,7 @@ missed: the *defects* are a launch blocker independently of the *statement*.
 - **What this reconciliation explicitly does *not* do:** decide the target, approve wording, publish a
   statement, waive the M4 pass, or create the route.
 
-### 2.5 Does anything else remain a genuine launch blocker? — **Yes: non-text contrast**
+### 2.5 Does anything else remain a genuine launch blocker? — **yes, as at `9e63f68`: non-text contrast (fixed in `15dfeb0`)**
 
 > **Status update, 2026-12-17 (added with the remediation PR; no decision changed).** The defect
 > below was **remediated in commit `15dfeb0a663c2541293ad15dd1fdbcff5b3a65e7`**, and the measurements in
