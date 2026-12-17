@@ -2,7 +2,7 @@
 {% block title %}StrataLab &middot; calculations{% endblock %}
 {% block main %}
 <section class="hero">
-  <p class="eyebrow">Version 1 &middot; three procedures</p>
+  <p class="eyebrow">Three procedures &middot; engine {{ version }}</p>
   <h1>Deterministic soil calculations, with the evidence attached.</h1>
   <p class="lede">
     Each page collects one laboratory record, hands it to the calculation engine, and shows what
@@ -39,7 +39,7 @@
       <h3>Before the calculation</h3>
       <ul class="bullets">
         <li>Typed inputs with an explicit unit selector, so a mass or an opening is never a bare number.</li>
-        <li>Inputs passed through to the engine unchanged; the engine, not the form, decides what a valid record is.</li>
+        <li>Values the form cannot read are refused before the engine is called; everything the form can read is passed through unchanged, and the engine decides whether the record is acceptable.</li>
       </ul>
     </div>
     <div>
@@ -63,7 +63,7 @@
     <li>Sub-sieve methods (hydrometer, sedimentation) and classification or design checks are not part of this version and are not simulated here.</li>
     <li>Finality is withheld wherever the engine withholds it. The specific gravity and particle size procedures state explicitly which prerequisites are unmet, and the interface repeats that state without softening it.</li>
     <li>Results carry no third-party status. The verification status shown is the one recorded in the repository, and its evidence is listed in the result document.</li>
-    <li>This is a single-user local tool: no accounts, no database, no remote service, and no history is kept between requests.</li>
+    <li>No accounts and no database: nothing you type is stored, no history is kept between requests, and the application calls no other service.</li>
   </ul>
 </section>
 

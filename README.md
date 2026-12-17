@@ -18,7 +18,7 @@ the assumptions, the limitations, the citations with their review state, and a g
 of the calculation basis that explicitly does not establish conformance with any standard. A
 reviewer can recompute the result from the document alone.
 
-**Version 0.1.0 implements three procedures**, all through one command line:
+**Version 0.1.0 implements three procedures**, each available through the same command line and, optionally, through a local web interface:
 
 | Procedure | Identifier | Reference the arithmetic follows |
 | --- | --- | --- |
@@ -190,12 +190,13 @@ stratalab calc particle-size-distribution gradation.json
 ```
 
 The specimen records 900 g retained on the sieves and 95 g in the pan, so 995 g of the 1000 g is
-recovered and 0.50 % is not. The document reports that band rather than hiding it: at the No. 200
-sieve the passing percentage is `9.5` to `10.0`, and the characteristic sizes come out as `d10`
-`0.075`/`0.089 mm` and `d60` `8.46`/`8.56 mm` (lower bound / upper bound). The mass balance is
-classified `within_declared_criterion` against this project's own 1.0 % policy — a policy adopted by
-no one — and `engineering_finality.state` is `"withheld"`, as it is for every result in this
-release.
+recovered and 0.50 % is not. The document reports that band rather than hiding it: the engine
+reports, for the input above, a No. 200 passing percentage of `9.5` to `10.0`, and characteristic
+sizes of `d10` `0.075`/`0.089 mm` and `d60` `8.46`/`8.56 mm` (lower bound / upper bound, each
+rounded to the document's reporting precision). Those are the values the command above prints; the
+same input reproduces them byte for byte. The mass balance is classified `within_declared_criterion`
+against this project's own 1.0 % policy — a policy adopted by no one — and
+`engineering_finality.state` is `"withheld"`, as it is for every result in this release.
 
 ### Specific gravity
 
@@ -248,6 +249,12 @@ The interface then serves <http://127.0.0.1:8000>. `stratalab-web --port 8010` c
 interface, so nothing is exposed to the network unless you ask for it. `stratalab-web --help` lists
 the options. The server is the development server shipped with the web framework: it is intended for
 one local operator, with no accounts, no database, no history between requests and no telemetry.
+
+The same application can be served to the public behind a WSGI server; the repository carries the
+entry point (`wsgi.py`), the server configuration (`gunicorn.conf.py`), a `Dockerfile` and the
+deployment notes in [`docs/operations/deployment.md`](docs/operations/deployment.md). **No public
+instance exists yet**: no host, domain or account has been configured, so there is no public URL to
+cite, and the notes record what an operator must still supply.
 
 There is one page per procedure:
 
