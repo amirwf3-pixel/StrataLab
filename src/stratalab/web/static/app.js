@@ -16,6 +16,15 @@
       if (cell) {
         cell.textContent = String(index + 1);
       }
+      // The accessible name carries the row number too, so it has to move with
+      // the visible number; otherwise a screen reader announces the row a
+      // deleted row used to occupy.
+      row.querySelectorAll("input").forEach(function (input) {
+        var name = input.getAttribute("aria-label");
+        if (name) {
+          input.setAttribute("aria-label", name.replace(/row \d+$/, "row " + (index + 1)));
+        }
+      });
     });
   }
 
@@ -64,6 +73,12 @@
       if (rows.length <= 1) {
         clearInputs(row);
       } else {
+        // The error line belonging to this row sits directly after it; leaving
+        // it behind would attach one row's message to the next row.
+        var next = row.nextElementSibling;
+        if (next && next.classList.contains("row-error")) {
+          next.remove();
+        }
         row.remove();
       }
       renumberRows(body);

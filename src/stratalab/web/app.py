@@ -230,8 +230,6 @@ def _render_page(
         mass_units=forms.MASS_UNITS,
         length_units=forms.LENGTH_UNITS,
         methods=forms.METHODS,
-        default_mass_unit=forms.DEFAULT_MASS_UNIT,
-        default_opening_unit=forms.DEFAULT_OPENING_UNIT,
         default_method=forms.DEFAULT_METHOD,
     )
     return html, status
@@ -374,7 +372,7 @@ def create_app() -> Flask:
             return Response(
                 response=(
                     "the procedure did not produce a result, so no result document "
-                    f"exists for this input; status: {run.status}\n"
+                    f"is offered for this input; status: {run.status}\n"
                 ),
                 status=409,
                 mimetype="text/plain",

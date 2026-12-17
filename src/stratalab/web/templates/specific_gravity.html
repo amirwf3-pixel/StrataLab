@@ -17,19 +17,19 @@
     <div class="grid">
       {{ select_input('method', 'Calculation route', methods, state.values.get('method', default_method),
                       'oven_dry uses a directly measured dry soil mass; moist derives it from the moist mass and the water content.') }}
-      {{ select_input('mass_unit', 'Mass unit', mass_units, state.values.get('mass_unit', default_mass_unit),
+      {{ select_input('mass_unit', 'Mass unit', mass_units, state.selected_mass_unit,
                       'Applies to every mass below.') }}
       {{ text_input('sample_id', 'Sample identifier (optional)', state.values.get('sample_id', '')) }}
       {{ number_input('test_temperature_celsius', 'Test temperature', state.values.get('test_temperature_celsius', ''),
-                      unit='&deg;C', hint='Temperature of the pycnometer contents, 0 to 40.',
+                      unit='°C', hint='Temperature of the pycnometer contents, 0 to 40.',
                       error=state.errors.get('test_temperature_celsius', '')) }}
       {{ number_input('pycnometer_water_mass', 'Pycnometer plus water mass', state.values.get('pycnometer_water_mass', ''),
-                      unit=state.values.get('mass_unit', default_mass_unit),
+                      unit=state.selected_mass_unit,
                       hint='Calibration mass, without soil.',
                       error=state.errors.get('pycnometer_water_mass', '')) }}
       {{ number_input('pycnometer_soil_water_mass', 'Pycnometer plus soil plus water mass',
                       state.values.get('pycnometer_soil_water_mass', ''),
-                      unit=state.values.get('mass_unit', default_mass_unit),
+                      unit=state.selected_mass_unit,
                       hint='Filled to the same mark, with the specimen and de-aired water.',
                       error=state.errors.get('pycnometer_soil_water_mass', '')) }}
     </div>
@@ -39,13 +39,13 @@
     <div class="grid" data-route-group>
       <div data-route="oven_dry" class="route-group">
         {{ number_input('dry_soil_mass', 'Oven-dry soil mass', state.values.get('dry_soil_mass', ''),
-                        unit=state.values.get('mass_unit', default_mass_unit),
+                        unit=state.selected_mass_unit,
                         hint='oven_dry route: the dry mass placed in the pycnometer.',
                         error=state.errors.get('dry_soil_mass', '')) }}
       </div>
       <div data-route="moist" class="route-group">
         {{ number_input('moist_soil_mass', 'Moist soil mass', state.values.get('moist_soil_mass', ''),
-                        unit=state.values.get('mass_unit', default_mass_unit),
+                        unit=state.selected_mass_unit,
                         hint='moist route: the as-received mass placed in the pycnometer.',
                         error=state.errors.get('moist_soil_mass', '')) }}
         {{ number_input('water_content_percent', 'Water content of that specimen',
