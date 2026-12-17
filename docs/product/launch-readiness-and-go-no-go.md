@@ -9,7 +9,7 @@ had. Every place where a human signature would ordinarily appear is marked as ab
 | Field | Value |
 | --- | --- |
 | Date | 2026-12-17 |
-| Assessed commit | `5a71be9` (on `arena/ee58377d-stratalab`, base `091e5d5`) |
+| Assessed commits | code `5a71be9`, record `0d8ec3f` on `arena/ee58377d-stratalab` from base `091e5d5`; merged to `main` as `6f92da0` |
 | Release under assessment | the `v0.1.0` pre-release, **unchanged and untouched** |
 | Scope | the whole repository: engine, procedures, CLI, web interface, tests, CI, packaging, governance documents, deployment files |
 | Method | read the code and the documents; run the suites; probe the live application; run the server the deployment notes describe; build the wheel and the image recipe |
@@ -52,9 +52,11 @@ Read from `git` and the GitHub API on 2026-12-17, not from earlier reports:
 | --- | --- |
 | Branch | `arena/ee58377d-stratalab`, based on `main` at `579b403` |
 | Head before this mission | `091e5d5` — "docs: add M6 route contract review package" |
-| `origin/main` | `770e4ba`; the branch is 18 commits ahead before this mission, 20 after it |
-| Pull request | **#3**, draft, open, unmerged, 9 files, 0 reviews, 0 comments, mergeable against `main` |
+| `origin/main` | `770e4ba` when the assessment began; the branch was 18 commits ahead then and 21 at merge |
+| Pull request | **#3** — open and **draft** when the assessment began (9 files, 0 reviews, 0 comments); marked ready, then **merged** into `main` as **`6f92da0`** with 21 commits and 25 files changed |
 | CI at `091e5d5` | green: push run `50095275820`, pull-request run `50095284305`, 3 Python versions each |
+| CI for this change | green: push `50098583535`, pull request `50098604027` at `0d8ec3f`; merge commit `6f92da0` on `main` run `50099042213` — 3 Python versions **and** the container job, every time |
+| Tag `v0.1.0` after the merge | still `035e973`, release still a pre-release published 2026-12-16T21:20:51Z — unchanged |
 | Release | tag `v0.1.0` → `035e973`, pre-release published 2026-12-16T21:20:51Z — untouched by this mission |
 | Version in the package | `0.1.0`, deliberately not changed: a launch does not rewrite a published pre-release |
 | Governance | Phase 0 criteria 1–4 not met, 5 partially met; Phase 1 unauthorised; ADRs 0006–0009 `proposed`; blockers `B1`–`B14` unmet |
@@ -365,7 +367,7 @@ stronger.
 | Container path | `Dockerfile`; the CI job `container` builds it, serves it and checks a page and a calculation |
 | Server run | Gunicorn 23.0.0 with `wsgi.py` and `gunicorn.conf.py`, §3.3 of the deployment notes |
 | Dependency audit | `pip-audit -r requirements-deploy.txt` — no known vulnerabilities |
-| CI for this change | the `quality` (3 Python versions) and `container` jobs on `5a71be9` and its successors; see the pull request's checks |
+| CI for this change | the `quality` (3 Python versions) and `container` jobs at `0d8ec3f` (runs `50098583535`, `50098604027`) and on the merge commit `6f92da0` (run `50099042213`), all successful |
 | Not available as evidence | any hosted URL, any browser run, any human review, any legal opinion |
 
 This assessment is complete as an engineering and governance record and **incomplete as an M6
