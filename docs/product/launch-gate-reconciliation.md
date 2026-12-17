@@ -263,8 +263,8 @@ outstanding"*.
 | --- | --- | --- |
 | **Software** | **ready** as of `15dfeb0` — the contrast defect of §6.4 is fixed and covered by `tests/web/test_contrast.py`; everything else was audited and green | nothing, on the evidence recorded here; a browser-based pass is still outstanding by design (M4, Phase 1) |
 | **Legal** | **not ready** — no operator identity, contact route or legal text; sufficiency unassessed and not assessable here | `D-1`, `U-2` |
-| **Deployment** | **ready in the repository, not performed** — image, server config, notes and CI job exist; no account, no host, no URL | `D-3`; `D-2` for a domain |
-| **Operational** | **not ready** — no monitoring owner; rate limiting is the host's edge only and `D-10` is open | `D-8`, `D-10` |
+| **Deployment** | **ready in the repository, not performed** — image, server config, notes and CI job exist; no account, no host, no URL. A five-provider search for a free host found **none verified as usable**, and the provider-neutral checklist is now written | `D-3`; `D-2` for a domain — see [`free-hosting-assessment.md`](free-hosting-assessment.md) and [`../operations/deployment.md`](../operations/deployment.md) §13 |
+| **Operational** | **not ready** — no monitoring owner; rate limiting is the host's edge only and `D-10` is open. The smallest viable arrangement is proposed, and nothing in it is running | `D-8`, `D-10` — see [`../operations/monitoring-proposal.md`](../operations/monitoring-proposal.md) |
 | **Public launch authorisation** | **not granted** — nothing in the repository can grant it | owner's recorded decision |
 
 ## 7. What was *not* done here, deliberately
@@ -301,6 +301,12 @@ writing about it:
 nothing currently claims accessibility. My previous report was wrong to imply that a fixed set of four
 actions would convert CONDITIONAL GO into GO; closing the gates above plus the owner decisions in §5 is
 necessary, and only the evidence for each gate — not a count of completed actions — produces a GO.
+
+**Reconciliation of the closeout pass, 2026-12-17:** the Phase 0 closeout added four internal artefacts
+— a legal-review intake package, the free-hosting assessment, a monitoring proposal and an M3+M4
+verification plan — and a provider-neutral deployment checklist. It closed no gate and changed no
+verdict; the per-gate state after that pass is in
+[`phase0-closeout-2026-12-17.md`](phase0-closeout-2026-12-17.md).
 
 **Path from here, in order:**
 
