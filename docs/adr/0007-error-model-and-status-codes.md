@@ -2,7 +2,7 @@
 
 - **Status:** proposed — decision pending. This is a **stub**. No decision has been taken and nothing
   described here is implemented.
-- **Date:** 2026-12-16 (stub created during Phase 0 preparation)
+- **Date:** 2026-12-17 (stub created during Phase 0 preparation)
 - **Applies to:** every route and every future API route; the form state object; the error summary and
   inline error macros; the templates; the tests that assert status codes; the monitoring rules.
 - **Related:** roadmap §10.3 (failure modes), §13.2 D-6 and D-11, §11 Phase 1 and Phase 2, §8.6 (focus

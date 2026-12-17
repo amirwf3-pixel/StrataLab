@@ -2,7 +2,7 @@
 
 - **Status:** proposed — decision pending. This is a **stub**. No decision has been taken and nothing
   described here is implemented.
-- **Date:** 2026-12-16 (stub created during Phase 0 preparation)
+- **Date:** 2026-12-17 (stub created during Phase 0 preparation)
 - **Applies to:** input documents accepted by the CLI, the HTML form path and the future JSON API; the
   output document's `schema_version`; the diagnostics produced for contract violations; the
   compatibility promise; the `/documents` contract page; the OpenAPI document.
