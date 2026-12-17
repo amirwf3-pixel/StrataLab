@@ -232,7 +232,7 @@ are nonetheless evidence for the rows below.
 - **Wording (exact):** "Each percentage passing is reported as two bounds … whose difference is exactly
   the unrecovered percentage at every opening. There is deliberately no single `percent_passing`
   field" … "`Cu` and `Cc` are computed on each bound and are indicators, not interval bounds."
-- **Surface:** README; PSD page; proposed `/procedures/<id>`.
+- **Surface:** README; PSD page; proposed `/procedures/<slug>`.
 - **Evidence:** ADR 0004; `docs/specifications/particle_size_distribution.md`; property tests for band
   width; `docs/standards/decisions.md` D7.
 - **Classification:** `[V]`.

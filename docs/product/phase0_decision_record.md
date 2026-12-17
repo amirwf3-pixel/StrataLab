@@ -7,7 +7,10 @@
 > a freeze. No reviewer has been named. Phase 0 is **not** complete, and this package does **not**
 > authorise Phase 1.
 
-**Prepared:** 2026-12-16 against `main` at `12b252f9661eb81fcf3f64931bd946003dd25506`.
+**Prepared:** 2026-12-16 against `main` at `770e4ba7b834b75bfa647a9a503cd6f7472452d3`.
+**Route contract revised:** 2026-12-16, applying the owner's fourteen design decisions (§2.6). The
+revision changes the proposed contract and this record's transcription of it; it implements no route
+and approves nothing.
 **Source of truth:** [`2027_public_product_roadmap.md`](2027_public_product_roadmap.md) — §8.2 (routes),
 §10.8 (jurisdiction), §10.9 (README/footer), §11 Phase 0, §13.2 (D-1…D-13), §14.3 (U-1…U-12).
 **Companion document:** [`claims_register.md`](claims_register.md) — also draft, also unreviewed.
@@ -41,55 +44,75 @@ It is **not**:
 
 ## 2. Route freeze record
 
-### 2.1 Route table as proposed (reproduced from roadmap §8.2)
+**Status: PROPOSED — AWAITING NAMED HUMAN REVIEWER. Not frozen. Not reviewed.** The contract below is
+the design direction the owner selected; the freeze is the M6 action that would make it a commitment.
 
-**Status: PROPOSED — AWAITING NAMED HUMAN REVIEWER. Not frozen. Not reviewed.**
+### 2.1 Canonical route contract (reproduced from roadmap §8.2.1)
 
-| Route | Class | Cache policy | Content | Source of truth |
-| --- | --- | --- | --- | --- |
-| `/` | Informational | Public, cacheable | What the service does and does not establish; catalogue of three procedures; one worked example rendered from a fixture | Static template + registry + fixture |
-| `/procedures` | Informational | Public, cacheable | Title, basis type, version, verification state, edition status, one-line scope | Registry |
-| `/procedures/<id>` | Informational shell | Public, cacheable | Method, inputs with units, outputs, assumptions, limitations, deviations, cited standards with edition status, **what is not implemented**, verification state, then the form (anchors `#method`, `#calculate`, `#result`, `#basis`, `#trace`) | Contract + specification |
-| `POST /procedures/<id>` | **Calculation** | `no-store`, `noindex` | The same page with the result rendered | Engine output document |
-| `POST /procedures/<id>/document.json` | **Calculation** | `no-store`, `noindex`, `attachment` | The engine document | `serialization.build_output()` |
-| `/verification`, `/verification/<id>` | Informational | Public, cacheable | Verification state, blockers, what was and was not verified | `docs/verification/*` + registry |
-| `/documents` | Informational | Public, cacheable | Output document contract: `schema_version`, every top-level key, diagnostic shape, one example | Serialiser + fixture |
-| `/cli` | Informational | Public, cacheable | Install and run the command line; relation to the service | `README` |
-| `/about`, `/legal/terms`, `/legal/privacy`, `/legal/disclaimer` | Informational | Public, cacheable | Operator, governance links, contact, terms, privacy, disclaimer | New text + `DISCLAIMER.md` |
-| `/robots.txt`, `/sitemap.xml` | Static | Public, cacheable | **Static files** committed to `static/` — a six-page site does not need generation | Hand-written, checked by test |
-| `/livez`, `/readyz` | Operational | `no-store` | Liveness (process up) and readiness (registry data loads; one fixture executes through the engine) | App + fixture |
-| `/status` | Operational | `no-store` | Engine version, procedure versions, schema version, **deployment commit string supplied by the platform** (no uptime, no clock) | Build metadata + environment |
-| `/api/v1/calc/<id>`, `/api/v1/procedures`, `/api/v1/schema/<id>` | Machine (Phase 4) | `no-store` | JSON in/out, catalogue, input schema | Contracts + serialiser |
+Status vocabulary: **Implemented** = exists in the codebase today; **Target — Phase N** = the design
+direction the owner selected, not yet built; **Reserved** = the URL is allocated but must not serve content yet.
+Only the row marked Implemented exists today.
 
-### 2.2 Purpose, page type, required content and dependencies, route by route
+| Method · path | Class | Access | Cache-Control | Indexing | Status · phase | Purpose | Source of truth |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `GET /` | Informational | Public | `public, max-age=300` | Indexable | Implemented · content Target — Phase 3 | What the service does and does not establish; catalogue of three procedures; one worked example | Static template + registry + fixture |
+| `GET /procedures` | Informational | Public | `public, max-age=300` | Indexable | Target — Phase 3 | Title, basis type, version, verification state, edition status, one-line scope | Registry |
+| `GET /procedures/<slug>` | Informational shell | Public | `public, max-age=300` | Indexable | Target — Phase 1 shell, Phase 3 content | Method, inputs with units, outputs, assumptions, limitations, deviations, cited standards with edition status, **what is not implemented**, verification state, then the form (anchors `#method`, `#calculate`, `#result`, `#basis`, `#trace`) | Contract + specification |
+| `POST /procedures/<slug>` | Calculation | Public | `no-store` | `X-Robots-Tag: noindex` | Target — Phase 1 | The same page with the result rendered; state ledger and withheld-finality panel | Engine output document |
+| `POST /procedures/<slug>/document.json` | Calculation | Public | `no-store`, `Content-Disposition: attachment` | `X-Robots-Tag: noindex` | Target — Phase 1 | The engine document, byte for byte | `serialization.build_output()` |
+| `GET /verification` | Informational | Public | `public, max-age=300` | Indexable | Target — Phase 3 | Verification state, blockers, what was and was not verified | `docs/verification/*` + registry |
+| `GET /verification/<slug>` | Informational | Public | `public, max-age=300` | Indexable | Target — Phase 3 | Per-procedure verification detail | `docs/verification/*` + registry |
+| `GET /documents` | Informational | Public | `public, max-age=300` | Indexable | Target — Phase 3 | Output document contract: `schema_version`, every top-level key, diagnostic shape, one example | Serialiser + fixture |
+| `GET /cli` | Informational | Public, footer link | `public, max-age=300` | Indexable | Target — Phase 3 | Install and run the command line; relation to the service | `README` |
+| `GET /about` | Informational | Public, header link | `public, max-age=300` | Indexable | Target — Phase 0, blocked on D-1 | Governance links and contact route. Operator identification placed per §8.2.4 and D-1; no identity is recorded here | New text |
+| `GET /legal/terms` | Informational | Public, footer link | `public, max-age=300` | Indexable | Target — Phase 0, blocked on D-1 | Terms of use | New text + legal review |
+| `GET /legal/privacy` | Informational | Public, footer link | `public, max-age=300` | Indexable | Target — Phase 0, blocked on D-1 | Privacy notice, including the log-content position of §10.7 | New text + legal review |
+| `GET /legal/disclaimer` | Informational | Public, footer link | `public, max-age=300` | Indexable | Target — Phase 0 | Disclaimer, rendered from `DISCLAIMER.md` | `DISCLAIMER.md` |
+| `GET /accessibility` | Informational | Public | Not set until published | Indexable when published | **Reserved — not implemented** | Accessibility statement. **No statement or claim may be published before D-7 is approved**; the route returns 404 until then | D-7 + a dated M4 pass |
+| `GET /robots.txt` | Static | Public, root | `public, max-age=3600` | Not applicable | Target — Phase 3 | Crawler rules; points at the sitemap. Served by an **explicit root route**, never by the static mount | Hand-written file + route |
+| `GET /sitemap.xml` | Static | Public, root | `public, max-age=3600` | Not applicable | Target — Phase 3 | Static sitemap of the public informational URLs, with absolute origin from D-2 | Hand-written file + route |
+| `GET /static/<path>` | Static asset | Public | `public, max-age=300`; `public, max-age=31536000, immutable` only once filenames carry a content hash | Not a document; excluded from the sitemap | Implemented mount · policy Target — Phase 1 (print assets Phase 6a) | Stylesheet, progressive-enhancement script, print stylesheet, future assets | Files under `web/static/` |
+| `GET /favicon.ico` | Static asset | Public, root | `public, max-age=86400` | Not a document | Target — Phase 1 | Site icon, served at the root by an explicit route so browsers do not receive the 404 page | One icon file |
+| `GET /livez` | Operational | Public, never linked | `no-store` | `X-Robots-Tag: noindex` | Target — Phase 2 | Liveness: the process is up. Does not touch the engine | App |
+| `GET /readyz` | Operational | Public, never linked | `no-store` | `X-Robots-Tag: noindex` | Target — Phase 2 | Readiness: the registry loads and one fixture executes through `engine.run`; 503 when either fails | App + fixture |
+| `GET /status` | Operational | Public, never linked | `no-store` | `X-Robots-Tag: noindex` | Target — Phase 2 | Public release version, schema version and deployment commit identifier — and nothing else (§8.2.3) | Build metadata + environment |
+| `POST /api/v1/calc/<slug>` | Machine | Public | `no-store` | `X-Robots-Tag: noindex` | Target — Phase 4 | JSON in, engine document out, same contract as the HTML path | Contracts + serialiser |
+| `GET /api/v1/procedures` | Machine | Public | `public, max-age=300` | `X-Robots-Tag: noindex` | Target — Phase 4 | Catalogue as JSON | Registry |
+| `GET /api/v1/schema/<slug>` | Machine | Public | `public, max-age=300` | `X-Robots-Tag: noindex` | Target — Phase 4 | Input schema for one procedure | Contracts |
 
-| Route | Purpose | Page type | Required content | Dependencies |
-| --- | --- | --- | --- | --- |
-| `/` | State what the service does and does not establish; give one honest worked example | Informational, server-rendered | Scope statement; catalogue of three procedures; one example rendered from a fixture, not typed into a template | Registry read model (Phase 3); a recorded fixture (Phase 3); claims register approval (D-4); route freeze (this document) |
-| `/procedures` | Catalogue with per-procedure status | Informational, generated | Title, `basis_type`, version, `verification_status`, `clause_review_status`, edition status, one-line scope | Registry; the existing `edition_status` / `edition_status_source` / `notes` fields (no schema change); Phase 3 view layer |
-| `/procedures/<id>` | Method page and the calculation entry point | Informational shell + form | Method, input units, output units, assumptions, limitations, deviations, cited standards with edition status, explicit "not implemented" list, verification state; anchors `#method`, `#calculate`, `#result`, `#basis`, `#trace` | Contract + specification (§Phase 3 depth); accessible skeletons (Phase 1); error model (ADR 0007); accessibility target wording (D-7) |
-| `POST /procedures/<id>` | Produce and render one result | **Calculation** | Result, state ledger, diagnostics, trace, basis, withheld-finality panel, download | Engine; cache policy on calculation routes (blocker B7, Phase 2); focus and announcement behaviour (Phase 1); error semantics (ADR 0007) |
-| `POST /procedures/<id>/document.json` | Hand out the engine's document | **Calculation**, attachment | The exact serialised output document | `serialization.build_output()` / `dump_document`; `no-store` (already set for the current JSON route); `X-Robots-Tag: noindex` (Phase 2); input contract (ADR 0008, Phase 4) |
-| `/verification`, `/verification/<id>` | Publish what was and was not verified | Informational, generated | Verification state, blockers, prerequisites, what the evidence does and does not establish | `docs/verification/*`; registry; Phase 3 templates; Phase 5 depth; publisher access (U-10) for edition currency |
-| `/documents` | Publish the output-document contract | Informational, generated | `schema_version`, every top-level key, diagnostic shape, one example | Serialiser; a fixture example; ADR 0008 and schema versioning (Phase 4) if the version field is added |
-| `/cli` | Explain the command line and its relation to the service | Informational, static | Install, run, exit codes, relation to the web service | README after the Phase 0 truth pass (B1) |
-| `/about`, `/legal/terms`, `/legal/privacy`, `/legal/disclaimer` | Operator identification and governance | Informational, static | Operator, legal form, contact, terms, privacy notice, disclaimer | **D-1** (operator, legal form, jurisdiction), **D-2** (name and domain), legal review, `DISCLAIMER.md` reuse where accurate. **Blocked.** |
-| `/robots.txt`, `/sitemap.xml` | Crawler guidance and discovery | Static files in `static/` | Hand-written files, checked by a test | **D-2** for absolute URLs in `sitemap.xml`; Phase 3 |
-| `/livez`, `/readyz` | Liveness and readiness | Operational | Liveness: process up. Readiness: registry loads, one fixture executes through `engine.run` | Phase 2; ADR 0006; a designated fixture |
-| `/status` | Machine-readable build identity | Operational | Engine version, procedure versions, schema version, `DEPLOYED_COMMIT` supplied by the platform. **No uptime, no clock** | Phase 2; ADR 0006; build metadata plumbing. ADR 0006 must also record the decision that uptime is out of scope |
-| `/api/v1/*` | Machine interface | Machine (Phase 4) | JSON in/out, catalogue, input schema, documented error shape | **D-9** (public API at launch or not), **D-13** (unknown-field policy), ADR 0008, Phases 2–3 |
+**No route requires authentication.** Every row is anonymously reachable; the Access column records
+reachability and linking, not authorisation (E-2 refuses accounts). Any method a row does not define
+returns `405` with an `Allow` header.
 
-### 2.3 Route classes and their obligations (reproduced from §8.2)
+### 2.2 Legacy redirects (reproduced from roadmap §8.2.2)
 
-- **Informational** routes may be cached and indexed and must be correct without a calculation.
-- **Calculation** routes must never be cached, never be indexed, and must carry the state ledger and
-  the withheld-finality panel.
-- **Operational** routes must be deterministic, must not touch the clock, and must not leak internals.
-- **Machine** routes inherit the calculation obligations and add a version contract.
+| Legacy request (three known slugs) | Response | Canonical target |
+| --- | --- | --- |
+| `GET /<old-slug>`, `POST /<old-slug>` | `308 Permanent Redirect` | `GET`, `POST /procedures/<slug>` |
+| `POST /<old-slug>/result.json` | `308 Permanent Redirect` | `POST /procedures/<slug>/document.json` |
 
-The freeze is recorded in Phase 0; any later change requires a redirect plus a compatibility note.
+Explicit per-slug routes, never a catch-all; 308 preserves method and body; only `GET` and `POST` are
+redirected and any other method returns `405`; the redirects land in the same change as the canonical
+routes.
 
-### 2.4 Verification status of the reproduced table
+### 2.3 Dependencies and gates, by route
+
+| Routes | Depends on | Gate or blocker |
+| --- | --- | --- |
+| `GET /` | Registry; an existing verified fixture chosen in Phase 3; claims register | D-4 (claims policy), Phase 3 |
+| `GET /procedures`, `GET /verification`, `GET /verification/<slug>`, `GET /documents` | Phase 1 skeletons; registry view layer; Phase 2 headers and cache policy | Phase 3; `/documents` also ADR 0008 for the version contract |
+| `GET /cli` | README after the Phase 0 truth pass; footer link | B1, Phase 3 |
+| `GET /procedures/<slug>` | Phase 1 accessible skeletons; error model | D-5, D-6, D-7; ADR 0007 |
+| `POST /procedures/<slug>`, `POST /procedures/<slug>/document.json` | Phase 1 form path and error model; Phase 2 cache headers | ADR 0007; blocker B7; Phase 1–2 |
+| `GET /robots.txt`, `GET /sitemap.xml` | Phase 3 templates; explicit root routes | D-2 for the sitemap's absolute origin |
+| `GET /static/<path>`, `GET /favicon.ico` | Phase 1 asset set; print stylesheet in Phase 6a | Phase 1 |
+| `GET /about`, `GET /legal/terms`, `GET /legal/privacy`, `GET /legal/disclaimer` | Operator identity and legal review; `DISCLAIMER.md` | **D-1**, qualified adviser; Phase 0 |
+| `GET /accessibility` | Accessibility statement wording; a dated M4 pass | **D-7**; reserved, returns 404 until then |
+| `GET /livez`, `GET /readyz`, `GET /status` | Phase 2 deployment; build metadata; monitoring owner | ADR 0006, D-8; `/status` limited to three fields |
+| `POST /api/v1/calc/<slug>`, `GET /api/v1/procedures`, `GET /api/v1/schema/<slug>` | Input contract and versioning; catalogue and schema generation | D-9, D-13, ADR 0008; Phase 4 |
+| Legacy `/<old-slug>`, `/<old-slug>/result.json` | The canonical routes above | Phase 1, same change |
+
+### 2.4 Verification status of the reproduced tables
 
 Roadmap §11 Phase 0, acceptance criterion 4: *"The route table is frozen and Phase 1 tests reference
 final URLs only — reviewed before Phase 1 opens (M6)."*
@@ -98,30 +121,29 @@ Three different things are commonly conflated here. **Only the first has happene
 
 | # | Level | State | Evidence |
 | --- | --- | --- | --- |
-| 1 | **Automated textual/structural comparison** of the table above against roadmap §8.2 | **Completed** — 13 routes, 15 table rows (header, separator, 13 routes) identical, including every class and cache-policy cell | The script and its output are in §2.5; re-runnable against any checkout |
-| 2 | **Human review** of the table against §8.2 and the obligations in §2.3, by a named person (M6) | **Pending** — no named reviewer and no review record | None. A review record on this change is the required artefact |
+| 1 | **Automated textual/structural comparison** of §2.1 and §2.2 against roadmap §8.2.1 and §8.2.2 | **Completed** — both tables match cell for cell, including every method, cache and indexing cell | The script and its output are in §2.5; re-runnable against any checkout |
+| 2 | **Human review** of the contract against the product's intent, scope and legal gates, by a named person (M6) | **Pending** — no named reviewer and no review record | None. A review record on the change that carries this contract is the required artefact |
 | 3 | **Formal freeze**, and Phase 1 tests referencing only these URLs | **Not declared** — this document freezes nothing | Cannot occur before level 2 |
 
-Level 1 establishes that the transcription is faithful; it establishes nothing about whether the route
-design is right, and it is not approval of any kind. Levels 2 and 3 remain open.
+Level 1 establishes that the transcription is faithful. It establishes nothing about whether the route
+design is right, complete or safe, and it is not approval of any kind.
 
-**Approval still required, stated exactly:** one named person must review this route table against
-roadmap §8.2, confirm or amend it, record the confirmation in the review of the change that carries
-it, and only then may Phase 0 criterion 4 be marked met and Phase 1 open. Until then the table is
+**Approval still required, stated exactly:** one named person must review this contract against the
+product intent, confirm or amend it, record the confirmation in the review of the change that carries
+it, and only then may Phase 0 criterion 4 be marked met and Phase 1 open. Until then the contract is
 marked `PROPOSED — AWAITING NAMED HUMAN REVIEWER` and the routes remain open to change.
 
 Note for that reviewer: the class column is the part with consequences. A route reclassified out of
-*Calculation* would lose the `no-store` / `noindex` obligation; a route reclassified into
-*Operational* would acquire the no-clock obligation. The cache-policy column is therefore a security
-statement, not a performance note.
+*Calculation* would lose the `no-store` / `noindex` obligation; a route reclassified into *Operational*
+would acquire the no-clock obligation. The cache and indexing columns are a security statement, not a
+performance note.
 
 ### 2.5 Reproducing the level-1 comparison
 
-Run from the repository root. It compares the two pipe tables cell by cell; it does not interpret
-them.
+Run from the repository root. It compares both tables cell by cell; it does not interpret them.
 
 ```bash
-python3 - <<'PY'
+python3 - <<'SCRIPT'
 roadmap = open("docs/product/2027_public_product_roadmap.md", encoding="utf-8").read().splitlines()
 record = open("docs/product/phase0_decision_record.md", encoding="utf-8").read().splitlines()
 
@@ -134,23 +156,75 @@ def table(lines, header):
         rows.append([cell.strip() for cell in line.strip().strip("|").split("|")])
     return rows
 
-head = "| Route | Class | Cache policy | Content | Source of truth |"
-a, b = table(roadmap, head), table(record, head)
-print("roadmap rows:", len(a), "| record rows:", len(b), "| identical:", a == b)
-print("routes compared:", len(a) - 2)
-PY
+headers = [
+    "| Method \u00b7 path | Class | Access | Cache-Control | Indexing | Status \u00b7 phase | Purpose | Source of truth |",
+    "| Legacy request (three known slugs) | Response | Canonical target |",
+]
+for header in headers:
+    a, b = table(roadmap, header), table(record, header)
+    print(("canonical" if "Method" in header else "legacy"),
+          "rows:", len(a), len(b), "identical:", a == b)
+SCRIPT
 ```
 
-Output recorded when this document was prepared against `12b252f`:
+Output recorded when this contract was prepared:
 
 ```text
-roadmap rows: 15 | record rows: 15 | identical: True
-routes compared: 13
+canonical rows: 26 26 identical: True
+legacy rows: 4 4 identical: True
 ```
 
-The comparison is textual: it would detect a changed cell, a missing route or a reordering. It would
-**not** detect a route table that both documents state consistently and that is nevertheless wrong —
-which is precisely what level 2 exists for.
+Each table counts its header and separator rows, so 26 = header + separator + 24 route rows, and 4 =
+header + separator + 2 redirect rows.
+
+The comparison is textual: it detects a changed cell, a missing route or a reordering. It would **not**
+detect a contract that both documents state consistently and that is nevertheless wrong — which is
+precisely what level 2 exists for.
+
+### 2.6 Owner design decisions incorporated
+
+| # | Decision | Applied in |
+| --- | --- | --- |
+| 1 | Procedure URLs use the public `slug`, not the internal `procedure_id`; the distinction defined | §8.2 preamble, §2.1 |
+| 2 | `/robots.txt` and `/sitemap.xml` served at the root by explicit routes | §8.2.1 rows, §8.2.3, Phase 3 |
+| 3 | Static assets and `/favicon.ico` covered with a safe cache policy | §8.2.1, §8.2.3, Phase 1 |
+| 4 | Legacy flat URLs permanently redirected with 308, method semantics preserved | §8.2.2, §8.3 |
+| 5 | `POST` for `/api/v1/calc/<slug>`; `GET` for catalogue and schema | §8.2.1, Phase 4 |
+| 6 | `/cli` retained and linked from the footer | §8.2.1, §8.2.4, §8.4 |
+| 7 | `/about` and three legal routes kept separate; identification placement pending legal review | §8.2.1, §8.2.4, §2.3 |
+| 8 | Conservative caching for public `GET` catalogue and schema, still `noindex`; calculation responses stay `no-store` | §8.2.1, §8.2.3 |
+| 9 | `/accessibility` reserved, with a six-step amendment process; no statement before D-7 | §8.2.5, §12.2 |
+| 10 | `/status` limited to release version, schema version and deployment commit | §8.2.1, §8.2.3 |
+| 11 | Verification facts preserved on all three surfaces, with a consistency requirement | Phase 3, criterion 9 |
+| 12 | Homepage example chosen from an existing verified fixture; none invented | Phase 3 |
+| 13 | Three legal routes plus a separate `/about` | §8.2.1 |
+| 14 | Cache and indexing defined per `(method, URL)`; the `GET`/`POST` split stated explicitly | §8.2 preamble, §8.2.3, Phase 2 criterion 2 |
+
+### 2.7 Open issues this contract still hands to the reviewer
+
+| # | Open issue | Kind | Owner |
+| --- | --- | --- | --- |
+| 1 | Exact placement of operator identification and contact across `/about` and `/legal/*` | legal — nothing may be invented | **D-1** + qualified adviser |
+| 2 | Whether the public accessibility statement may be published, and in which words | legal and editorial | **D-7** |
+| 3 | Confirmation of the concrete `max-age` values with the deployment header set | engineering | ADR 0006 in Phase 2 |
+| 4 | Selection of the existing fixture used as the `/` worked example | editorial | Phase 3 |
+| 5 | The M6 review itself, and the freeze declaration | human review | named reviewer, still unnamed |
+
+### 2.8 Inventory
+
+| Measure | Count |
+| --- | --- |
+| Canonical route rows | 24 |
+| Distinct canonical URL patterns | 23 (17 fixed, 6 parameterised) |
+| Canonical `(method, pattern)` pairs | 24 |
+| Legacy redirect rows / patterns / pairs | 2 / 2 / 3 |
+| Total rows / patterns / pairs | 26 / 25 / 27 |
+| Concrete URLs, Phases 0–3 | 25 (one reserved, so 24 served) |
+| Concrete URLs, with the Phase 4 API | 32 |
+
+The earlier figures in this record — 13 rows, 21 path expressions, "27 or 33 URLs" — are withdrawn:
+that table packed several paths into one cell, so the row count was never a route count, and the URL
+totals omitted the static asset space, the favicon and the legacy redirects.
 
 ---
 
@@ -253,7 +327,7 @@ Status for every row: **open**. Owner and method are the roadmap's, not inferred
 | P0-B5 | D-7 wording unapproved | review | Determines what may be said about accessibility |
 | P0-B6 | README `§"Graphical interface"` rewrite not performed | scope | Explicitly excluded from this package; also depends on D-1 and D-2 for what replaces it |
 | P0-B7 | Footer copy in `templates/base.html` not replaced | scope | Same dependency; the local-only sentences (CR-W-03) remain in the template |
-| P0-B8 | `/about`, `/legal/terms`, `/legal/privacy` templates not created | scope | Cannot be drafted without D-1; a placeholder must not be presented as a legally sufficient page |
+| P0-B8 | `/about`, `/legal/terms`, `/legal/privacy`, `/legal/disclaimer` templates not created | scope | Cannot be drafted without D-1; a placeholder must not be presented as a legally sufficient page |
 | P0-B9 | `DISCLAIMER.md` not linked from every page | scope | A code change (templates), excluded from this package |
 | P0-B10 | Three claim corrections are outstanding in public text: CR-R-13 (sieve example numbers with no recorded derivation), CR-W-04 ("Version 1" on the start page, ambiguous against package version `0.1.0`), CR-W-06 ("the engine, not the form" overstates the code) | copy | Documented in the register; the edits are Phase 0 copy changes, not made here |
 | P0-B11 | Legal sufficiency of `DISCLAIMER.md` for a public service unassessed | legal | Requires the adviser that D-1 will appoint |
@@ -273,15 +347,17 @@ draft exists.
 | 1 | No public text claims a capability, standard relationship or engineering status not recorded in a contract, the registry or the claims register | M6, M2 | **Not met** — the register exists as a draft; README and footer are unchanged; three claims need correction (P0-B10) |
 | 2 | Every template renders a link to the disclaimer | M1 | **Not met** — no template links it |
 | 3 | The three legal pages render without JavaScript and without a database | M1, M3 | **Not met** — the pages do not exist |
-| 4 | The route table is frozen and Phase 1 tests reference final URLs only | M6 | **Not met** — the table is proposed, unreviewed |
+| 4 | The route table is frozen and Phase 1 tests reference final URLs only | M6 | **Not met** — the table is proposed and unreviewed; that its transcription matches roadmap §8.2 has been checked and recorded (§2.4), which is not a review |
 | 5 | The claims register exists and covers every public sentence class | M6 | **Partially met** — the draft exists and covers README, templates, footer, disclaimer and proposed claims; review has not happened |
 
 ---
 
 ## 7. Cross-references for the reviewer (recorded, not corrected)
 
-These are observations made while reproducing the tables. **The roadmap has not been modified**; it is
-a merged, reviewed document and changing it is outside this package's authority.
+These are observations made while reproducing the tables. **The roadmap is not corrected here**: it is
+a merged, reviewed document, and the items below are recorded for whoever reviews them. The route
+contract itself was changed in both documents together by the owner's instruction (§2.6); every other
+item below is left standing in the roadmap.
 
 1. **§11.10 Phase 5 dependency.** The dependency map lists "publisher access (U-2)", but in §14.3
    publisher access is **U-10** and U-2 is the German-identification / GDPR assumption. Likely a
