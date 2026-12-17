@@ -10,6 +10,26 @@ correction record).
 **Scope:** turning the existing deterministic calculation engine and its local web interface into a
 public web product, without weakening any property the engine already guarantees.
 
+> **Readiness update, 2026-12-17, later than the drafting of this roadmap.** Three things this document
+> records as open have since changed, and none of them silently:
+>
+> 1. **The reviewer gate is gone by the owner's direction.** The owner directed that the M6 review be
+>    performed as an internal AI-assisted assessment by the project manager and the Arena agent, and that
+>    no external human reviewer be sought. *"No independent reviewer is available"* (§0 finding 4) is
+>    therefore no longer a blocker; the review itself still has to happen, and its record —
+>    [`launch-readiness-and-go-no-go.md`](launch-readiness-and-go-no-go.md) — states plainly that it is
+>    **incomplete** wherever its inputs do not exist. No human approval exists and none is claimed.
+> 2. **The caching and header defects of §0 finding 5 are fixed.** Every response now carries the
+>    security-header set; calculation responses, the JSON download, every error and every unmatched path
+>    carry `Cache-Control: no-store` and `X-Robots-Tag: noindex`; public informational pages stay
+>    cacheable and indexable. Tests: `tests/web/test_web_response_policy.py`.
+> 3. **The interface now has a server entry point.** `wsgi.py`, `gunicorn.conf.py`, `Dockerfile` and
+>    [`docs/operations/deployment.md`](../operations/deployment.md) exist, and CI builds and serves the
+>    container. No deployment has been performed and **no public URL exists**.
+>
+> This note records the change; it does not rewrite the roadmap's history. Where a later statement in
+> this document describes today's state and disagrees with this note, this note and the assessment govern.
+
 > This document is a plan, not evidence. It records what the repository contains as of the commit
 > above, what external sources say, and what is being recommended. It is not a verification record,
 > not an engineering review, and not a statement about any procedure's numerical correctness. No
@@ -550,10 +570,13 @@ twice, and the second copy always drifts. `[R]`
 
 ### 8.2 Route decision (proposed for freeze in Phase 0; implementation authorised from Phase 1)
 
-**Status: `PROPOSED — AWAITING NAMED HUMAN REVIEWER`.** §8.2 is a proposal, not a contract, and it is
-not frozen. The freeze is a Phase 0 exit action that requires review by a named person (M6), recorded in
-[`phase0_decision_record.md`](phase0_decision_record.md) §2. Until that review happens these routes are
-the design direction the owner selected and remain open to change.
+**Status: `PROPOSED — AWAITING OWNER FREEZE`.** §8.2 is a proposal, not a contract, and it is not
+frozen. The freeze is a Phase 0 exit action and it is the owner's act. The review that precedes a freeze
+has been performed as an **internal, AI-assisted assessment** — the owner's direction of 2026-12-17 —
+and is recorded in [`launch-readiness-and-go-no-go.md`](launch-readiness-and-go-no-go.md) §7; it is not
+an independent human review, it is incomplete where its inputs (`D-1`, `D-7`) do not exist, and it
+freezes nothing. Until the owner records the freeze, these routes are the design direction the owner
+selected and remain open to change.
 
 **Five separate things, deliberately kept apart.** Content preparation, legal review, product approval,
 implementation authorisation and publication are different acts by different people, and no one of them
@@ -1759,8 +1782,10 @@ used, and no measurement is claimed.
 ### A.5 Route-contract revision (owner design decisions, 2026-12-17)
 
 This revision rewrote the route contract in §8.2 and the places that depend on it. It implements no
-route, changes no code, and performs no review: **M6 remains outstanding and the contract remains
-`PROPOSED — AWAITING NAMED HUMAN REVIEWER`.**
+route, changes no code, and performs no review: **M6 remained outstanding and the contract remained
+`PROPOSED — AWAITING NAMED HUMAN REVIEWER` at that time.** The review path has since changed by the
+owner's direction — see the readiness update at the head of this document — and the marker now reads
+`PROPOSED — AWAITING OWNER FREEZE`. The history above is left as it was written.
 
 | ID | Finding in the previous contract | Status | Where |
 | --- | --- | --- | --- |

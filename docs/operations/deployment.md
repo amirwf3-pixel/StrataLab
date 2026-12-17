@@ -108,6 +108,10 @@ grep -iE 'cache-control|x-robots-tag|content-disposition' /tmp/headers
 python -c 'import json;print(json.load(open("/tmp/result.json"))["result"]["reported_percent"])'
 ```
 
+A host that insists on a health-check path should be given `/`: it answers `200` without touching
+the engine. `/livez`, `/readyz` and `/status` are route-contract targets, not implemented, and
+currently answer `404`.
+
 Expected: `200`, `200`, `404`; the header block shows `Content-Security-Policy`, `X-Frame-Options:
 DENY` and `public, max-age=300`; the download carries `Cache-Control: no-store`,
 `X-Robots-Tag: noindex` and an attachment filename; the last line prints `25.0`. The same command

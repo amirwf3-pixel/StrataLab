@@ -11,6 +11,15 @@
 > **Status snapshot at the source commit:** M6 is **pending**; Phase 0 is **incomplete** (criteria 1–4
 > *not met*, criterion 5 *partially met*); Phase 1 is **unauthorised**; ADRs `0006`–`0009` are all
 > `proposed — decision pending` with owners unresolved; the `v0.1.0` tag and release are unchanged.
+>
+> **Review-path update, 2026-12-17 (after this package was prepared).** The Product Owner has directed
+> that the M6 review be performed as an **internal, AI-assisted assessment** by the project manager and
+> the Arena agent, and that **no external human reviewer be sought**. This package is unchanged by that
+> direction: it remains a review package, not a review, and the reviewer it was addressed to will not be
+> appointed. The route-contract examination the owner's direction calls for is recorded in
+> [`launch-readiness-and-go-no-go.md`](launch-readiness-and-go-no-go.md) §7, with its limits and its
+> incompleteness stated there. Nothing in this package is approved, accepted or frozen, the contract
+> marker has become `PROPOSED — AWAITING OWNER FREEZE`, and Phase 0 remains incomplete.
 
 ## 1. Identification and provenance
 

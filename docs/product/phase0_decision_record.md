@@ -1,11 +1,16 @@
 # Phase 0 decision record — preparation package
 
-> ## PROPOSED — AWAITING NAMED HUMAN REVIEWER
+> ## PROPOSED — AWAITING OWNER FREEZE
 >
 > Nothing in this document is approved, frozen or decided. The route table below reproduces roadmap
 > §8.2 and has been compared with it cell by cell (§2.4) — a transcription check, not a review and not
-> a freeze. No reviewer has been named. Phase 0 is **not** complete, and this package does **not**
-> authorise Phase 1.
+> a freeze. **No human reviewer has been named, and under the owner's direction of 2026-12-17 none will
+> be sought:** the M6 review is performed as an internal, AI-assisted assessment, recorded in
+> [`launch-readiness-and-go-no-go.md`](launch-readiness-and-go-no-go.md), whose route-contract section
+> (§7) is the review this record used to wait for. That assessment states its own limits: it is not
+> independent human approval, and it is **incomplete** where its inputs (`D-1`, `D-7`) do not exist.
+> Phase 0 is **not** complete, the table is **not** frozen, and this package does **not** authorise
+> Phase 1. The freeze is now the owner's recorded act rather than an unnamed person's signature.
 
 **Prepared:** 2026-12-17 against `main` at `770e4ba7b834b75bfa647a9a503cd6f7472452d3`.
 **Route contract revised:** 2026-12-17, applying the owner's fourteen design decisions (§2.6). The
@@ -33,8 +38,9 @@ It is **not**:
 - Phase 0 completion. Of the phase's five acceptance criteria, four are **not met** and the fifth is
   **partially met**; none is met. Four of the phase's required repository changes have not been made
   (§5 and §6 below);
-- a freeze. The route table is marked `PROPOSED — AWAITING NAMED HUMAN REVIEWER` and may change until
-  a named person signs it;
+- a freeze. The route table is marked `PROPOSED — AWAITING OWNER FREEZE` and may change until the
+  owner records the freeze; the review that precedes it is the internal AI-assisted assessment of
+  2026-12-17, not a human sign-off;
 - a resolution of any decision. D-1 … D-13 are all recorded as open. Four of them (D-10, D-11, D-12,
   D-13) carry a **planning selection or policy recorded in the roadmap** — D-10 is stated there as
   "decided" and "Selected" (§10.4) — but a documented planning selection is not an approved
@@ -47,8 +53,12 @@ It is **not**:
 
 ## 2. Route freeze record
 
-**Status: PROPOSED — AWAITING NAMED HUMAN REVIEWER. Not frozen. Not reviewed.** The contract below is
-the design direction the owner selected; the freeze is the M6 action that would make it a commitment.
+**Status: PROPOSED — AWAITING OWNER FREEZE. Not frozen.** The contract below is the design direction
+the owner selected; the freeze is the act that would make it a commitment, and it is the owner's. The
+review that precedes a freeze was performed on 2026-12-17 as an internal AI-assisted assessment
+([`launch-readiness-and-go-no-go.md`](launch-readiness-and-go-no-go.md) §7): reviewed for engineering,
+security, honesty and route behaviour, **not** reviewed by a human, and incomplete while `D-1` and `D-7`
+are unanswered.
 
 ### 2.1 Canonical route contract (reproduced from roadmap §8.2.1)
 
@@ -161,6 +171,19 @@ Three different things are commonly conflated here. **Only the first has happene
 | 2 | **Human review** of the contract against the product's intent, scope and legal gates, by a named person (M6) | **Pending** — no named reviewer and no review record | None. A review record on the change that carries this contract is the required artefact |
 | 3 | **Formal freeze**, and Phase 1 tests referencing only these URLs | **Not declared** — this document freezes nothing | Cannot occur before level 2 |
 
+**Review-path update, 2026-12-17.** Level 2 previously meant review "by a named person (M6)". The owner
+has directed that this level be performed as an internal, AI-assisted assessment and that no external
+human reviewer be sought; the result is recorded in
+[`launch-readiness-and-go-no-go.md`](launch-readiness-and-go-no-go.md) §7. It is a review of the
+contract against product intent, scope and the legal gate — and it is **not** a human review, so the
+words "reviewed by a named person" no longer describe it. What it establishes today: the implemented
+routes match the contract; the cache/indexing obligation holds for every implemented endpoint and for
+every unmatched path; the reserved targets take the documented fallback; and one public sentence that
+contradicted the contract has been corrected. What it cannot establish while `D-1` and `D-7` are
+unanswered is whether the informational and legal rows are right, because those pages do not exist.
+**Criterion 4 is therefore "reviewed, not frozen" — still not met as written, and no longer blocked on a
+person who will not be appointed.**
+
 Level 1 establishes that the transcription is faithful. It establishes nothing about whether the route
 design is right, complete or safe, and it is not approval of any kind.
 
@@ -170,7 +193,7 @@ it. That satisfies **criterion 4** and nothing else: criterion 4 being met is no
 does not open Phase 1. Phase 1 opens only when all applicable criteria (1–5) are met, the D-1 content is
 approved and recorded in [`legal-content-approval.md`](legal-content-approval.md), and Phase 0's
 acceptance and the implementation authorisation are recorded as decisions. Until then the contract is
-marked `PROPOSED — AWAITING NAMED HUMAN REVIEWER` and the routes remain open to change.
+marked `PROPOSED — AWAITING OWNER FREEZE` and the routes remain open to change.
 
 Note for that reviewer: the class column is the part with consequences. A route reclassified out of
 *Calculation* would lose the `no-store` / `noindex` obligation; a route reclassified into *Operational*

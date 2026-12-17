@@ -42,6 +42,45 @@ even when it corrects a defect.
 - `README.md` documents installation, launch command, pages, and limitations of the interface;
   `docs/adr/0005-web-interface-flask.md` records the framework decision.
 
+#### Response policy, error pages and hosting (`stratalab.web`)
+
+- **One header policy on every response:** `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`
+  with CSP `frame-ancestors 'none'`, `Referrer-Policy: no-referrer`, a permissions policy, and a
+  content-security policy that permits only this origin's own script, styles, images and form actions.
+- **A caching and indexing rule split by what a response carries.** The start page and the procedure
+  pages are `public, max-age=300` and indexable; every calculation response, the JSON download, every
+  error and every unmatched path is `Cache-Control: no-store` with `X-Robots-Tag: noindex`.
+- **Errors are pages of this site.** `400`, `403`, `404`, `405`, `413`, `429` and `500` render
+  `templates/error.html`, never the framework's page, never an exception message; a `405` keeps the
+  `Allow` header the URL map derived.
+- **Cross-origin submissions are refused** before their values are read; requests without an `Origin`
+  header, including the command line and the tests, are untouched.
+- **Proxy awareness is opt-in.** `STRATALAB_BEHIND_PROXY=1` trusts one proxy hop for scheme, host and
+  port; `STRATALAB_HSTS_SECONDS` sends `Strict-Transport-Security` only over TLS.
+- **A production entry point and its deployment recipe:** `wsgi.py`, `gunicorn.conf.py`,
+  `requirements-deploy.txt`, `Dockerfile`, `.dockerignore`, and
+  `docs/operations/deployment.md` (runtime requirements, two recipes, a smoke check, free-host
+  criteria, the data-retention position and the owner's minimal action list). CI builds the image,
+  serves it, and checks a page, a 404, the headers and one calculation through the container.
+- **`docs/product/launch-readiness-and-go-no-go.md`** records the owner-directed internal AI-assisted
+  assessment, its evidence, its limits, the A/B/C triage of Phase 0 and the `D`/`U` items, and a
+  **CONDITIONAL GO**.
+- Tests: `tests/web/test_web_response_policy.py` (policy, error pages, origin check, proxy trust, HSTS,
+  version label) and `tests/web/test_wsgi_entrypoint.py` (entry point and server configuration).
+
+### Fixed
+
+- **Public copy that contradicted the code or the release** (`CR-W-04`, `CR-W-06`, `CR-W-03`): the
+  start page no longer says "Version 1" (the eyebrow renders the installed distribution's version), the
+  claim that the engine decides everything is replaced by this project's permitted wording — the form
+  refuses values it cannot read before the engine is called — and the footer no longer asserts a
+  loopback-only server, which was false on any host. The statements that remain ("no accounts, no
+  database, no telemetry") are unchanged and still true.
+- **README:** the sieve example no longer quotes numbers without a derivation (they are what the
+  documented command prints, and the input reproduces them byte for byte); "all through one command
+  line" now names the optional interface; a paragraph states that no public instance exists and points
+  at the deployment notes.
+
 ## [0.1.0] — 2026-12-16
 
 This is the first release. It began as implementation task **V1.0 — repository foundation plus
