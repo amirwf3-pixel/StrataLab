@@ -1,5 +1,17 @@
 # Launch readiness and Go/No-Go — internal AI-assisted assessment
 
+> **Superseded on two points — 2026-12-17.** [`launch-gate-reconciliation.md`](launch-gate-reconciliation.md)
+> corrects this record in two places and leaves the rest standing. (1) This record says the *software*
+> was ready for publication; it was not — the interface's input borders measure 1.58 : 1 against a 3 : 1
+> non-text-contrast requirement, the chart axis 2.45 : 1, and the smallest supporting text
+> 4.04–4.30 : 1 against 4.5 : 1, all computed from the declared colours and all named as blocking by
+> risk `R3` in the roadmap. (2) This record's §11 condition 1 offers the owner the option of recording
+> that their jurisdiction requires no legal content; that option is withdrawn, because Phase 0
+> criterion 3 requires the text to be supplied and reviewed, and no self-certification discharges it.
+> The verdict in §11 is therefore replaced by the reconciliation's **NO-GO**, and its statement that
+> `D-7` is an input the assessment lacked is corrected there: `D-7` gates publishing an accessibility
+> statement, not opening the service.
+
 **Assessment type: internal, AI-assisted. Not independent human approval, not legal advice, not a
 certificate of conformity.** Performed by the Arena agent at the Product Owner's direction, with the
 project manager (ChatGPT) coordinating the mission. No named human reviewer, adviser, laboratory or
