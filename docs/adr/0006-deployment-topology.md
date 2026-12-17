@@ -50,9 +50,19 @@ If and when taken, this ADR must record and justify:
    its status and headers equal the `GET` response's — endpoint identity and policy-method normalization
    are separate concepts, and the inheritance is a policy rule, not a consequence of the framework
    routing `HEAD` to the `GET` view; a **matched automatic `OPTIONS` consults an explicit `OPTIONS`
-   entry** owned by the endpoint, never the `GET` entry, and that entry must be at least as restrictive
-   as the most restrictive entry the endpoint serves; a `POST` consults its `POST` entry. The `OPTIONS`
-   entry is a policy-registry entry and does not add an `OPTIONS` row to the canonical route table.
+   entry** owned by the endpoint, never the `GET` entry, and that entry carries `Cache-Control: no-store`
+   and `X-Robots-Tag: noindex` — fixed by the proposed policy, with no per-endpoint exception and no
+   comparison between entries; a `POST` consults its `POST` entry. The `OPTIONS` entry is a
+   policy-registry entry and does not add an `OPTIONS` row to the canonical route table.
+   This ADR must also record the **endpoint-policy registry** roadmap §8.2 defines: one logical record per
+   endpoint holding that endpoint's entries, with an explicit `OPTIONS` entry present for every registered
+   endpoint — `GET`-only, `POST`-only and `GET`+`POST` alike — and never inferred, inherited, defaulted or
+   substituted for. Where the registry lives physically (module, table, mapping, decorator) and what data
+   structure holds it are decisions this ADR must take; the roadmap's requirement is logical only, and
+   nothing in the repository implements it today. Roadmap §11 Phase 1 criterion 12 requires two tests of
+   it: a structural one that every endpoint's `OPTIONS` entry exists with exactly those two values, and an
+   HTTP one that an automatic `OPTIONS` response carries them and not the endpoint's `GET` or `POST`
+   policy.
    The key cannot cover an **unmatched** request, which is one with **no matched endpoint**:
    `request.endpoint` and `request.url_rule` are both `None` (framework behaviour, not repository
    behaviour — roadmap §8.2 records the observation). The named cases are a `405`, produced because no
@@ -80,9 +90,12 @@ If and when taken, this ADR must record and justify:
 - It does not resolve the rate-limit model (**D-10**) or the CSP strategy (**D-12**); it is the
   document in which their outcomes must be recorded once decided.
 - It states no header values. None has been chosen. The roadmap proposes default values in §8.2.3
-  (`max-age=300`, `3600`, `86400`, the `immutable` condition on hashed filenames, and the redirect's
-  `max-age=3600`); they are defaults for this ADR to adopt, change or reject, not decisions, and this
-  stub adopts none of them.
+  (`max-age=300`, `3600`, `86400`, the `immutable` condition on hashed filenames, the redirect's
+  `max-age=3600`, and `no-store` + `X-Robots-Tag: noindex` on every endpoint's automatic `OPTIONS` entry —
+  the one proposed value that is flat across all endpoints, with no per-endpoint exception); they are
+  defaults for this ADR to adopt, change or reject, not decisions, and this stub adopts none of them.
+  Changing the `OPTIONS` value is a contract amendment under roadmap §8.2.5, not a header tweak, because
+  Phases 1–2 assert it.
 
 ## Material carried from the roadmap (positions, not adopted here)
 

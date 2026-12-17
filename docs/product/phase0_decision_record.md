@@ -53,9 +53,11 @@ the design direction the owner selected; the freeze is the M6 action that would 
 ### 2.1 Canonical route contract (reproduced from roadmap §8.2.1)
 
 Status vocabulary: **Implemented** = exists in the codebase today; **Target — Phase N** = the design
-direction the owner selected, not yet built; **Reserved** = the URL is allocated but must not serve
-content yet. A row may qualify its status to separate what exists from what the contract still requires,
-and the qualifier never upgrades a route to built. `GET /` is an implemented application route;
+direction the owner selected, not yet built; **Reserved** = the URL is allocated by a recorded
+amendment but **no URL rule and no endpoint exists for it yet**, so a request to it is an unmatched `404`
+under the §8.2 fallback until the amendment that implements it lands. A row may qualify its status to
+separate what exists from what the contract still requires, and the qualifier never upgrades a route to
+built. `GET /` is an implemented application route;
 `/static/<path>` is an existing framework mount whose **policy** is a Phase 1 target, not an implemented
 policy; every other row is planned or reserved.
 
@@ -74,7 +76,7 @@ policy; every other row is planned or reserved.
 | `GET /legal/terms` | Informational | Public, footer link | `public, max-age=300` | Indexable | Target — Phase 1, blocked on D-1 | Terms of use; the text is supplied by D-1 and its legal review, never drafted by an implementation phase | New text + legal review |
 | `GET /legal/privacy` | Informational | Public, footer link | `public, max-age=300` | Indexable | Target — Phase 1, blocked on D-1 | Privacy notice, including the log-content position of §10.7; the text is supplied by D-1 and its legal review | New text + legal review |
 | `GET /legal/disclaimer` | Informational | Public, footer link | `public, max-age=300` | Indexable | Target — Phase 1 | Disclaimer, rendered from `DISCLAIMER.md` once that text is approved in Phase 0 | `DISCLAIMER.md` |
-| `GET /accessibility` | Informational | Public, never linked until published | `no-store` while it returns 404; set when published | Indexable when published; `noindex` while 404 | **Reserved — not implemented** | Accessibility statement. **No statement or claim may be published before D-7 is approved**; the route returns 404 until then | D-7 + a dated M4 pass |
+| `GET /accessibility` | Informational (reserved) | Public, never linked until published | `no-store` while it returns 404 — the unmatched fallback, because no rule exists; the Informational value once published | `X-Robots-Tag: noindex` while it returns 404 — the unmatched fallback; indexable once published | **Reserved — no URL rule; not implemented** | Accessibility statement. No rule and no endpoint exists for this path before its §8.2.5 amendment, so a request produces an **unmatched** `404` that takes the §8.2 fallback and is governed by no endpoint's entry. **No statement or claim may be published before D-7 is approved** | D-7 + a dated M4 pass |
 | `GET /robots.txt` | Static | Public, root | `public, max-age=3600` | Not applicable | Target — Phase 3 | Crawler rules that name the sitemap at the D-2 origin and disallow nothing (§8.2.3). Served by an **explicit root route**, never by the static mount | Hand-written file + route |
 | `GET /sitemap.xml` | Static | Public, root | `public, max-age=3600` | Not applicable | Target — Phase 3 | Static sitemap of eligible public informational URLs only, at the absolute D-2 origin (§8.2.3) | Hand-written file + route |
 | `GET /static/<path>` | Static asset | Public | `public, max-age=300`; `public, max-age=31536000, immutable` only once filenames carry a content hash | Not a document; excluded from the sitemap | Implemented mount · policy Target — Phase 1 (print assets Phase 6a) | Stylesheet, progressive-enhancement script, print stylesheet, future assets | Files under `web/static/` |
@@ -92,8 +94,10 @@ reachability and linking, not authorisation, and accounts are deferred with a de
 **Method semantics.** `HEAD` is served wherever `GET` is, without a body and with the same status and
 headers; `OPTIONS` returns `200` with an `Allow` header listing the methods that path serves, `HEAD` and
 `OPTIONS` included; any other method returns `405` with that `Allow` header and is neither redirected nor
-cached. The pair's cache and indexing headers apply to those responses too, and to every error response
-on the pair — not only to successes.
+cached. A matched automatic `OPTIONS` is the exception: it carries its own explicit `OPTIONS` entry —
+`Cache-Control: no-store` and `X-Robots-Tag: noindex` — never the pair's `GET` or `POST` headers. Every
+other matched response, `HEAD` and every error response included, carries its entry's headers, not only
+the successes.
 
 ### 2.2 Legacy redirects (reproduced from roadmap §8.2.2)
 
@@ -227,7 +231,7 @@ precisely what level 2 exists for.
 | 11 | Verification facts preserved on all three surfaces, with a consistency requirement | Roadmap Phase 3, criterion 9 |
 | 12 | Homepage example chosen from an existing verified fixture; none invented | Roadmap Phase 3 |
 | 13 | Three legal routes plus a separate `/about`, all Phase 1 | Roadmap §8.2.1 |
-| 14 | Cache and indexing defined per `(method, URL)` and applied to every response on the pair; keyed on `(endpoint, policy_method)` — `HEAD` consults the `GET` entry, `OPTIONS` has its own explicit entry rather than inheriting `GET`, and `POST` has its own (roadmap §8.2; refined after the third review's R1) | Roadmap §8.2 preamble, §8.2.3, Phase 2 criterion 2 |
+| 14 | Cache and indexing defined per `(method, URL)` and applied to every response on the pair; keyed on `(endpoint, policy_method)` — `HEAD` consults the `GET` entry, `OPTIONS` has its own explicit entry rather than inheriting `GET`, and `POST` has its own (roadmap §8.2; refined after the third review's R1). Every registered endpoint has an explicit `OPTIONS` entry carrying `Cache-Control: no-store` and `X-Robots-Tag: noindex`, held in one logical endpoint-policy registry and never inherited, defaulted or substituted; non-inheritance is proved by a structural registry test and an HTTP test, not by a comparison between entries (roadmap §11 Phase 1 criterion 12; refined after the fourth review's F1–F2) | Roadmap §8.2, §8.2.3, Phase 1 criterion 12, Phase 2 criterion 2, ADR 0006 item 4 |
 
 ### 2.7 Open issues this contract still hands to the reviewer
 
@@ -411,8 +415,8 @@ freeze, and correcting a cross-reference does not settle the question behind it.
   property of the plan, not a defect to correct.
 
 The route contract itself was changed in both documents together — first by the owner's instruction
-(§2.6), then by the corrections three independent reviews required (roadmap Appendix A.6, then A.7, then
-A.8).
+(§2.6), then by the corrections four independent reviews required (roadmap Appendix A.6, then A.7, then A.8,
+then A.9).
 
 1. **§11.10 Phase 5 dependency — corrected.** The dependency map listed "publisher access (U-2)", but
    in §14.3 publisher access is **U-10**; U-2 is the German-identification / GDPR assumption. It was a
