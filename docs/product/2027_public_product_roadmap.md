@@ -1842,7 +1842,7 @@ matched/unmatched rules and the five stages; Phase 0 and Phase 1 and §11.10 wer
 script, test, dependency, workflow, packaging, verification or release file was modified, and no human
 approval of any kind is recorded.
 
-### A.8 Corrections after the third independent adversarial review (2026-12-16)
+### A.8 Corrections after the third independent adversarial review (2026-12-17)
 
 The third review confirmed the route arithmetic, the byte-identity of the mirrored tables and every
 governance invariant, and raised eight documentation findings: two Medium and six Low. Each is recorded
@@ -1874,7 +1874,7 @@ the claims register, the record's §7 and the §11.10 dependency map were correc
 check procedure was made extensible. No source, template, style, script, test, dependency, workflow,
 packaging, verification or release file was modified, and no human approval of any kind is recorded.
 
-### A.9 Corrections after the fourth independent adversarial review (2026-12-16)
+### A.9 Corrections after the fourth independent adversarial review (2026-12-17)
 
 The fourth review confirmed the key mapping, the fallback condition, the R2–R8 corrections and every
 governance invariant, and raised five findings on the `OPTIONS` entry: two Medium — no determinable value,
@@ -1892,9 +1892,8 @@ closed by weakening a requirement.
 | **F4** | The association between a route row, its URL rule and its endpoint's entry set was left to inference | Stated explicitly: each row maps to one URL rule and endpoint, rows sharing a path share one registry record, `policy_method` selects among its entries, and no endpoint identifier has to be invented | §8.2 |
 | **F5** | The paragraph permitted "`public, max-age=300` with indexing" on an informational endpoint's `OPTIONS` entry | Removed: no `OPTIONS` response is described as indexable anywhere, and every `OPTIONS` entry carries `X-Robots-Tag: noindex`. `GET` page indexing policy is untouched | §8.2, §8.2.3, Phase 1 (12) |
 
-A date correction, not a finding: A.8's heading read 2026-12-17, a day later than the dates recorded
-throughout these documents and later than this pass; it now reads 2026-12-16. No content of A.8 changed
-beyond the pointer to this appendix in the R1 row.
+A.8 gained one clause in its R1 row — the pointer to this appendix — and no other content of A.8
+changed. A.8's date stands: 2026-12-17 is the day the third and fourth passes were made.
 
 Deliberately unchanged: M6 has still not happened and the contract is not frozen; Phase 0 remains
 incomplete with its criteria unmet; D-1, D-2, D-4, D-7 and every other decision keep their status; no
