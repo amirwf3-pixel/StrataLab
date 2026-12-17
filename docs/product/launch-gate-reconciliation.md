@@ -172,12 +172,14 @@ lists the contrast failures of §2.5 as known gaps. It cannot be published:
 - publishing requires D-7 approval, a dated M4 pass and — if the word "audit" is to appear — an external
   audit, all of them absent;
 - the `/accessibility` route does not exist, and creating it is Phase 1 work that is not authorised;
-- until the contrast defects are fixed, any statement must disclose them, which is why fixing them is the
-  cheaper and more honest route.
+- until the contrast defects were fixed, any statement had to disclose them, which is why fixing them was
+  the cheaper and more honest route. They were fixed in `15dfeb0`; the draft now reports the measured
+  values instead of disclosing a failure.
 
 Missing evidence for publication, precisely: (1) the owner's target decision; (2) approved wording; (3) a
-dated browser-based pass (M4) recorded by procedure and date; (4) a contact route; (5) the contrast
-remediation or its explicit disclosure; (6) an authorised route.
+dated browser-based pass (M4) recorded by procedure and date; (4) a contact route; (5) ~~the contrast
+remediation or its explicit disclosure~~ — **done in `15dfeb0`**, asserted by `tests/web/test_contrast.py`;
+(6) an authorised route.
 
 ## 5. Decisions only the owner can make
 
@@ -249,7 +251,7 @@ outstanding"*.
 
 | Gate | Verified status | Evidence / source | Blocker? | Exact resolution | Party |
 | --- | --- | --- | --- | --- | --- |
-| Non-text contrast (inputs, chart axis, ticks) | **was failing** — 1.58 : 1, 2.45 : 1, 1.56 : 1 at `9e63f68`; **fixed in `15dfeb0`** — 3.36 : 1, 3.32 : 1, 3.15 : 1 | §2.5; `app.css` `--control-line`; `chart.py` `.axis`/`.tick`; `tests/web/test_contrast.py` | **no** — remediated and covered by a regression test | done: four literals darkened, thresholds asserted | Arena (done) |
+| Non-text contrast (inputs, chart axis, ticks) | **was failing** — 1.58 : 1, 2.45 : 1, 1.56 : 1 at `9e63f68`; **fixed in `15dfeb0`** — control 3.15–3.36 : 1, axis 3.32–3.41 : 1, ticks 3.15–3.24 : 1 | §2.5; `app.css` `--control-line`; `chart.py` `.axis`/`.tick`; `tests/web/test_contrast.py` | **no** — remediated and covered by a regression test | done: four literals darkened, thresholds asserted | Arena (done) |
 | Text contrast (hints, units, footer) | **was failing** — 4.04–4.30 : 1 at `9e63f68`; **fixed in `15dfeb0`** — 4.65 : 1 or better on every background | §2.5; `--muted`; `tests/web/test_contrast.py` | **no** — remediated | done: `--muted` darkened | Arena (done) |
 | Security headers, caching, error pages, cross-origin POSTs | fixed and tested | `tests/web/test_web_response_policy.py`; CI green at `9e63f68` | no | — | — |
 | Production entry point and container | ready; CI builds and serves it | `Dockerfile`, `wsgi.py`, `gunicorn.conf.py`; container job in every run | no | — | — |
@@ -285,10 +287,11 @@ statement published; no owner decision recorded; no D/U item decided; no ADR acc
 Two genuine blockers prevented responsible publication at `9e63f68`, and neither could be closed by
 writing about it:
 
-1. **The interface's primary control fails non-text contrast** (1.58 : 1 against a 3 : 1 requirement), and
-   the chart's axis fails it too (2.45 : 1), with hint text at 4.04–4.30 : 1 against 4.5 : 1. The project's
-   own risk register calls this blocking. It is small, well specified and mechanical to fix. **Fixed in
-   `15dfeb0`.**
+1. **The interface's primary control failed non-text contrast** (1.58 : 1 against a 3 : 1 requirement),
+   and the chart's axis failed it too (2.45 : 1), with hint text at 4.04–4.30 : 1 against 4.5 : 1. The
+   project's own risk register calls this blocking. It is small, well specified and mechanical to fix.
+   **Fixed in `15dfeb0`** — every non-text pair now measures 3.15 : 1 or better (control 3.36 at its
+   highest, axis 3.41, ticks 3.24) and the smallest text pair 4.65 : 1 (§2.5).
 2. **No legal content exists and no legally sufficient text has been reviewed**: no operator
    identification, no contact route, no terms, no privacy notice, and an unapproved disclaimer. Whether
    any of it is statutorily required in Iran is a legal question this assessment does not answer; the
