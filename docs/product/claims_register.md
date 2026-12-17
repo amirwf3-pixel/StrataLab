@@ -12,9 +12,15 @@ page, and does not supersede `DISCLAIMER.md`, the roadmap, or any ADR.
 
 ## 1. What this register is, and what it is not
 
-It is an inventory of every public-facing sentence in the repository that asserts something about
-capability, status or relationship, together with the evidence that sentence rests on, the wording
-that may be republished on a public product surface, and the wording that may never be used.
+It is an inventory of the public-facing sentences **on the surfaces this register covers** — the
+README, the seven web templates including the shared footer, `DISCLAIMER.md`, and the claims that the
+roadmap's proposed public pages would need — together with the evidence each sentence rests on, the
+wording that may be republished on a public product surface, and the wording that may never be used.
+
+Coverage is bounded, not exhaustive: this is not a sentence-by-sentence inventory of the repository.
+§4 states which documents are in scope and which are excluded, and why. A sentence outside that
+scope is not thereby safe to publish — the prohibitions in §9 apply to the product as a whole, and a
+surface that is out of scope still needs its own review before it goes public.
 
 It is **not**:
 
@@ -387,20 +393,41 @@ are nonetheless evidence for the rows below.
   wording) and the Phase 2 deployment facts before it can be written.
 - **Review:** draft; reviewer D-4 owner (unresolved). **Blocked.**
 
-### CR-W-04 — Start-page headline
+### CR-W-04 — Start-page headline and version label (**ambiguous**)
 
-- **Wording (exact):** "Deterministic soil calculations, with the evidence attached." and
-  "Version 1 · three procedures".
-- **Surface:** `templates/index.html` hero.
-- **Evidence:** same as CR-R-01, CR-R-03.
-- **Classification:** `[V]`.
-- **Permitted:** as written, with "Version 1" replaced by the package version before any public use
-  (the repository's version is `0.1.0`, `pyproject.toml:7`).
-- **Must not be used:** "evidence attached" when a surface shows a result without its trace, basis or
-  verification panel.
-- **Evidence still required:** none for the wording; the version label needs correcting at the next
-  copy change.
-- **Review:** draft; reviewer D-4 owner (unresolved).
+- **Wording (exact):** "Deterministic soil calculations, with the evidence attached." and, in the
+  eyebrow directly above it, "Version 1 · three procedures".
+- **Surface:** `templates/index.html` hero. The eyebrow is the chip immediately above the H1, and
+  nothing on the page qualifies what "Version 1" refers to.
+- **Evidence about the two statements:** the headline rests on CR-R-01 and CR-R-03 and is `[V]`. The
+  version label does not rest on anything verifiable, because the repository never defines it:
+  - the package version is `0.1.0` (`pyproject.toml:7`, and `__version__ = "0.1.0"` in
+    `src/stratalab/__init__.py:12`), and the only release, `v0.1.0`, is flagged a pre-release;
+  - the repository's *internal* vocabulary uses "V1.0" as a **milestone / authorisation label**:
+    "the V1.0 authorisation" (ADR [0001](../adr/0001-unit-handling.md), ADR
+    [0002](../adr/0002-verification-states.md)), "outside the V1.0 scope" (`docs/standards/decisions.md`
+    D2, D5), "no result in V1 is final" (ADR [0004](../adr/0004-psd-sieve-analysis-method.md)),
+    "implementation task **V1.0**" (`CHANGELOG.md`);
+  - the string entered the template in commit `f9fc74e`, whose message does not define it;
+  - **no** record states whether the label means the milestone or the software version.
+- **Classification:** `[U]` — ambiguous as rendered. The author's intent decides which reading applies,
+  and the evidence does not decide it.
+- **Reading A — product-generation label.** Consistent with the internal "V1.0" usage and distinct
+  from the semantic version. Permissible **only if made explicit**, for example
+  "Milestone 1 · engine 0.1.0 · three procedures", where the version is rendered from the package
+  rather than typed into the template.
+- **Reading B — software-version claim.** False as rendered: the software is `0.1.0` and unreleased as
+  anything but a pre-release.
+- **Permitted:** drop the label and state the real version — "Three procedures · engine 0.1.0" — or
+  Reading A's explicit milestone wording. Either is a copy change for Phase 0, not made in this
+  package.
+- **Must not be used:** bare "Version 1", "v1.0", "Version 1.0" or "1.0" as a version of the software
+  while the package is `0.1.0` and the release is a pre-release; and "evidence attached" on a surface
+  that shows a result without its trace, basis or verification panel.
+- **Evidence still required:** a statement of intent from the author (milestone label or version), then
+  D-4 review of whichever wording is adopted.
+- **Review:** draft; reviewer D-4 owner (unresolved). **Correction item for Phase 0** (`P0-B10` in the
+  decision record).
 
 ### CR-W-05 — Interface adds nothing
 
@@ -638,7 +665,7 @@ or hosting provider — those are `[U]` until D-1, D-2 and D-3 are decided.
 | 1 | CR-R-13: the README's sieve example numbers have no recorded derivation | correction | Phase 0 copy change +
  D-4 reviewer |
 | 2 | CR-W-06: "the engine, not the form, decides what a valid record is" overstates the code | correction | D-4 reviewer |
-| 3 | CR-W-04: "Version 1" does not match `version = "0.1.0"` | correction | D-4 reviewer |
+| 3 | CR-W-04: "Version 1" is ambiguous — a milestone label if read one way, a false software-version claim if read the other; the author's intent must resolve it | correction | D-4 reviewer |
 | 4 | CR-W-03 and CR-R-16: every local-only sentence must be replaced before a public hostname | blocked | D-1, D-2 |
 | 5 | CR-D-05: privacy sentence must not be carried to a public page | blocked | D-1, Phase 2 |
 | 6 | CR-P-01 … CR-P-08: all proposed public claims remain unpublishable | gated | Phases 2–6 |

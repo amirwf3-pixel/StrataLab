@@ -2,9 +2,10 @@
 
 > ## PROPOSED — AWAITING NAMED HUMAN REVIEWER
 >
-> Nothing in this document is approved, frozen or decided. The route table below is a reproduction of
-> the roadmap's proposal, not a freeze. No reviewer has been named. Phase 0 is **not** complete, and
-> this package does **not** authorise Phase 1.
+> Nothing in this document is approved, frozen or decided. The route table below reproduces roadmap
+> §8.2 and has been compared with it cell by cell (§2.4) — a transcription check, not a review and not
+> a freeze. No reviewer has been named. Phase 0 is **not** complete, and this package does **not**
+> authorise Phase 1.
 
 **Prepared:** 2026-12-16 against `main` at `12b252f9661eb81fcf3f64931bd946003dd25506`.
 **Source of truth:** [`2027_public_product_roadmap.md`](2027_public_product_roadmap.md) — §8.2 (routes),
@@ -23,13 +24,15 @@ still missing.
 
 It is **not**:
 
-- Phase 0 completion. Five of the phase's acceptance criteria are unmet and four of its required
-  repository changes have not been made (§5 and §6 below);
+- Phase 0 completion. Of the phase's five acceptance criteria, four are **not met** and the fifth is
+  **partially met**; none is met. Four of the phase's required repository changes have not been made
+  (§5 and §6 below);
 - a freeze. The route table is marked `PROPOSED — AWAITING NAMED HUMAN REVIEWER` and may change until
   a named person signs it;
-- a resolution of any decision. D-1 … D-13 are all recorded as open, including the four where the
-  roadmap already records a proposal (D-10, D-11, D-12, D-13): a proposal in a planning document is
-  not a decision record;
+- a resolution of any decision. D-1 … D-13 are all recorded as open. Four of them (D-10, D-11, D-12,
+  D-13) carry a **planning selection or policy recorded in the roadmap** — D-10 is stated there as
+  "decided" and "Selected" (§10.4) — but a documented planning selection is not an approved
+  operational decision, an ADR, or an implementation. §3.1 sets out the three levels precisely;
 - legal text, and not a substitute for legal review. No operator, legal form, address, jurisdiction,
   domain, contact route or hosting provider is invented anywhere in this package;
 - authorisation to begin Phase 1, Phase 2 or any implementation work.
@@ -86,18 +89,21 @@ It is **not**:
 
 The freeze is recorded in Phase 0; any later change requires a redirect plus a compatibility note.
 
-### 2.4 What "frozen" would require, and the approval still missing
+### 2.4 Verification status of the reproduced table
 
 Roadmap §11 Phase 0, acceptance criterion 4: *"The route table is frozen and Phase 1 tests reference
 final URLs only — reviewed before Phase 1 opens (M6)."*
 
-| Item | State |
-| --- | --- |
-| A named human reviewer for the route table | **Not identified.** No name, role or owner is established by repository evidence; none is invented here |
-| A review artefact (M6) | **Does not exist.** The required artefact is a review record in the pull request that carries this table |
-| Confirmation that the table matches §8.2 | Reproduced here; not independently confirmed |
-| Confirmation that Phase 1 tests may reference only these URLs | Cannot be given before the above |
-| Declaration that the table is frozen | **Not made.** This document is not a freeze |
+Three different things are commonly conflated here. **Only the first has happened.**
+
+| # | Level | State | Evidence |
+| --- | --- | --- | --- |
+| 1 | **Automated textual/structural comparison** of the table above against roadmap §8.2 | **Completed** — 13 routes, 15 table rows (header, separator, 13 routes) identical, including every class and cache-policy cell | The script and its output are in §2.5; re-runnable against any checkout |
+| 2 | **Human review** of the table against §8.2 and the obligations in §2.3, by a named person (M6) | **Pending** — no named reviewer and no review record | None. A review record on this change is the required artefact |
+| 3 | **Formal freeze**, and Phase 1 tests referencing only these URLs | **Not declared** — this document freezes nothing | Cannot occur before level 2 |
+
+Level 1 establishes that the transcription is faithful; it establishes nothing about whether the route
+design is right, and it is not approval of any kind. Levels 2 and 3 remain open.
 
 **Approval still required, stated exactly:** one named person must review this route table against
 roadmap §8.2, confirm or amend it, record the confirmation in the review of the change that carries
@@ -109,14 +115,65 @@ Note for that reviewer: the class column is the part with consequences. A route 
 *Operational* would acquire the no-clock obligation. The cache-policy column is therefore a security
 statement, not a performance note.
 
+### 2.5 Reproducing the level-1 comparison
+
+Run from the repository root. It compares the two pipe tables cell by cell; it does not interpret
+them.
+
+```bash
+python3 - <<'PY'
+roadmap = open("docs/product/2027_public_product_roadmap.md", encoding="utf-8").read().splitlines()
+record = open("docs/product/phase0_decision_record.md", encoding="utf-8").read().splitlines()
+
+def table(lines, header):
+    start = lines.index(header)
+    rows = []
+    for line in lines[start:]:
+        if not line.startswith("|"):
+            break
+        rows.append([cell.strip() for cell in line.strip().strip("|").split("|")])
+    return rows
+
+head = "| Route | Class | Cache policy | Content | Source of truth |"
+a, b = table(roadmap, head), table(record, head)
+print("roadmap rows:", len(a), "| record rows:", len(b), "| identical:", a == b)
+print("routes compared:", len(a) - 2)
+PY
+```
+
+Output recorded when this document was prepared against `12b252f`:
+
+```text
+roadmap rows: 15 | record rows: 15 | identical: True
+routes compared: 13
+```
+
+The comparison is textual: it would detect a changed cell, a missing route or a reordering. It would
+**not** detect a route table that both documents state consistently and that is nevertheless wrong —
+which is precisely what level 2 exists for.
+
 ---
 
 ## 3. Pre-implementation decisions D-1 … D-13
 
-Status vocabulary used here: **Open — input required** (the repository cannot supply the answer);
-**Open — proposal recorded** (the roadmap states a preferred option, but no decision record or ADR
-exists and nothing is implemented); **Blocked** (waits on another open decision). **No decision below
-is approved.**
+Status vocabulary used here:
+
+- **Open — input required**: the repository cannot supply the answer; only the user can, with a
+  qualified adviser for D-1.
+- **Open — pending review**: the material that would allow the decision exists, and has to be reviewed
+  and accepted by a named person before it counts (D-4).
+- **Open — planning selection or policy recorded**: the roadmap commits the plan — the wording
+  "decided" or "**Selected:**" in §10.3–§10.5, or a policy stated in §11 or §13 — but no ADR records it
+  as an operational decision, nothing implements it and nothing verifies it. §3.1 explains why this
+  remains open (D-10, D-11, D-12, D-13).
+- **Open — decision pending**: the shape of the decision is described and not yet taken, with no
+  selection recorded in the roadmap (D-6).
+- **Open — target proposed**: a target is proposed for the project to work to, while the public wording
+  it would licence is unapproved (D-7).
+- **Open — options recorded, none chosen**: the roadmap states alternatives and selects none (D-5).
+
+**No decision below is approved.** Where the roadmap says "decided" or "Selected", that describes its
+plan. It does not describe an approved or implemented system.
 
 | ID | Decision (roadmap meaning) | Status | Owner | Feeds / dependency |
 | --- | --- | --- | --- | --- |
@@ -129,12 +186,35 @@ is approved.**
 | **D-7** | Accessibility target and the wording of the public statement (WCAG 2.2 AA as an engineering target, known gaps listed) | **Open — target proposed.** WCAG 2.2 AA is proposed as an **engineering target**; the public wording is unapproved. No conformance claim is made or permitted (CR-X-02) | **Unresolved** | Phase 0, Phase 1; settles U-3 with legal review; gates the accessibility statement |
 | **D-8** | Monitoring owner, alert channel and acceptable unavailability | **Open — input required** | **Unresolved** | Phase 2; determines whether a status page, a rota or a mailbox is right |
 | **D-9** | Whether the JSON API is public at launch, and its limits | **Open — input required** | **Unresolved** | Phase 2, Phase 4; determines whether Phase 4 is on the critical path |
-| **D-10** | Rate-limit model: edge limit plus per-process backstop, single `gthread` process | **Open — proposal recorded** (roadmap §10.4 "selected"). No ADR, no implementation, no measured requirement | **Unresolved** | Phase 2 via **ADR 0006**; determines deployment shape and the honesty of published limits; affects U-6 |
-| **D-11** | HTTP status semantics: 200 for re-rendered invalid HTML forms, 422 for API semantic failures, 400 only for malformed requests | **Open — proposal recorded** (roadmap §10.3). **Not implemented.** The current code returns **400** for invalid HTML form input (`src/stratalab/web/app.py:218`) and **400** for an unreadable JSON-download form, and **409** when the engine produces no result (`app.py:254`) | **Unresolved** | Phase 1 via **ADR 0007**, then Phase 2, Phase 4; governs every route, test and monitor |
-| **D-12** | CSP strategy, including the SVG styling approach (presentation attributes, no `unsafe-inline`) | **Open — proposal recorded** (roadmap §5.4, §9.5). Not implemented: `chart.py:324-333` still emits an inline `<style>` block and no CSP header is set anywhere | **Unresolved** | Phase 1 (SVG attributes) and Phase 2 (headers); the header set belongs in ADR 0006, the SVG approach in Phase 1. The roadmap assigns no separate ADR to this decision |
-| **D-13** | Input unknown-field policy (reject with a diagnostic) and `schema_version` default behaviour | **Open — proposal recorded.** Not implemented; unknown keys are currently ignored by the procedures | **Unresolved** | Phase 4 via **ADR 0008**; governs the input contract and the compatibility promise |
+| **D-10** | Rate-limit model: edge limit plus per-process backstop, single `gthread` process | **Open — planning selection or policy recorded.** The roadmap states the model as decided — §10.4 is titled "Rate-limit model (decided)" and opens "**Selected:**"; §13.4 rejects Redis — and §13.2 still lists D-10 among the decisions to settle before its phase. What is **not** settled: no ADR records it, nothing is implemented, no measured requirement exists, and the process/thread counts and edge parameters are unset | **Unresolved** | Phase 2 via **ADR 0006**, which must adopt or supersede the selection and fix the operational parameters; determines deployment shape and the honesty of published limits; affects U-6 |
+| **D-11** | HTTP status semantics: 200 for re-rendered invalid HTML forms, 422 for API semantic failures, 400 only for malformed requests | **Open — planning selection or policy recorded** (roadmap §10.3 states it as a decision). **Not implemented.** The current code returns **400** for invalid HTML form input (`src/stratalab/web/app.py:218`) and **400** for an unreadable JSON-download form, and **409** when the engine produces no result (`app.py:254`) | **Unresolved** | Phase 1 via **ADR 0007**, then Phase 2, Phase 4; governs every route, test and monitor |
+| **D-12** | CSP strategy, including the SVG styling approach (presentation attributes, no `unsafe-inline`) | **Open — planning selection or policy recorded** (roadmap §5.4 and §9.5 state the approach as chosen). Not implemented: `chart.py:324-333` still emits an inline `<style>` block and no CSP header is set anywhere | **Unresolved** | Phase 1 (SVG attributes) and Phase 2 (headers); the header set belongs in ADR 0006, the SVG approach in Phase 1. The roadmap assigns no separate ADR to this decision |
+| **D-13** | Input unknown-field policy (reject with a diagnostic) and `schema_version` default behaviour | **Open — planning selection or policy recorded** (roadmap §11 Phase 4, risk R16). Not implemented; unknown keys are currently ignored by the procedures | **Unresolved** | Phase 4 via **ADR 0008**; governs the input contract and the compatibility promise |
 
-### 3.1 What is deliberately not in this table
+### 3.1 Why "decided" in the roadmap is still open here
+
+Three levels, in order. A decision is closed only at level 3.
+
+| Level | What it means | Where it is recorded | State for D-10 |
+| --- | --- | --- | --- |
+| **L1 — planning selection** | The roadmap commits the plan to one approach, saying "decided" or "**Selected:**" and rejecting the alternatives in §13.4 | `2027_public_product_roadmap.md` §10.3–§10.5, §13 | **Recorded.** §10.4 is titled "Rate-limit model (decided)" and opens "**Selected:** edge limit + per-process backstop, one `gthread` process"; §13.4 rejects Redis |
+| **L2 — operational decision** | An ADR records the decision with the parameters an operator needs: counts, values, failure behaviour, and what is accepted as a known limitation | ADR 0006 — not written | **Not recorded** |
+| **L3 — implemented and verified** | The code implements it and a named test or deployment check proves it | Code + M1/M5 evidence | **Not done.** No limiter exists and nothing is deployed |
+
+What follows for D-10 specifically:
+
+- The roadmap's selection is **not downgraded** by this record. §10.4 says "decided", and that is what
+  the roadmap decided; it is reproduced as such.
+- It is **not upgraded** either. A plan cannot approve an operational control, and §13.2 lists D-10
+  itself among the decisions that "must be settled before the dependent phase starts" — so the
+  roadmap does not treat its own L1 selection as sufficient to open Phase 2.
+- What ADR 0006 must settle: adopt or supersede the selection; fix the process and thread counts and
+  the edge limit values; record the restart-reset behaviour as an accepted limitation or not; state how
+  a published limit relates to the effective one when the configuration changes; and name who operates
+  the edge rule (D-3, D-8).
+- **No rate limiting is implemented by this package**, and nothing here approves one.
+
+### 3.2 What is deliberately not in this table
 
 Deferrable decisions E-1 … E-10 (roadmap §13.3) are out of Phase 0 scope and are not restated. Their
 defaults stay as the roadmap records them. No option in §13.4 (rejected options) is reopened here.
@@ -175,7 +255,7 @@ Status for every row: **open**. Owner and method are the roadmap's, not inferred
 | P0-B7 | Footer copy in `templates/base.html` not replaced | scope | Same dependency; the local-only sentences (CR-W-03) remain in the template |
 | P0-B8 | `/about`, `/legal/terms`, `/legal/privacy` templates not created | scope | Cannot be drafted without D-1; a placeholder must not be presented as a legally sufficient page |
 | P0-B9 | `DISCLAIMER.md` not linked from every page | scope | A code change (templates), excluded from this package |
-| P0-B10 | Two claim corrections are outstanding in public text (CR-R-13 sieve example without a recorded derivation; CR-W-06 "the engine, not the form" overstates the code) | copy | Documented in the register; the edits are Phase 0 copy changes, not made here |
+| P0-B10 | Three claim corrections are outstanding in public text: CR-R-13 (sieve example numbers with no recorded derivation), CR-W-04 ("Version 1" on the start page, ambiguous against package version `0.1.0`), CR-W-06 ("the engine, not the form" overstates the code) | copy | Documented in the register; the edits are Phase 0 copy changes, not made here |
 | P0-B11 | Legal sufficiency of `DISCLAIMER.md` for a public service unassessed | legal | Requires the adviser that D-1 will appoint |
 
 None of these is a defect in this package. Each is an input the repository cannot supply.
@@ -184,11 +264,13 @@ None of these is a defect in this package. Each is an input the repository canno
 
 ## 6. Phase 0 acceptance criteria — current state
 
-Reproduced from roadmap §11 Phase 0. **None is met.**
+Reproduced from roadmap §11 Phase 0. **No criterion is met: four are not met and the fifth is
+partially met.** A draft document is not a met criterion, and nothing below is upgraded because a
+draft exists.
 
 | # | Criterion | Method | State |
 | --- | --- | --- | --- |
-| 1 | No public text claims a capability, standard relationship or engineering status not recorded in a contract, the registry or the claims register | M6, M2 | **Not met** — the register exists as a draft; README and footer are unchanged; two claims need correction (P0-B10) |
+| 1 | No public text claims a capability, standard relationship or engineering status not recorded in a contract, the registry or the claims register | M6, M2 | **Not met** — the register exists as a draft; README and footer are unchanged; three claims need correction (P0-B10) |
 | 2 | Every template renders a link to the disclaimer | M1 | **Not met** — no template links it |
 | 3 | The three legal pages render without JavaScript and without a database | M1, M3 | **Not met** — the pages do not exist |
 | 4 | The route table is frozen and Phase 1 tests reference final URLs only | M6 | **Not met** — the table is proposed, unreviewed |

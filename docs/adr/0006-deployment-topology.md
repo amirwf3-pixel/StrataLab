@@ -59,12 +59,19 @@ If and when taken, this ADR must record and justify:
   document in which their outcomes must be recorded once decided.
 - It states no header values. None has been chosen.
 
-## Material carried from the roadmap (proposals, not decisions)
+## Material carried from the roadmap (positions, not adopted here)
 
 The roadmap records preferred options in §10.2–§10.7. They are repeated here **so that the eventual
-decision can consider them**, and are explicitly not adopted by this stub:
+decision can consider them**, and are explicitly not adopted by this stub.
 
-| Roadmap proposal | Where |
+They are not all the same kind of statement. Some the roadmap states as **decided** — §10.4 is titled
+"Rate-limit model (decided)" and opens "**Selected:**", and §10.5 states staging as a definition —
+while others are recommendations. A decision in the roadmap is a **planning selection**: it commits the
+plan, and it is the position this ADR must work from. It is not an approved operational decision and
+not an implemented control. This ADR must adopt each position explicitly, with its parameters, or
+supersede it with recorded reasons.
+
+| Roadmap position | Where |
 | --- | --- |
 | A single `gthread` process with N threads at launch, with the process count stated publicly because it changes the effective rate limit | §10.2, §10.4 |
 | A coarse edge rate limit per client IP plus an in-process backstop; no shared store, no Redis | §10.4 |
@@ -74,6 +81,19 @@ decision can consider them**, and are explicitly not adopted by this stub:
 | Readiness runs one fixture through `engine.run` and fails closed | §10.2, §11 Phase 2 |
 | Promotion by immutable image digest; rollback by redeploying the previous digest, rehearsed once | §10.5 |
 | Staging must match production in image, environment, headers and handlers; divergence is a defect | §10.5 |
+
+**The rate-limit model in particular (D-10).** The roadmap's §10.4 selection — a coarse edge limit per
+client IP plus an in-process backstop, one `gthread` process at launch, no shared store — is the
+position this ADR has to resolve. Three things are still missing and only this ADR can supply them:
+
+1. the numbers: process and thread counts, the per-client window and threshold, and the edge rule;
+2. the accepted limitations, stated as limitations: in-process counters reset on restart, and with more
+   than one process the effective limit is a multiple of the configured value;
+3. the relationship between any **published** limit and the effective one, so the public statement
+   remains true when the configuration changes.
+
+Until those are recorded, D-10 is open at the operational level regardless of what the roadmap says,
+and no rate limiting is implemented.
 
 ## Owner
 
