@@ -86,6 +86,7 @@ jobs:
               "stratalab/web/templates/specific_gravity.html",
               "stratalab/web/templates/particle_size_distribution.html",
               "stratalab/web/templates/not_found.html",
+              "stratalab/web/templates/error.html",
               "stratalab/web/static/app.css",
               "stratalab/web/static/app.js",
           ]
@@ -93,3 +94,42 @@ jobs:
           assert not missing, f"wheel is missing {missing}"
           print("wheel contains its data files")
           PY
+
+  container:
+    name: Container image serves the application
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Build the deployment image
+        run: docker build -t stratalab:ci .
+
+      - name: Serve it and check one page, its headers and one calculation
+        run: |
+          docker run -d --name stratalab -p 8000:8000 stratalab:ci
+          for attempt in $(seq 1 30); do
+            if curl -fsS -o /dev/null http://127.0.0.1:8000/; then break; fi
+            sleep 1
+          done
+          curl -fsS -o /dev/null http://127.0.0.1:8000/
+          curl -fsS -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8000/no-such-path | grep -qx 404
+          curl -sSI http://127.0.0.1:8000/ | grep -qi 'content-security-policy'
+          curl -fsS -o /tmp/result.json -X POST \
+            -d 'mass_unit=g&container_mass=40&container_plus_moist_mass=115&container_plus_dry_mass=100' \
+            http://127.0.0.1:8000/water-content/result.json
+          python3 - <<'PY'
+          import json
+          report = json.load(open("/tmp/result.json"))["result"]
+          assert report["reported_percent"] == 25.0, report["reported_percent"]
+          print("container serves a calculation")
+          PY
+
+      - name: Show the server log
+        if: always()
+        run: docker logs stratalab || true
+
+      - name: Remove the container
+        if: always()
+        run: docker rm -f stratalab || true
