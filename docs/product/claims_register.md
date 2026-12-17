@@ -2,7 +2,7 @@
 
 **Status:** DRAFT — UNREVIEWED, UNAPPROVED. Preparation material for Phase 0, not Phase 0 completion.
 **Class of document:** register of permitted and prohibited public wording (roadmap §11 Phase 0; §13.2 D-4).
-**Prepared:** 2026-12-16 against `main` at `12b252f9661eb81fcf3f64931bd946003dd25506`.
+**Prepared:** 2026-12-17 against `main` at `12b252f9661eb81fcf3f64931bd946003dd25506`.
 **Owner:** unresolved — no owner for D-4 is established by repository evidence.
 **Reviewer:** unresolved. Required review method: **M6** — review by a named person, line by line.
 **Authority:** none. This document does not approve any wording, does not authorise publication of any
@@ -27,9 +27,12 @@ It is **not**:
 - an approval. Nothing here is approved, and no row is marked approved;
 - legal text. No terms, privacy notice, imprint or disclaimer is drafted here, and nothing here is
   offered as legally sufficient;
-- a licence to publish. Phase 0 also requires a README rewrite, a footer rewrite, a disclaimer link on
-  every page, and three legal pages; all four remain **blocked** (see §5 of
-  [`phase0_decision_record.md`](phase0_decision_record.md));
+- a licence to publish. Phase 0 also requires a README rewrite, a footer rewrite, the approved legal and
+  about content, and a reviewed route contract; Phase 1 then renders that content on four pages. All of
+  it remains **blocked** (see §5 of [`phase0_decision_record.md`](phase0_decision_record.md)). Legal and
+  about content is approved, if ever, through
+  [`legal-content-approval.md`](legal-content-approval.md), which is a pending template with no approval
+  in it — and approval of wording is not approval of a page, which this register does not grant;
 - evidence in itself. Every row cites evidence that exists in the repository at the commit named
   above, or states that the evidence does not exist.
 
@@ -73,7 +76,7 @@ is not a claim about the world and is therefore out of scope for a claims regist
 | --- | --- | --- |
 | `CR-R-` | `README.md` (current, public on GitHub) | 16 |
 | `CR-W-` | Web interface templates and static assets (currently local-only) | 12 |
-| `CR-D-` | `DISCLAIMER.md` (linked from README; to be linked from every page in Phase 0) | 5 |
+| `CR-D-` | `DISCLAIMER.md` (linked from README today; the pages it will be linked from are implemented in Phase 1 and later, after Phase 0 approves the text and records its intended placement) | 5 |
 | `CR-P-` | Proposed future public claims — none currently publishable | 8 |
 | `CR-X-` | Prohibited claims, with the permitted substitute | 10 |
 
@@ -232,7 +235,7 @@ are nonetheless evidence for the rows below.
 - **Wording (exact):** "Each percentage passing is reported as two bounds … whose difference is exactly
   the unrecovered percentage at every opening. There is deliberately no single `percent_passing`
   field" … "`Cu` and `Cc` are computed on each bound and are indicators, not interval bounds."
-- **Surface:** README; PSD page; proposed `/procedures/<id>`.
+- **Surface:** README; PSD page; proposed `/procedures/<slug>`.
 - **Evidence:** ADR 0004; `docs/specifications/particle_size_distribution.md`; property tests for band
   width; `docs/standards/decisions.md` D7.
 - **Classification:** `[V]`.
@@ -289,7 +292,11 @@ are nonetheless evidence for the rows below.
 - **Must not be used:** on any public page, until the above is done.
 - **Evidence still required:** either a recorded fixture reproducing these five sieve masses with the
   asserted bounds, or removal of the numbers and a pointer to `psd_case_b_small_loss.json`.
-- **Review:** draft; reviewer D-4 owner (unresolved). **This row is a correction item for Phase 0.**
+- **Review:** **corrected 2026-12-17** in commit `c1387ba`: the numbers were re-derived by running the
+  documented example (`stratalab calc particle-size-distribution` on the input printed above), and the
+  README now states that they are what that command prints at the document's reporting precision and
+  that the same input reproduces them byte for byte. Derivation recorded in
+  [`launch-readiness-and-go-no-go.md`](launch-readiness-and-go-no-go.md) §3.3 row 12.
 
 ### CR-R-14 — Specific-gravity method description
 
@@ -385,13 +392,16 @@ are nonetheless evidence for the rows below.
 - **Surface:** `templates/base.html` footer, every page.
 - **Evidence:** `app.py:283` default `--host 127.0.0.1`; no database, no session store, no external
   calls.
-- **Classification:** `[V]` today; **`[X]` on a public deployment.**
-- **Permitted:** only while the interface is local.
-- **Must not be used:** on any public hostname. This sentence is explicitly named in roadmap §10.9 as a
-  Phase 0 replacement.
-- **Evidence still required:** a public-service footer needs D-1 (operator), D-7 (accessibility
-  wording) and the Phase 2 deployment facts before it can be written.
-- **Review:** draft; reviewer D-4 owner (unresolved). **Blocked.**
+- **Classification:** `[V]` today; **`[X]` on a public deployment** — the reason this register was
+  written.
+- **Replacement adopted 2026-12-17 (commit `c1387ba`):** "No accounts, no database, no telemetry · the
+  bundled launcher binds to the loopback interface unless you configure otherwise." Each clause is true
+  of the software on a laptop and on a host: the launcher's default is loopback, and the absence of
+  accounts, database and telemetry does not change when the same application is served publicly.
+- **Must not be used:** the original sentence on any public hostname.
+- **Evidence still required:** nothing further for the sentence itself. A footer that names an operator,
+  a contact route or a jurisdiction still needs D-1, and that is a different claim.
+- **Review:** corrected; `P0-B10` row 4's first half is closed. The register as a whole still awaits D-4.
 
 ### CR-W-04 — Start-page headline and version label (**ambiguous**)
 
@@ -426,8 +436,10 @@ are nonetheless evidence for the rows below.
   that shows a result without its trace, basis or verification panel.
 - **Evidence still required:** a statement of intent from the author (milestone label or version), then
   D-4 review of whichever wording is adopted.
-- **Review:** draft; reviewer D-4 owner (unresolved). **Correction item for Phase 0** (`P0-B10` in the
-  decision record).
+- **Review:** **corrected 2026-12-17** in commit `c1387ba`, by Reading B's permitted form: the eyebrow
+  now reads "Three procedures · engine 0.1.0", with the version rendered from the installed
+  distribution (`importlib.metadata`) rather than typed into the template, and a test pins the two
+  together (`test_start_page_states_the_installed_package_version`). `P0-B10` row 3 is closed.
 
 ### CR-W-05 — Interface adds nothing
 
@@ -456,7 +468,8 @@ are nonetheless evidence for the rows below.
   form can read is passed through unchanged, and the engine decides whether the record is acceptable."
 - **Must not be used:** the current sentence on a public page, and never "no client-side validation".
 - **Evidence still required:** reworded copy reviewed under M6.
-- **Review:** draft; reviewer D-4 owner (unresolved). **This row is a correction item.**
+- **Review:** **corrected 2026-12-17** in commit `c1387ba` to the permitted wording above, verbatim.
+  `P0-B10` row 2 is closed. What remains is D-4's approval of the register as a whole.
 
 ### CR-W-07 — Scope list on the start page
 
@@ -551,7 +564,9 @@ are nonetheless evidence for the rows below.
 
 - **Wording (exact):** "**StrataLab is a calculation aid. It is not a substitute for engineering
   judgement, and it carries no official status of any kind.**"
-- **Surface:** `DISCLAIMER.md`; to be linked from every page in Phase 0.
+- **Surface:** `DISCLAIMER.md`, linked from each applicable page when that page is implemented (Phase 1
+  or later). Phase 0 approves the text and records its intended placement; it does not require the pages
+  to exist, and nothing here is publicly reachable until the publication gate of roadmap §8.2.
 - **Evidence:** consistent with the engine's scope, the verification states and §7.3 refusals.
 - **Classification:** `[V]` as a statement of position.
 - **Permitted:** as written, verbatim.
@@ -662,14 +677,16 @@ or hosting provider — those are `[U]` until D-1, D-2 and D-3 are decided.
 
 | # | Item | Kind | Owner |
 | --- | --- | --- | --- |
-| 1 | CR-R-13: the README's sieve example numbers have no recorded derivation | correction | Phase 0 copy change +
- D-4 reviewer |
-| 2 | CR-W-06: "the engine, not the form, decides what a valid record is" overstates the code | correction | D-4 reviewer |
-| 3 | CR-W-04: "Version 1" is ambiguous — a milestone label if read one way, a false software-version claim if read the other; the author's intent must resolve it | correction | D-4 reviewer |
-| 4 | CR-W-03 and CR-R-16: every local-only sentence must be replaced before a public hostname | blocked | D-1, D-2 |
+| 1 | CR-R-13: the README's sieve example numbers have no recorded derivation | **closed 2026-12-17** (`c1387ba`) | numbers re-derived from the documented command; derivation recorded |
+| 2 | CR-W-06: "the engine, not the form, decides what a valid record is" overstates the code | **closed 2026-12-17** (`c1387ba`) | replaced with this register's permitted wording |
+| 3 | CR-W-04: "Version 1" is ambiguous — a milestone label if read one way, a false software-version claim if read the other; the author's intent must resolve it | **closed 2026-12-17** (`c1387ba`) | version rendered from the installed distribution; a test pins it |
+| 4 | CR-W-03 and CR-R-16: every local-only sentence must be replaced before a public hostname | **CR-W-03 closed 2026-12-17** (`c1387ba`); **CR-R-16 open** | the footer sentence is replaced; any remaining local-only sentence in the README is D-1/D-2 copy work |
 | 5 | CR-D-05: privacy sentence must not be carried to a public page | blocked | D-1, Phase 2 |
 | 6 | CR-P-01 … CR-P-08: all proposed public claims remain unpublishable | gated | Phases 2–6 |
 | 7 | Approval of this register, as the substance of D-4 | decision | unresolved — D-4 |
 
-**Nothing in this register is approved.** The register becomes usable only when a named person has
-reviewed it line by line (M6) and D-4 records the outcome.
+**Nothing in this register is approved.** The register becomes usable only when it has been reviewed
+line by line and D-4 records the outcome. Under the owner's direction of 2026-12-17 that review is an
+internal, AI-assisted assessment rather than a named human reviewer; the engineering part of it is
+recorded in [`launch-readiness-and-go-no-go.md`](launch-readiness-and-go-no-go.md) §3.3 and §6.2, and
+D-4 itself remains open.

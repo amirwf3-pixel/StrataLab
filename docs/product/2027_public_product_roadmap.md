@@ -1,11 +1,34 @@
 # StrataLab 2027 public product roadmap
 
 **Status:** assessment and plan only. No implementation, no commitments, no dates.
-**Prepared:** 2026-12-16, against commit `a59cec70026ec14c22c97f36f75a21753c98c306` (`main`).
+**Prepared:** 2026-12-17, against commit `a59cec70026ec14c22c97f36f75a21753c98c306` (`main`).
+**Dates:** every date in this document labels the event written beside it — a commit, an observation, a
+review, a release, or the day the document itself was written — never the day a file happened to be
+saved. Appendix A.10 records the pass that reconciled these dates with repository evidence.
 **Revision 2:** corrected against an independent adversarial review (see Appendix A for the finding-by-finding
 correction record).
 **Scope:** turning the existing deterministic calculation engine and its local web interface into a
 public web product, without weakening any property the engine already guarantees.
+
+> **Readiness update, 2026-12-17, later than the drafting of this roadmap.** Three things this document
+> records as open have since changed, and none of them silently:
+>
+> 1. **The reviewer gate is gone by the owner's direction.** The owner directed that the M6 review be
+>    performed as an internal AI-assisted assessment by the project manager and the Arena agent, and that
+>    no external human reviewer be sought. *"No independent reviewer is available"* (§0 finding 4) is
+>    therefore no longer a blocker; the review itself still has to happen, and its record —
+>    [`launch-readiness-and-go-no-go.md`](launch-readiness-and-go-no-go.md) — states plainly that it is
+>    **incomplete** wherever its inputs do not exist. No human approval exists and none is claimed.
+> 2. **The caching and header defects of §0 finding 5 are fixed.** Every response now carries the
+>    security-header set; calculation responses, the JSON download, every error and every unmatched path
+>    carry `Cache-Control: no-store` and `X-Robots-Tag: noindex`; public informational pages stay
+>    cacheable and indexable. Tests: `tests/web/test_web_response_policy.py`.
+> 3. **The interface now has a server entry point.** `wsgi.py`, `gunicorn.conf.py`, `Dockerfile` and
+>    [`docs/operations/deployment.md`](../operations/deployment.md) exist, and CI builds and serves the
+>    container. No deployment has been performed and **no public URL exists**.
+>
+> This note records the change; it does not rewrite the roadmap's history. Where a later statement in
+> this document describes today's state and disagrees with this note, this note and the assessment govern.
 
 > This document is a plan, not evidence. It records what the repository contains as of the commit
 > above, what external sources say, and what is being recommended. It is not a verification record,
@@ -62,8 +85,8 @@ exceptions that are editorial and organisational rather than technical.
 
 | # | Phase | Blocking public launch? | Priority | Complexity |
 | --- | --- | --- | --- | --- |
-| 0 | Truth pass, route/IA freeze, claims register, ADR seeds | **Yes** | P0 | Low |
-| 1 | Accessibility and responsive correctness, snapshot harness, browser tests | **Yes** | P0 | Medium |
+| 0 | Truth pass, route/IA contract and freeze preparation, claims register, ADR seeds, and the **legal and about content gate (D-1)** — **builds no route**, but cannot be accepted without an owner decision and a qualified adviser's review | **Yes** | P0 | Low in code; **externally gated** — the phase can finish three of five criteria alone, and the other two wait on D-1 |
+| 1 | First route increment (§8.2 pairs scheduled for this phase, **including the four informational pages**), accessibility and responsive correctness, snapshot harness, browser tests | **Yes** | P0 | Medium–High — enlarged by the four informational pages; an **unestimated scope increase**, not a re-estimate |
 | 2 | Deployment hardening, staging, headers/CSP, privacy caching, observability | **Yes** | P0 | Medium |
 | 3 | Public information architecture (content pages) | **Yes** (minimum subset) | P0/P1 | Medium |
 | 4 | Machine interface, input contract, schema governance | No | P1 | Medium |
@@ -174,7 +197,7 @@ nothing to the calculation path. `[R]`
 | Aspect | Current state | Evidence |
 | --- | --- | --- |
 | Framework | Flask 3.x, optional extra, `create_app()` factory | `[V]` |
-| Routes | `GET /`; `GET` and `POST` on `/<slug>`; `POST /<slug>/result.json`; one error handler (404). No health, status, API-version, robots or sitemap route | `[V]` (`web/app.py:189-281`) |
+| Routes | Application routes: `GET /`; `GET` and `POST` on `/<slug>`; `POST /<slug>/result.json`; one error handler (404). Plus the framework's own `GET /static/<path:filename>` mount, which serves `app.css` and `app.js` with `Cache-Control: no-cache` and an `ETag` — an asset route, not a page. No health, status, API-version, robots, sitemap, favicon or accessibility route | `[V]` (`web/app.py:189-281`; `url_map` inspection). The two values were observed on 2026-12-17 by requesting `/static/app.css` through the Flask **test client** against `create_app()` under Flask 3.1.3, and come from `send_file` with no `max_age`: the installed framework version's default, not a product guarantee that a future Flask keeps it. Phase 1 replaces the mount so the policy is controlled rather than inherited |
 | Server | Werkzeug development server via `stratalab-web` / `python -m stratalab.web`, bound to loopback by default | `[V]` |
 | Request limit | `MAX_CONTENT_LENGTH = 1 MiB`; no other limits; oversized bodies fall through to Werkzeug's default 413 page because no handler exists | `[V]` |
 | Validation-failure status | Re-rendered form is returned with **HTTP 400** (`web/app.py:212-213`) | `[V]` |
@@ -545,49 +568,466 @@ One page per procedure, which is simultaneously the method description, the calc
 Splitting a marketing page from a calculator forces the same numbers, limits and caveats to be written
 twice, and the second copy always drifts. `[R]`
 
-### 8.2 Route decision (frozen in Phase 0, implemented with Phase 1)
+### 8.2 Route decision (proposed for freeze in Phase 0; implementation authorised from Phase 1)
 
-Routes are frozen **before** accessibility work begins, so templates, tests and acceptance criteria are
+**Status: `PROPOSED — AWAITING OWNER FREEZE`.** §8.2 is a proposal, not a contract, and it is not
+frozen. The freeze is a Phase 0 exit action and it is the owner's act. The review that precedes a freeze
+has been performed as an **internal, AI-assisted assessment** — the owner's direction of 2026-12-17 —
+and is recorded in [`launch-readiness-and-go-no-go.md`](launch-readiness-and-go-no-go.md) §7; it is not
+an independent human review, it is incomplete where its inputs (`D-1`, `D-7`) do not exist, and it
+freezes nothing. Until the owner records the freeze, these routes are the design direction the owner
+selected and remain open to change.
+
+**Five separate things, deliberately kept apart.** Content preparation, legal review, product approval,
+implementation authorisation and publication are different acts by different people, and no one of them
+implies another.
+
+| # | What it is | Where it happens | State |
+| --- | --- | --- | --- |
+| 1 | **Contract definition** — the route set, classes, methods, cache and indexing policy, and phases | This section, prepared in Phase 0 | Defined here; proposed, not frozen |
+| 2 | **Content preparation, legal review and product approval** — operator facts, identification, terms, privacy and disclaimer text supplied after D-1 is answered, reviewed by a qualified adviser, and approved for publication by the Product Owner; recorded in [`legal-content-approval.md`](legal-content-approval.md) | §11 Phase 0 criteria 2–3; responsibilities in the decision record §8 | **Not supplied, not reviewed, not approved** — the record is a pending template |
+| 3 | **Phase 0 exit criteria** — the in-repo work: truth pass, claims register, route table, Phase 1 URL freeze, applied to the preconditions D-1, D-2, D-4 and D-7, and the M6 review of this contract | §11 Phase 0 | **Not met**; Phase 0 is incomplete |
+| 4 | **Implementation authorisation** — the first change that creates a route | §11 Phase 1, and only after Phase 0 is **accepted against all of its criteria**, not merely after the route table is frozen | **Not authorised** |
+| 5 | **Publication** — the act that makes a route reachable by strangers | Phase 2, when the first public hostname resolves (§12.1) | **Not reached**; nothing is public |
+
+**No route in this table is built by Phase 0, and none may be built before Phase 0 is accepted.** Phase 0
+produces this contract, the claims register, the ADR stubs and the copy corrections; its only code edits
+are corrections to text that already exists, in `README.md` and `templates/base.html`. Every route below
+— `/about` and the three legal pages included — is implemented in the phase its Status cell names, and
+Phase 1 is the earliest of those.
+
+**Publication is stage 5, and it is not a consequence of implementation.** A route is *published* when it
+becomes reachable on a public hostname, which is the Phase 2 deployment and release gate, not the merge
+that created it: implementation authorises the existence of a route, never its exposure. For the four
+informational pages the order is therefore fixed — content supplied and reviewed (Phase 0 criteria 2–3),
+Product Owner approval recorded in `legal-content-approval.md`, Phase 0 accepted, pages implemented and
+merged (Phase 1), and only then published when the Phase 2 hostname goes live. No page may be exposed to
+strangers before Phase 0 is accepted, and none is exposed by implementation alone.
+
+**The Phase 0 / Phase 1 re-split is a proposed planning amendment, not an accepted one.** It moved the
+four informational pages out of a Phase 0 that never built routes and into Phase 1, enlarged Phase 1's
+scope, and made Phase 0's exit depend on an owner decision. Appendix A.6 records why it was made; that
+history is not confirmation. The amendment takes effect only when the Product Owner confirms it at the
+same M6 review that freezes this contract, and until then this section describes a proposal.
+
+Routes are fixed **before** accessibility work begins, so templates, tests and acceptance criteria are
 written once against final URLs. Nothing is public yet, so this is the last moment the shape can change
-without a compatibility surface. After Phase 2 deploys a public hostname, every route below becomes a
-contract. `[R]`
+without a compatibility surface. After Phase 2 deploys a public hostname every route below becomes a
+compatibility contract. `[R]`
 
-| Route | Class | Cache policy | Content | Source of truth |
-| --- | --- | --- | --- | --- |
-| `/` | Informational | Public, cacheable | What the service does and does not establish; catalogue of three procedures; one worked example rendered from a fixture | Static template + registry + fixture |
-| `/procedures` | Informational | Public, cacheable | Title, basis type, version, verification state, edition status, one-line scope | Registry |
-| `/procedures/<id>` | Informational shell | Public, cacheable | Method, inputs with units, outputs, assumptions, limitations, deviations, cited standards with edition status, **what is not implemented**, verification state, then the form (anchors `#method`, `#calculate`, `#result`, `#basis`, `#trace`) | Contract + specification |
-| `POST /procedures/<id>` | **Calculation** | `no-store`, `noindex` | The same page with the result rendered | Engine output document |
-| `POST /procedures/<id>/document.json` | **Calculation** | `no-store`, `noindex`, `attachment` | The engine document | `serialization.build_output()` |
-| `/verification`, `/verification/<id>` | Informational | Public, cacheable | Verification state, blockers, what was and was not verified | `docs/verification/*` + registry |
-| `/documents` | Informational | Public, cacheable | Output document contract: `schema_version`, every top-level key, diagnostic shape, one example | Serialiser + fixture |
-| `/cli` | Informational | Public, cacheable | Install and run the command line; relation to the service | `README` |
-| `/about`, `/legal/terms`, `/legal/privacy`, `/legal/disclaimer` | Informational | Public, cacheable | Operator, governance links, contact, terms, privacy, disclaimer | New text + `DISCLAIMER.md` |
-| `/robots.txt`, `/sitemap.xml` | Static | Public, cacheable | **Static files** committed to `static/` — a six-page site does not need generation | Hand-written, checked by test |
-| `/livez`, `/readyz` | Operational | `no-store` | Liveness (process up) and readiness (registry data loads; one fixture executes through the engine) | App + fixture |
-| `/status` | Operational | `no-store` | Engine version, procedure versions, schema version, **deployment commit string supplied by the platform** (no uptime, no clock) | Build metadata + environment |
-| `/api/v1/calc/<id>`, `/api/v1/procedures`, `/api/v1/schema/<id>` | Machine (Phase 4) | `no-store` | JSON in/out, catalogue, input schema | Contracts + serialiser |
+**Procedure identifiers.** Two identifiers exist and they are not interchangeable. `procedure_id`
+(`water_content`) is the **engine-level** identifier: the key the procedures registry, the CLI and the
+output document use (`serialization.py:280`). `slug` (`water-content`) is the **public web-layer**
+identifier used in URLs. There is **no registry-level slug**, and this document does not add one: the
+three slugs live today in the web layer's `PAGES` structure (`src/stratalab/web/app.py:49-98`), and
+Phase 1 must make that mapping authoritative — one entry per registered procedure, no duplicate or
+conflicting slug, every slug resolving to exactly one procedure, asserted by a test. A slug is a public
+identifier: changing one is a breaking change under §8.2.5, not an internal rename. Phase 3's rule that
+no registry schema change is required stands.
 
-**Route classes and their obligations.** *Informational* routes may be cached and indexed and must be
-correct without a calculation. *Calculation* routes must never be cached, never be indexed, and must
-carry the state ledger and the withheld-finality panel. *Operational* routes must be deterministic,
-must not touch the clock, and must not leak internals. *Machine* routes inherit the calculation
-obligations and add a version contract. The freeze is recorded in Phase 0 and any later change requires
-a redirect plus a compatibility note. `[R]`
+**Cache and indexing are defined per `(method, URL)` pair — never per URL and never merely per route
+class.** `/procedures/<slug>` is one URL serving two different responses: a cacheable, indexable method
+page on `GET`, and a non-cacheable, non-indexable calculation result on `POST`. An implementation that
+applies policy per URL or per broad class would either cache engineering data or de-index the method
+page, and both are defects.
+
+**The policy key is `(endpoint, policy_method)`, and `policy_method` is not always the request method.**
+The endpoint is what the URL map resolves; `policy_method` is the method the policy registry is consulted
+with. The mapping is stated here once, because it is the part a literal implementation gets wrong:
+
+| Request on a matched rule | `policy_method` | Entry consulted | Why |
+| --- | --- | --- | --- |
+| `GET` | `GET` | the endpoint's `GET` entry | the ordinary case |
+| automatic `HEAD` | `GET` | the endpoint's `GET` entry | `HEAD` is a body-less `GET`: its status and headers must equal the `GET` response's, so it must consult the same entry |
+| automatic `OPTIONS` | `OPTIONS` | the endpoint's **own `OPTIONS` entry** | `OPTIONS` describes the resource, not a representation; it has a separate registry entry and is **never** silently mapped to `GET` |
+| `POST`, where the endpoint serves it | `POST` | the endpoint's `POST` entry | calculation responses are governed independently of the page |
+| any other method | — | none: the request is unmatched | see the fallback below |
+
+Endpoint identity and policy-method normalization are **separate concepts**. `HEAD` reaching the `GET`
+endpoint is a routing fact; it does not make `(endpoint, HEAD)` equal `(endpoint, GET)`. The equality is
+a policy rule — stated here, not inherited from the framework, and implemented by consulting the `GET`
+entry for a `HEAD` request. `[V — Flask 3.1.3 test client, throwaway application, 2026-12-17]` A `HEAD`
+and an automatic `OPTIONS` both arrive at the `GET` view's endpoint with `request.endpoint` set and
+`request.method` of `"HEAD"` and `"OPTIONS"` respectively, so a literal
+`(request.endpoint, request.method)` lookup finds no entry for either without the normalization above.
+The behaviour belongs to the framework version, not to this repository.
+
+**The `OPTIONS` entry is a policy-registry entry, not a route in this contract.** It exists so that an
+automatic `OPTIONS` response has an explicit policy instead of an inherited one, and it adds no
+`OPTIONS` row to §8.2.1: that table lists the methods that serve content, and `OPTIONS` is generated by
+the framework. **Its value is fixed, not compared:** every endpoint's `OPTIONS` entry carries
+`Cache-Control: no-store` and `X-Robots-Tag: noindex`, and the proposed V1 policy has no per-endpoint
+exception — a `GET`-only endpoint's `OPTIONS` entry carries the same two values as a calculation
+endpoint's. Letting an informational endpoint keep `public, max-age=300` on its `OPTIONS` entry was
+rejected because it would make one method response's cache policy depend on a per-endpoint comparison of
+directives that no document defines; a single flat value is decidable, checkable and one line per record.
+
+**Every registered endpoint has an explicit `OPTIONS` entry, and none is inferred.** The registry is one
+logical **endpoint-policy registry** in the application's policy layer: one record per endpoint, holding
+that endpoint's `GET`, `POST` and `OPTIONS` entries. Every registered endpoint carries an explicit
+`(endpoint, OPTIONS)` entry with the two values above — endpoints serving `GET` only, `POST` only or both
+alike — and a matched automatic `OPTIONS` consults that entry and nothing else. The entry is never
+derived from the `GET` entry, never inherited from it, never synthesized by a lookup fallback, and never
+supplied by a default the endpoint's record does not contain; a shared constant that fills every record's
+`OPTIONS` entry is compatible with this rule, a record that omits the entry and resolves it at request
+time is not. Where the registry lives physically — one table, one mapping, one decorator, one
+configuration object — and what data structure holds it are decisions for ADR 0006, and ADR 0006 is
+**accepted before the registry is implemented**: the registry is a Phase 1 deliverable, so its shape is
+settled in Phase 1 and not deferred to Phase 2, while the broader deployment-topology decisions the same
+ADR carries stay Phase 2 gates (§11 Phase 1, §11.10, ADR 0006). The logical requirement stated here is
+only that each endpoint's record *contains* the entry, and Phase 1 proves both halves separately: a
+structural test that the entry exists in the registry's own records, and an HTTP test that the response
+carries it (§11 Phase 1 criterion 12). No such registry exists in the repository today and nothing here claims it
+does: the only cache header in the codebase is `no-store` on the JSON download
+(`src/stratalab/web/app.py:262-265`).
+
+**A canonical route row maps to one URL rule and one endpoint, and rows sharing a path share that
+endpoint's record.** Rows differing only by method — `GET` and `POST /procedures/<slug>` — are two rows
+for **one** endpoint, so the endpoint-policy registry holds one record for that path, containing a `GET`
+entry, a `POST` entry and an `OPTIONS` entry, and `policy_method` selects which of the three is consulted.
+The table and this paragraph are together sufficient to enumerate every endpoint's entries without
+inventing an endpoint identifier: the endpoint is the URL rule the row's path resolves to, each row names
+one method on that rule, and no row's entries are duplicated into a second endpoint's record.
+
+**Endpoints differ in which entries they carry.** An endpoint serving `GET` only has a `GET` entry
+(consulted by `GET` and by `HEAD`) and an `OPTIONS` entry. `/procedures/<slug>` serves `GET` and `POST`,
+so it has a `GET`, a `POST` and an `OPTIONS` entry, and the three are independent: the page stays
+`public, max-age=300` and indexable on its `GET` entry, while its `POST` entry and its `OPTIONS` entry
+both carry `no-store` and `X-Robots-Tag: noindex`. A `POST`-only endpoint such as
+`/procedures/<slug>/document.json` has a `POST` and an `OPTIONS` entry, both `no-store` and `noindex`, and
+a `GET` to it matches no rule for that method, so it falls to the unmatched fallback below.
+
+**Every response produced by a matched rule carries its entry's headers, not only the successes.** A
+`400`, `404`, `409`, `413`, `429` or `500` raised inside a matched view carries the same `no-store` and
+`X-Robots-Tag: noindex` as the successful response on a calculation endpoint — a validation error in a
+shared browser is exactly where caching hurts. The current code does **not** satisfy any of this: only
+the successful JSON download sets `no-store` (`src/stratalab/web/app.py:262-265`), while its `400` and
+`409` bodies and every error page set no caching or indexing header at all. This is a Phase 1–2
+requirement, not a description of today's behaviour.
+
+**The unmatched fallback is defined by a condition, not by two status codes.** A response is
+**unmatched** when no rule matched the endpoint: `request.endpoint` and `request.url_rule` are `None`.
+The named examples are a `404` for a path no rule matches and a `405` for a path whose rules do not
+accept the method, and they are not an exhaustive list — anything the application returns before
+dispatch on such a path is unmatched too, and a `429` raised by a `before_request` limiter is the
+realistic case. `[V — Flask 3.1.3 test client, throwaway application]` `PATCH` on a `GET`-only rule
+returned `405` and `abort(429)` from a `before_request` on an unmatched path returned `429`; both
+responses had `request.endpoint` and `request.url_rule` `None`. Framework behaviour, not this
+repository's.
+
+**Every unmatched response carries the fallback: `Cache-Control: no-store` and
+`X-Robots-Tag: noindex`.** The fallback is fixed and does not pretend that an entry exists; it is
+selected by the absence of a matched endpoint, so it must never be derived from `request.endpoint` or
+`request.url_rule`, which are `None` on exactly these responses. The `Allow` set on a `405` is
+re-derived from the URL map's valid methods for the requested path — by re-resolving the path against
+the map, or from the handler's `valid_methods` — and never from `request.endpoint`. Which hook or
+handler implements the fallback is an implementation decision for Phase 2 and an ADR 0006 decision;
+neither is described as existing code.
+
+A matched response and an unmatched response are governed by two different mechanisms: an
+`after_request` hook can read an entry for the first and cannot for the second, which is why this
+section states both rules rather than one.
+
+#### 8.2.1 Canonical route contract
+
+Status vocabulary: **Implemented** = exists in the codebase today; **Target — Phase N** = the design
+direction the owner selected, not yet built; **Reserved** = the URL is allocated by a recorded amendment
+but **no URL rule and no endpoint exists for it yet**, so a request to it is an unmatched `404` under the
+§8.2 fallback until the amendment that implements it lands.
+A row may qualify its status to separate what exists from what the contract still requires —
+`Implemented · content Target — Phase 3` — and the qualifier never upgrades a route to built. Only
+`GET /` is implemented; the static mount already serves `/static/<path>` but without this contract's
+cache policy, so its policy is still a Phase 1 target. Nothing else in this table is built.
+
+| Method · path | Class | Access | Cache-Control | Indexing | Status · phase | Purpose | Source of truth |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `GET /` | Informational | Public | `public, max-age=300` | Indexable | Implemented · content Target — Phase 3 | What the service does and does not establish; catalogue of three procedures; one worked example | Static template + registry + fixture |
+| `GET /procedures` | Informational | Public, header link | `public, max-age=300` | Indexable | Target — Phase 3 | Title, basis type, version, verification state, edition status, one-line scope | Registry |
+| `GET /procedures/<slug>` | Informational shell | Public | `public, max-age=300` | Indexable | Target — Phase 1 shell, Phase 3 content | Method, inputs with units, outputs, assumptions, limitations, deviations, cited standards with edition status, **what is not implemented**, verification state, then the form (anchors `#method`, `#calculate`, `#result`, `#basis`, `#trace`) | Contract + specification |
+| `POST /procedures/<slug>` | Calculation | Public | `no-store` | `X-Robots-Tag: noindex` | Target — Phase 1 | The same page with the result rendered; state ledger and withheld-finality panel | Engine output document |
+| `POST /procedures/<slug>/document.json` | Calculation | Public | `no-store`, `Content-Disposition: attachment` | `X-Robots-Tag: noindex` | Target — Phase 1 | The engine document, byte for byte | `serialization.build_output()` |
+| `GET /verification` | Informational | Public, header link | `public, max-age=300` | Indexable | Target — Phase 3 | Verification state, blockers, what was and was not verified | `docs/verification/*` + registry |
+| `GET /verification/<slug>` | Informational | Public, linked from `/verification` | `public, max-age=300` | Indexable | Target — Phase 3 | Per-procedure verification detail, rendered from the registry and the web-layer slug mapping — never by deriving a filename from `procedure_id` | `docs/verification/*` + registry + §8.2 slug mapping |
+| `GET /documents` | Informational | Public, header link | `public, max-age=300` | Indexable | Target — Phase 3 | Output document contract: `schema_version`, every top-level key, diagnostic shape, one example | Serialiser + fixture |
+| `GET /cli` | Informational | Public, footer link | `public, max-age=300` | Indexable | Target — Phase 3 | Install and run the command line; relation to the service | `README` |
+| `GET /about` | Informational | Public, header link | `public, max-age=300` | Indexable | Target — Phase 1, blocked on D-1 | Governance links and a contact route. Operator identification and its placement are open under D-1 (decision record §2.7); no identity is recorded anywhere in this document | New text |
+| `GET /legal/terms` | Informational | Public, footer link | `public, max-age=300` | Indexable | Target — Phase 1, blocked on D-1 | Terms of use; the text is supplied by D-1 and its legal review, never drafted by an implementation phase | New text + legal review |
+| `GET /legal/privacy` | Informational | Public, footer link | `public, max-age=300` | Indexable | Target — Phase 1, blocked on D-1 | Privacy notice, including the log-content position of §10.7; the text is supplied by D-1 and its legal review | New text + legal review |
+| `GET /legal/disclaimer` | Informational | Public, footer link | `public, max-age=300` | Indexable | Target — Phase 1 | Disclaimer, rendered from `DISCLAIMER.md` once that text is approved in Phase 0 | `DISCLAIMER.md` |
+| `GET /accessibility` | Informational (reserved) | Public, never linked until published | `no-store` while it returns 404 — the unmatched fallback, because no rule exists; the Informational value once published | `X-Robots-Tag: noindex` while it returns 404 — the unmatched fallback; indexable once published | **Reserved — no URL rule; not implemented** | Accessibility statement. No rule and no endpoint exists for this path before its §8.2.5 amendment, so a request produces an **unmatched** `404` that takes the §8.2 fallback and is governed by no endpoint's entry. **No statement or claim may be published before D-7 is approved** | D-7 + a dated M4 pass |
+| `GET /robots.txt` | Static | Public, root | `public, max-age=3600` | Not applicable | Target — Phase 3 | Crawler rules that name the sitemap at the D-2 origin and disallow nothing (§8.2.3). Served by an **explicit root route**, never by the static mount | Hand-written file + route |
+| `GET /sitemap.xml` | Static | Public, root | `public, max-age=3600` | Not applicable | Target — Phase 3 | Static sitemap of eligible public informational URLs only, at the absolute D-2 origin (§8.2.3) | Hand-written file + route |
+| `GET /static/<path>` | Static asset | Public | `public, max-age=300`; `public, max-age=31536000, immutable` only once filenames carry a content hash | Not a document; excluded from the sitemap | Implemented mount · policy Target — Phase 1 (print assets Phase 6a) | Stylesheet, progressive-enhancement script, print stylesheet, future assets | Files under `web/static/` |
+| `GET /favicon.ico` | Static asset | Public, root | `public, max-age=86400` | Not a document | Target — Phase 1 | Site icon, served at the root by an explicit route so browsers do not receive the 404 page | One icon file |
+| `GET /livez` | Operational | Public, never linked | `no-store` | `X-Robots-Tag: noindex` | Target — Phase 2 | Liveness: the process is up. Does not touch the engine | App |
+| `GET /readyz` | Operational | Public, never linked | `no-store` | `X-Robots-Tag: noindex` | Target — Phase 2 | Readiness: the registry loads and one fixture executes through `engine.run`; 503 when either fails | App + fixture |
+| `GET /status` | Operational | Public, never linked | `no-store` | `X-Robots-Tag: noindex` | Target — Phase 2 | Public release version, schema version and deployment commit identifier — and nothing else (§8.2.3) | Build metadata + environment |
+| `POST /api/v1/calc/<slug>` | Machine | Public | `no-store` | `X-Robots-Tag: noindex` | Target — Phase 4 | JSON in, engine document out, same contract as the HTML path | Contracts + serialiser |
+| `GET /api/v1/procedures` | Machine | Public | `public, max-age=300` | `X-Robots-Tag: noindex` | Target — Phase 4 | Catalogue as JSON | Registry |
+| `GET /api/v1/schema/<slug>` | Machine | Public | `public, max-age=300` | `X-Robots-Tag: noindex` | Target — Phase 4 | Input schema for one procedure | Contracts |
+
+**No route requires authentication.** Every row is anonymously reachable; the Access column records
+reachability and linking, not authorisation, and `header link` / `footer link` / `never linked` refer to
+the inventory in §8.2.4. Accounts are **deferred with a default of none** (E-2, §13.3), so no route
+exists where a credential could apply.
+
+**Method semantics, stated exactly.** Each row lists the method or methods that serve content; the
+framework's own conventions then apply, and Phase 1 asserts them rather than assuming them.
+
+| Request | Behaviour | Basis |
+| --- | --- | --- |
+| A method the row lists | Served as the row specifies | The contract |
+| `HEAD` on a path whose row lists `GET` | Served as `GET` with no response body, same status and same headers; `Allow` includes `HEAD` | Framework default; asserted by test |
+| `OPTIONS` on a canonical path | `200` with an `Allow` header whose **set** is `OPTIONS` plus the methods the path's rows serve, `HEAD` added where and only where the path serves `GET`: {`GET`, `HEAD`, `OPTIONS`} on a `GET`-only path, {`OPTIONS`, `POST`} on a `POST`-only path, {`GET`, `HEAD`, `OPTIONS`, `POST`} on a path serving both — order is never significant and the set is compared, never the string, and `HEAD` is **not** served on a `POST`-only path, where it is a `405` like any other unaccepted method; carries `Cache-Control: no-store` and `X-Robots-Tag: noindex` from the endpoint's explicit `OPTIONS` policy entry (§8.2), never the `GET` entry's values | Framework default plus a contract policy entry; asserted by test |
+| Any other method | `405` with an `Allow` set naming the permitted methods, in any order; neither redirected nor cached; unmatched, so the §8.2 fallback applies rather than an endpoint's entry | The contract; asserted by test |
+
+The three sets above are the whole of this contract's method inventory, and each follows the rule
+rather than a remembered example: a path that served a third method would need its own statement here,
+and no such path exists in §8.2.1 — the claim is bounded by this table and is not a claim about
+configurations this contract does not define. Three concepts are distinguished and none is inferred
+from another: the methods a **URL rule serves** (the rows of this table); the `OPTIONS` response the
+**framework generates automatically** for a rule it serves (framework behaviour, version-dependent, and
+not a route in this contract); and the **policy method** the registry is keyed on (`GET`, `POST`,
+`OPTIONS` only). `GET` consults the `GET` entry, `HEAD` consults the `GET` entry, an automatic `OPTIONS`
+consults the endpoint's own `OPTIONS` entry, and `POST` consults the `POST` entry.
+
+`HEAD`, a matched automatic `OPTIONS`, `304` and the error responses raised **inside** a matched view
+(`400`, `404`, `409`, `413`, `429`, `500`) are **matched**, and each is governed by an entry of the
+`(endpoint, policy_method)` key described in §8.2: a `GET` consults the `GET` entry, an automatic `HEAD`
+consults the same `GET` entry and must return exactly the `GET` response's headers, a matched `OPTIONS`
+consults the endpoint's own `OPTIONS` entry — never the `GET` entry — and therefore carries `no-store`
+and `X-Robots-Tag: noindex` even on an endpoint whose `GET` entry is cacheable, and a `POST` consults its
+`POST` entry. Anything produced with no matched endpoint is **unmatched** and carries the §8.2 fallback: a
+`404` for a path no rule matches, a `405` for a method the path does not accept, and any other response
+returned before dispatch on such a path. A test that asserted one rule for both mechanisms would be
+unimplementable, and a test that keyed the fallback on `request.endpoint` would never fire.
+
+#### 8.2.2 Legacy URLs become permanent redirects
+
+The three flat URLs that exist today are retired, not reused. They redirect permanently so a stale
+bookmark, a browser history entry or the current `README` still reaches the right page with its method
+intact.
+
+| Legacy request (three known slugs) | Response | Canonical target |
+| --- | --- | --- |
+| `GET /<old-slug>`, `POST /<old-slug>` | `308 Permanent Redirect` | `GET`, `POST /procedures/<slug>` |
+| `POST /<old-slug>/result.json` | `308 Permanent Redirect` | `POST /procedures/<slug>/document.json` |
+
+- **Explicit per-slug routes, never a catch-all.** The set is three paths in two shapes, written out
+  one rule at a time. A single-segment `/<anything>` rule was rejected because it would turn the
+  service into an **open redirect** for any first segment a stranger chooses; send arbitrary paths to
+  canonical URLs that do not exist, so a redirect lands on a 404; make the retired set unbounded and
+  therefore untestable; and capture first segments that belong to future canonical routes. Rule
+  precedence is not the argument — Werkzeug already ranks static rules above converter rules — an
+  unbounded redirect surface is.
+- **308, not 301**, because it preserves the method and the request body: a bookmarked form `POST` is
+  re-submitted to the canonical URL instead of being downgraded to a `GET`.
+- **Query strings are not carried.** The redirect targets the canonical path and discards any query
+  string: no canonical route reads one, and forwarding arbitrary query strings adds
+  parameter-poisoning surface for no benefit. This is a requirement with a regression test — the
+  `Location` header for a legacy request carrying `?x=1` must not contain the query — not a statement
+  about what a framework redirect does by default.
+- **Legacy methods are defined individually.** `GET` and `POST` are redirected (`308`). `HEAD` on a
+  legacy path is served as `GET` with no body and therefore returns the same `308` and `Location`.
+  `OPTIONS` returns `200`, is not redirected, and carries an `Allow` header whose **set** is
+  {`GET`, `HEAD`, `POST`, `OPTIONS`} — the methods the legacy rule accepts. **Its cache and indexing
+  policy is its own.** A legacy path's URL rule exists, so its automatic `OPTIONS` is a **matched**
+  response, not the §8.2 fallback, and it consults that legacy endpoint's own explicit `OPTIONS` entry:
+  `Cache-Control: no-store` and `X-Robots-Tag: noindex`, as on every other endpoint. It does not inherit
+  the legacy `GET` policy and must not carry `public, max-age=3600`, which governs the `308` redirect
+  response only; the redirect's proposed policy is unchanged. Any other method returns
+  `405` with that `Allow` set, and is neither redirected nor cached. All five cases are tests in the
+  Phase 1 suite. The tests compare `Allow` **as a normalized set**, never as a literal string:
+  neither Flask nor Werkzeug promises an ordering, so a string assertion would fail against a correct
+  response and pass only by accident.
+- **Redirect headers are controlled rather than left to heuristics.** The response sets
+  `Cache-Control: public, max-age=3600`, so the permanence is deliberate and bounded, and it sets
+  **no** `X-Robots-Tag`: a `308` is a canonicalisation signal that a crawler follows to the target, and
+  `noindex` on a redirect is either ignored or misapplied. The value is a proposed default that ADR
+  0006 adopts or changes (§8.2.3), and it is deliberately twelve times the destination's
+  `public, max-age=300`: the target is a stable canonical path, while a method page may be re-rendered
+  and corrected sooner, so the redirect describes the more durable of the two facts. The cost is that a
+  slug change can leave a cached `308` pointing at a moved page for up to an hour, which is why the
+  §8.2.5 amendment process moves a redirect and its canonical destination together in one reviewed
+  change. Neither value is an adopted operational policy until ADR 0006 says so; both are the proposed
+  defaults this contract argues for, and a slug change that moved only one of them would be a defect.
+- **Introduced in Phase 1, in the same change as the canonical routes.** A redirect to a route that
+  does not yet exist is a defect, and the redirect tests run in the same suite.
+- The old URLs appear in `README.md` today, which Phase 0 rewrites (blocker B1), and in no other
+  published document.
+
+#### 8.2.3 Class obligations, caching and indexing
+
+The class is a **label for a set of obligations**, not the key the implementation uses. The key is
+`(endpoint, policy_method)` (§8.2), so `/procedures/<slug>` is governed three times — a `GET` entry
+consulted by `GET` and by automatic `HEAD`, a `POST` entry, and an explicit `OPTIONS` entry — and a
+central `after_request` rule, or a per-route decorator, must consult that key and not the path alone.
+
+| Class | Obligation |
+| --- | --- |
+| Informational (`GET`) | Cacheable (`public, max-age=300`) and indexable, and correct without a calculation. |
+| Informational shell (`GET /procedures/<slug>`) | Same obligations as Informational. The qualifier records that this one page also hosts the calculation form, so it is the only path that appears in both a `GET` and a `POST` pair. |
+| Calculation (`POST`) | `no-store` and `noindex`; never cached by a browser, proxy or CDN, and never indexed. Carries the state ledger and the withheld-finality panel. |
+| Operational (`GET`) | `no-store` and `noindex`; deterministic, no clock, no internals, never linked. |
+| Static — root crawler files | Served by explicit root routes, because files inside Flask's static directory are served under `/static/` and are not root-served. Cached for an hour. |
+| Static — assets | Cacheable. Five minutes until filenames carry a content hash; one year with `immutable` afterwards. Excluded from the sitemap. |
+| Machine (`GET` catalogue, schema) | Conservatively cacheable (`public, max-age=300`) because their versioning and invalidation semantics support it, and `noindex` because they are not documents for search. |
+| Machine (`POST` calculation) | `no-store` and `noindex`; inherits every calculation obligation and adds a version contract. |
+| Automatic `OPTIONS` (every matched endpoint) | `no-store` and `X-Robots-Tag: noindex`, whatever the endpoint's class. The endpoint's explicit `OPTIONS` entry governs (§8.2) and is never the `GET` or the `POST` entry. Not a document: excluded from the sitemap, and no indexing state is claimed for a method response. |
+| Redirects | `308` with an explicit `Cache-Control: public, max-age=3600` (§8.2.2); no `X-Robots-Tag`. Cacheability is intended — the legacy URLs are permanently retired — but it is set deliberately rather than left to client heuristics. |
+
+The class sets the obligation; **the route row states the entry**. Where a row describes a different
+policy for its current state, the row governs until the amendment that changes it: `/accessibility` is
+`no-store` and `noindex` while it returns 404, and that response comes from the **unmatched fallback**
+rather than from an entry, because the path has no URL rule and no endpoint before its §8.2.5 amendment
+(§8.2.1). It acquires an endpoint — and therefore a `GET` entry and an `OPTIONS` entry — only in the
+amendment that publishes the statement, after D-7 is approved and the M4 pass is recorded.
+
+`GET /status` publishes exactly three fields: the public release version, the schema version and the
+deployment commit identifier supplied by the platform. It never publishes environment variables,
+secrets, host names, internal paths, uptime, a clock reading or infrastructure diagnostics. Procedure
+versions are published on the procedure and catalogue pages rather than on `/status`.
+
+**Every response produced by a matched rule carries its entry's headers** — `200`, `304`, `400`, `404`,
+`409`, `413`, `429` and `500` alike, including the styled error pages of §10.3, and `HEAD` and a matched
+automatic `OPTIONS` as well — an automatic `OPTIONS` therefore carries its own entry's `no-store` and
+`X-Robots-Tag: noindex`, not the `GET` entry's values, even where the `GET` entry is `public, max-age=300`
+and indexable. A header set applied only on the success path leaves a validation error
+cacheable and indexable, which is the failure mode this section exists to prevent. A response with no
+matched endpoint — a `405`, an unmatched `404`, or anything else returned before dispatch on such a path
+— is not governed by an entry at all: it takes the §8.2 fallback (`no-store`, `noindex`, and, on a
+`405`, an `Allow` set re-derived from the URL map). Because every such response is `no-store`, none can
+outlive a routing change, and because each is `noindex`, none can be indexed while it is wrong.
+
+**`robots.txt` and `sitemap.xml` are specified here, not in a footnote.**
+
+- The **sitemap** contains only eligible public informational canonical URLs: `/`, `/procedures`,
+  `/procedures/<slug>` for each procedure, `/verification`, `/verification/<slug>`, `/documents`,
+  `/cli`, `/about`, the three `/legal/*` pages, and `/accessibility` once it is published. It uses the
+  absolute canonical origin from D-2 and never a placeholder, a staging host, or a relative URL. It
+  **excludes** the reserved route while it returns 404, every `noindex` route (calculation, machine and
+  operational paths), the legacy redirects, `/static/*` and `/favicon.ico`. A sitemap that lists a
+  404 or a redirect is a defect, not a cosmetic issue.
+- The **`robots.txt`** file points at the sitemap using the same D-2 origin and **disallows nothing**.
+  Operational and machine paths rely on `X-Robots-Tag: noindex`, and a `Disallow` on them would stop a
+  crawler from ever fetching the response that carries the `noindex` — the two controls must not be
+  combined in the way that cancels both. The one file therefore states the policy, names the sitemap,
+  and leaves the paths to their headers.
+- Parsing, `Disallow`-versus-`noindex` interaction and `Sitemap` placement are governed by Google Search
+  Central's robots.txt documentation (§14.1).
+
+**`/favicon.ico` keeps a fixed name, so it cannot be content-hashed** and cannot use the one-year
+`immutable` policy. It is cached for a day (`public, max-age=86400`): long enough to be useful, short
+enough that a corrected icon does not persist for a year, and the cost of a stale icon is cosmetic
+rather than engineering. Pages reference the icon through `<link rel="icon">`, so a future icon that
+must change immediately can be served from a content-hashed path under `/static/` with the long policy
+while `/favicon.ico` remains the compatibility route for direct requests.
+
+**These numeric values are proposed defaults, not decided header values.** The final header set, its
+spelling and its values belong to **ADR 0006**, which is what must adopt or replace them, together with
+the `(endpoint, policy_method)` keying described above. ADR 0006 remains `proposed — decision pending`.
+
+#### 8.2.4 Navigation and link inventory
+
+- **Header, four items plus wordmark:** wordmark → `/`; `Procedures` → `/procedures`; `Documents` →
+  `/documents`; `Verification` → `/verification`; `About` → `/about`.
+- **Footer:** `/cli`; `/legal/terms`; `/legal/privacy`; `/legal/disclaimer`; the disclaimer statement
+  itself; and `/accessibility` only once it is published under §8.2.5.
+- **Never linked:** `/livez`, `/readyz`, `/status`, `/api/v1/*` and the legacy redirects. They are
+  reachable when known, which is why they carry no internals.
+- **Every page links the disclaimer** — Phase 0 approves the text and records where the link appears
+  (criterion 2, **not met: nothing is approved today**; the evidence is
+  [`legal-content-approval.md`](legal-content-approval.md), which is a pending template), and the link
+  then ships with the pages each phase implements. Approval of the words and the act of linking them
+  are separate: the link does not make the text approved, and approval without an implemented page
+  publishes nothing. The command-line page is a separate
+  informational page reached from the footer, not a fifth header item — the header stays at the four
+  entries §8.4 fixes.
+
+#### 8.2.5 Amendment process
+
+No route may be added, removed, renamed, re-classified or have its cache or indexing policy changed
+without all six steps, in one reviewed change:
+
+1. a recorded rationale in the Phase 0 decision record;
+2. an impact review — compatibility and redirects, caching and indexing, navigation, legal gates, phase;
+3. the product owner's decision recorded;
+4. the ADR or decision record updated in the same change;
+5. tests in the same change — the route inventory, the redirects, and the cache and indexing headers
+   per `(method, URL)` pair;
+6. versioned change evidence — a `CHANGELOG.md` entry, and a claims-register update if any public
+   claim changes.
+
+`/accessibility` is the first route reserved under this process. Allocating it now makes its later
+addition a scheduled amendment rather than an unrecorded URL. **Reserving it creates no rule:** until the
+amendment lands there is no URL rule and no endpoint for the path, so a request produces an **unmatched**
+`404` that takes the §8.2 fallback (`Cache-Control: no-store`, `X-Robots-Tag: noindex`) and is governed by
+no endpoint's entry — not a placeholder, not a draft statement, and not a registered `GET` policy. The
+amendment that implements the route arrives only after D-7 is approved and the statement has a dated M4
+pass behind it.
+
+#### 8.2.6 Inventory, with the counting rules stated
+
+Four different things are counted below and they are not interchangeable:
+
+- a **route row** is one line of §8.2.1 — one method on one path;
+- a **path pattern** is a path template with its converters rendered as `<name>`, counted once however
+  many methods it serves;
+- a **`(method, pattern)` pair** is the unit cache and indexing policy is defined on;
+- a **concrete URL** is what a client requests once real slugs are substituted; it is the only unit that
+  grows with each new procedure.
+
+| Measure | Canonical table | Legacy redirects | Total |
+| --- | --- | --- | --- |
+| Route rows | 24 | 2 | 26 |
+| Distinct path patterns | 23 (17 fixed + 6 parameterised) | 2 | **25 patterns** (23 + 2 legacy shapes) |
+| `(method, pattern)` pairs | 24 | 3 | 27 |
+
+Two different figures in this section are both 25, and they are not the same 25: **25 patterns** counts
+the two legacy shapes, while **25 concrete URLs** (below) excludes them entirely. The labels are spelled
+out in the text for that reason.
+
+Concrete URLs, with the exclusions stated:
+
+- fixed canonical URLs: 17 in total — 16 reached by the end of Phase 3, plus the Phase 4 catalogue URL;
+- each procedure adds 3 URLs (`/procedures/<slug>`, `/procedures/<slug>/document.json`,
+  `/verification/<slug>`) and 4 `(method, pattern)` pairs;
+- By the end of Phase 3, before the API: 16 fixed + 3 × 3 = **25 concrete URLs**, one of which (`/accessibility`)
+  is reserved and returns 404, so 24 are served;
+- Phase 4 adds the catalogue URL and two per procedure: **32 concrete URLs** in total;
+- each new procedure adds 3 URLs (4 method entries) before the API, and 5 URLs (6 method entries) after.
+
+Both totals — 25 and 32 — **exclude**:
+
+1. **the `/static/<path>` asset space**, which is unbounded in content and handled as assets rather than
+   enumerated;
+2. **the six concrete legacy URLs**: three legacy page URLs (`/water-content`, `/specific-gravity`,
+   `/particle-size-distribution`) and three legacy result-download URLs (`/<old-slug>/result.json`
+   each), which exist only to redirect and are retired by design.
+
+Including the legacy URLs, the totals are **31 concrete URLs by the end of Phase 3** (25 + 6) and
+**38 with the Phase 4 API** (32 + 6). Those are the figures to use when counting what a crawler, a
+monitor or a link checker can actually request.
+
+The superseded figures are withdrawn, with the reason. An earlier revision of this table packed several
+paths into single cells, so its "13 rows" was never a route count, and its "27 or 33 URLs" omitted the
+static asset space, the favicon and the legacy redirects.
 
 ### 8.3 Retained route behaviours and their reasons
 
 | Behaviour | Decision |
 | --- | --- |
-| Flat `/<slug>` URLs | **Replaced** by `/procedures/<id>` while nothing is public, so the public shape is hierarchical from day one. `[R]` |
-| `/<slug>/result.json` | **Renamed** to `/procedures/<id>/document.json`; the response already sets `attachment` and `no-store` and keeps both. `[V]` existing behaviour + `[R]` rename |
+| Flat `/<slug>` URLs | **Permanently redirected (308)** to `/procedures/<slug>` (§8.2.2). The public shape is hierarchical from day one, and a stale bookmark still reaches the right page with its method intact. `[R]` |
+| `/<slug>/result.json` | **Permanently redirected (308)** to `/procedures/<slug>/document.json`; the response already sets `attachment` and `no-store` and keeps both. `[V]` existing behaviour + `[R]` rename and redirect |
 | Per-procedure example route | **Not added.** The worked example lives on `/` and in the documentation, rendered from a fixture. An extra route with no user story was unnecessary complexity. `[R]` |
-| Dynamically generated sitemap | **Not added.** A static `sitemap.xml` is sufficient and cannot drift into a URL generator that must be maintained. `[R]` |
+| Dynamically generated sitemap | **Not added.** A hand-written `sitemap.xml` served by an explicit root route is sufficient, and cannot drift into a URL generator that must be maintained. `[R]` |
 
 ### 8.4 Navigation and page skeletons
 
 - **Global header:** wordmark; `Procedures`; `Documents`; `Verification`; `About`. No mega-menu, no
   search at three items.
+- **Global footer:** `/cli`, the three legal pages, the disclaimer statement, and `/accessibility` once
+  it is published. The link inventory is fixed in §8.2.4; operational routes are never linked.
 - **Procedure page order:** H1 (title + version chip) → what it computes (two sentences) → inputs table
   → form → result → basis → trace → diagnostics → verification panel → "what this does not establish"
   → citations.
@@ -732,7 +1172,7 @@ description of current capability. `[V]`
 | **TLS termination + reverse proxy** | HTTPS precedes HSTS and protects form submissions; `ProxyFix` is required so the app sees the real scheme and client address `[E]` | **Yes** | Low / Low | Platform-managed TLS (PaaS or edge CDN) removes the need to run nginx. Preferred |
 | **Container image + lock file** | Reproducible deploys of a stateless service; ranges alone make two deploys of one commit differ `[V]` | **Yes** | Low / Low | Buildpack deploy from a pinned constraints file. Acceptable |
 | **Image registry with retention** | Rollback needs the previous image to exist | **Yes** | Low / Low | Platform release history, if it keeps N previous releases |
-| **Response caching policy** | Results are engineering data on possibly shared machines. JSON already sets `no-store`; HTML results do not `[V]` | **Yes** | Low / Low | None acceptable. Add `Cache-Control: no-store` and `X-Robots-Tag: noindex` to every calculation response, set centrally in `after_request` by route class |
+| **Response caching policy** | Results are engineering data on possibly shared machines. JSON already sets `no-store` on success only; HTML results and every error response set no cache header `[V]` | **Yes** | Low / Low | None acceptable. Add `Cache-Control: no-store` and `X-Robots-Tag: noindex` to every response on every calculation pair — success and error alike — set centrally in `after_request` keyed on `(endpoint, policy_method)` — `HEAD` consulting the `GET` entry, `OPTIONS` its own — never on the path alone |
 | **Security headers + strict CSP** | The app sets none `[V]`; OWASP recommends a standard set `[E]`; no third-party assets `[V]` | **Yes** | Low / Medium | Edge injection of headers is possible but drifts from templates and cannot be tested with the app |
 | **SVG presentation attributes** | Required so the strict CSP does not break the chart (§5.4) | **Yes** | Low / Low | `style-src 'unsafe-inline'` — rejected |
 | **CSRF counter-measure on HTML POST** | State-changing POST with no check today `[V]` | **Yes** | Low / Low | Fetch Metadata + `Origin` fallback; Flask-WTF only if sessions ever appear (§5.4) |
@@ -767,13 +1207,15 @@ client ──TLS──▶ edge (managed CDN/proxy: TLS, static caching, coarse r
               ├── Cache-Control: no-store + X-Robots-Tag: noindex on calculation routes
               ├── in-process rate limiter (backstop) + row caps + 1 MiB body cap
               ├── JSON logs to stdout with request id, no request bodies
-              ├── /livez (process) and /readyz (registry loads + fixture executes)
+              ├── /livez (process), /readyz (registry loads + fixture executes)
+              ├── /status (release version, schema version, deployment commit only)
               └── documented error pages for 400/404/405/413/429/500
                      │
                      └── uptime monitor (external probe) → operator alert
 ```
 
-No database, no cache tier (HTTP cache headers are set per route class, not a caching service), no
+No database, no cache tier (HTTP cache headers are set per `(endpoint, policy_method)` entry in the
+application, not by a caching service), no
 queue, no session store, no object storage, no second service. Scaling
 means more replicas, and more replicas means the per-process limiter becomes a backstop rather than an
 exact limit — which the edge limit covers. Recovery means redeploying the same image. The only durable
@@ -787,7 +1229,7 @@ artefacts are the image and the documents users download. `[R]`
 | Form input invalid | Re-rendered page, error summary + inline errors, nothing sent to the engine | **200** for the HTML route (decision D-11, §13.2) | Changes current 400 behaviour `[V]` → `[R]` |
 | API input invalid | Structured error document with diagnostics | **422** | Phase 4 |
 | Malformed request (bad content type, unparseable body) | Plain, styled error page | **400** | Phase 2 |
-| Method not allowed | Styled error page, `Allow` header intact | **405** | Phase 2 |
+| Method not allowed | Styled error page, `Allow` set intact, no `request.endpoint` to key on — so the unmatched fallback headers (`no-store`, `noindex`) apply (§8.2) | **405** | Phase 2 |
 | Body over 1 MiB | Styled page explaining the limit and the row cap | **413** | Phase 2 |
 | Rate limited | Styled page stating the limit and retry guidance | **429** + `Retry-After` | Phase 2 |
 | Not ready (registry or fixture failure) | Readiness probe fails; edge stops routing | **503** from `/readyz` | Phase 2 |
@@ -879,7 +1321,12 @@ unknown and a fabricated schedule would be the least honest artefact in this doc
 ADR files follow the existing `docs/adr/NNNN-slug.md` convention. The four this roadmap requires are
 `0006-deployment-topology.md`, `0007-error-model-and-status-codes.md`,
 `0008-api-and-input-schema.md` and `0009-pdf-pipeline.md`. Each is written before, or in the same
-change as, the implementation decision it governs, and is reviewed as a document (M6).
+change as, the implementation decision it governs, and is reviewed as a document (M6). Where a phase's
+required changes depend on a decision the ADR has to take, the ADR is **accepted** before that dependent
+implementation lands — a draft is not a gate. ADR 0006 is the first case: its registry-shape decision is
+accepted before the Phase 1 registry is implemented (§11 Phase 1, §11.10), while the deployment-topology
+decisions it also carries remain Phase 2 gates. No ADR has been accepted: all four remain
+`proposed — decision pending`.
 
 Every phase closes only when all of the following hold. They are not restated per phase.
 
@@ -895,52 +1342,52 @@ Every phase closes only when all of the following hold. They are not restated pe
 
 | | |
 | --- | --- |
-| **Objective** | Make every public statement true at the moment the service becomes public; freeze the route and information architecture; record the claims that public text may make; seed the ADRs the later phases depend on. |
-| **Required repository changes** | `README.md` §"Graphical interface" rewritten for a public service while keeping the local mode documented; footer copy in `web/templates/base.html` replaced (loopback claim, telemetry claim, "local interface"); `DISCLAIMER.md` linked from every page and rendered at `/legal/disclaimer`; static templates for `/about`, `/legal/terms`, `/legal/privacy`; a **claims register** in `docs/product/` listing every public sentence that asserts something about capability, with the evidence it rests on; the route table in §8.2 declared frozen and reviewed (M6) before Phase 1 begins; ADR stubs created for 0006–0009 with scope and owner, so later phases cannot invent them mid-flight. |
-| **Dependencies** | D-1 (operator identity), D-2 (domain and name), D-4 (claims register policy), D-7 (accessibility statement wording), D-11 (status-code semantics recorded in ADR 0007 by Phase 1). |
-| **Priority / complexity** | P0 / Low |
+| **Objective** | Make every public statement true at the moment the service becomes public; **prepare** the route and information architecture for freezing; record the claims that public text may make; seed the ADRs the later phases depend on; obtain the inputs that make implementation defensible. |
+| **Required repository changes** | `README.md` §"Graphical interface" rewritten for a public service while keeping the local mode documented; footer copy in `web/templates/base.html` replaced (loopback claim, telemetry claim, "local interface"); the `DISCLAIMER.md` text reviewed by the operator's adviser and approved for publication by the Product Owner, recorded in [`legal-content-approval.md`](legal-content-approval.md); a **claims register** in `docs/product/` listing every public sentence that asserts something about capability, with the evidence it rests on; the route contract in §8.2 reviewed by a named person (M6) and declared frozen before Phase 1 begins, together with an explicit record of the legal and identification content D-1 must supply; ADR stubs created for 0006–0009 with scope and owner, so later phases cannot invent them mid-flight. **No route is created in Phase 0**: `/about` and the three legal pages are Phase 1 deliverables, and the only code edits in this phase are corrections to text that already exists (`README.md`, the `base.html` footer). |
+| **Dependencies** | **Preconditions** — required before the phase opens and each answered and marked resolved in the decision record §3 before the criterion that consumes it can be met: D-1 (operator identity and legal content), D-2 (domain and name), D-4 (claims register policy), D-7 (accessibility statement wording), and D-11 for the status-code semantics ADR 0007 records. D-11's ADR is drafted by Phase 1, not here. **D-2 is a precondition and not an exit test of its own**: no Phase 0 criterion checks a canonical origin, because Phase 0 publishes nothing — the first criterion that consumes D-2 is Phase 3's sitemap (M2), and the sitemap is not built until then. Resolving a precondition means the owner records the answer, not that the phase builds anything with it. |
+| **Priority / complexity** | P0 / Low in code; **externally gated** — the phase writes documents, but its acceptance waits on D-1 and a qualified adviser's review, which no phase can produce |
 | **ADRs** | Seed placeholders for 0006, 0007, 0008, 0009 (full text lands in the phase that decides each). |
-| **Risks** | Rewriting the footer is easy to get wrong in the other direction — over-claiming to sound like a product. Mitigation: the claims register is reviewed line by line (M6), and G-DOC keeps it current. |
-| **Acceptance criteria** | (1) No public text claims a capability, standard relationship or engineering status that is not recorded in a contract, the registry, or the claims register — reviewed against the register (M6) and asserted against the banned-vocabulary list where applicable (M2). (2) Every template renders a link to the disclaimer (M1). (3) The three legal pages render without JavaScript and without a database (M1, M3). (4) The route table is frozen and Phase 1 tests reference final URLs only — reviewed before Phase 1 opens (M6). (5) The claims register exists and covers every public sentence class (M6). |
-| **Out of scope** | Any change to procedure behaviour, contracts, schemas, verification text or standards-registry content; any page content beyond the legal/about set; the accessibility rework. |
+| **Risks** | (a) Rewriting the footer is easy to get wrong in the other direction — over-claiming to sound like a product. Mitigation: the claims register is reviewed line by line (M6), and G-DOC keeps it current. (b) **The phase's exit depends on an input no phase can produce** — D-1 answered, a qualified adviser's review, and the Product Owner's approval of the exact text. If that input slips, criteria 2 and 3 cannot be met and Phase 1 does not open; there is no in-repo fallback, and drafting the text to unblock the phase is out of scope by design. Mitigation: criteria 1, 4 and 5 are independent of it and can be completed while it is outstanding, and the approval record states exactly what is missing rather than leaving a reader to infer progress. |
+| **Acceptance criteria** | (1) No public text claims a capability, standard relationship or engineering status that is not recorded in a contract, the registry, or the claims register — reviewed against the register (M6) and asserted against the banned-vocabulary list where applicable (M2). (2) The disclaimer text is approved for publication and §8.2.4 records, page type by page type, where its link appears; no page is required in this phase. **Testable against [`legal-content-approval.md`](legal-content-approval.md)**: the record names the content file and its SHA-256, the adviser's review reference, the approving role, the approver and the date, and a check recomputes the hash of the named file and fails when it differs from the approved one (M2, M6). **Not met — that record is a pending template: no review, no approval, no hash.** (3) The legal and about content set is supplied and approved — D-1 answered, operator identification and contact route recorded, terms, privacy and disclaimer text reviewed by a qualified adviser — so Phase 1 can render it without drafting legal text. **The same record is the evidence for all four documents, one row each**, and the criterion is met only when every row is approved, the approver and the adviser are named, and every stored hash matches the file on disk (M2, M6). **Not met — D-1 is unanswered and no content document exists.** **This criterion is about content, not routing: Phase 0 builds no page.** (4) The route contract is **approved and frozen** by a named person (M6). The evidence is the approval itself: a named reviewer, a date, and the frozen table — §8.2 of this document, unamended since that review — recorded in the decision record. **Nothing about Phase 1 is evidence for this criterion and nothing about Phase 1 is required to satisfy it.** The freeze has one binding consequence, and it is a constraint on later phases rather than a Phase 0 test: from the freeze onward, Phase 1 implementation and tests use these canonical URLs only, and any change to them requires a formally reviewed amendment under §8.2.5. (5) The claims register exists and covers every public sentence class (M6). |
+| **Out of scope** | Any change to procedure behaviour, contracts, schemas, verification text or standards-registry content; **every route and every new page template**, including `/about` and the three legal pages (Phase 1); legal drafting of any kind; the accessibility rework. |
 
-### Phase 1 — Accessibility, responsive correctness, snapshot harness, browser test capability
+### Phase 1 — First route increment, accessibility, responsive correctness, snapshot harness, browser test capability
 
 | | |
 | --- | --- |
-| **Objective** | Meet WCAG 2.2 AA on the three procedure pages, the start page and the catalogue; make the interface work at 320 CSS px without shrink-to-fit; and install the document-level regression protection and browser verification capability every later phase depends on. |
-| **Required repository changes** | `static/app.css`: token corrections per §9.2 (`--muted` `#5b6b7a`; input border `#7d8b99`; chart axis `#7e8c9a`), four breakpoints, `:focus-visible` token, target-size minimums including a first `.remove-row` rule, `scroll-margin-top`, tabular numerals, print identity; `templates/base.html`: skip link, meta description, `theme-color`, favicon, `<main id>`; `templates/_macros.html`: error-summary macro, `aria-describedby` wiring, `<caption>` and `scope="col"`/`scope="row"`, hint/error moved out of the `<label>`; procedure templates: fieldset/legend where fields form a group, `<noscript>` note, `tabindex="-1"` on the result heading, visually hidden completion announcement, `autocomplete="off"`; `web/forms.py`: error model extended to carry field id + message, decimal-comma acceptance at the form boundary with an explicit grouping-separator rule, invalid-form responses return **200** per ADR 0007; `web/chart.py`: replace the inline `<style>` block with SVG presentation attributes, width-aware label sizing, three width variants; **new `tests/web/test_documents_snapshot.py`** plus `tests/fixtures/documents/` holding the canonical text for every fixture; **new `tests/web/test_web_a11y.py`, `test_web_contrast.py` (text **and** non-text pairs), `test_web_form_numbers.py`, `test_web_csp.py`**; `pyproject.toml` `dev` extra gains `playwright` and a pinned browser build; `.github/workflows/ci.yml` gains a browser job (install browsers, run the M3 suite, upload traces) — the first CI change in this roadmap, scoped to `contents: read`. |
+| **Objective** | Implement the route set §8.2 schedules for this phase — the `/procedures/<slug>` pair, the legacy redirects, the static and icon handlers, and the four informational pages whose content Phase 0 approved — and meet WCAG 2.2 AA on the three procedure pages, the start page and the catalogue; make the interface work at 320 CSS px without shrink-to-fit; and install the document-level regression protection and browser verification capability every later phase depends on. |
+| **Required repository changes** | `static/app.css`: token corrections per §9.2 (`--muted` `#5b6b7a`; input border `#7d8b99`; chart axis `#7e8c9a`), four breakpoints, `:focus-visible` token, target-size minimums including a first `.remove-row` rule, `scroll-margin-top`, tabular numerals, print identity; `templates/base.html`: skip link, meta description, `theme-color`, favicon, `<main id>`; `templates/_macros.html`: error-summary macro, `aria-describedby` wiring, `<caption>` and `scope="col"`/`scope="row"`, hint/error moved out of the `<label>`; procedure templates: fieldset/legend where fields form a group, `<noscript>` note, `tabindex="-1"` on the result heading, visually hidden completion announcement, `autocomplete="off"`; `web/forms.py`: error model extended to carry field id + message, decimal-comma acceptance at the form boundary with an explicit grouping-separator rule, invalid-form responses return **200** per ADR 0007; `web/chart.py`: replace the inline `<style>` block with SVG presentation attributes, width-aware label sizing, three width variants; **new `tests/web/test_documents_snapshot.py`** plus `tests/fixtures/documents/` holding the canonical text for every fixture; **new `tests/web/test_web_a11y.py`, `test_web_contrast.py` (text **and** non-text pairs), `test_web_form_numbers.py`, `test_web_csp.py`**; `pyproject.toml` `dev` extra gains `playwright` and a pinned browser build; `.github/workflows/ci.yml` gains a browser job (install browsers, run the M3 suite, upload traces) — the first CI change in this roadmap, scoped to `contents: read`; **routes**: `web/app.py` gains the canonical `/procedures/<slug>` pair, the 308 redirects of §8.2.2, the `/static/<path>` and `/favicon.ico` handlers (the static handler replacing the framework's default mount so its cache policy is controlled), and the `/about`, `/legal/terms`, `/legal/privacy` and `/legal/disclaimer` pages rendered from the text Phase 0 approved — no legal wording is drafted in this phase; a **single authoritative web-layer slug mapping** in `PAGES` (one entry per registered procedure, no duplicate slug, every slug resolving to one procedure, asserted by a test); **the endpoint-policy registry §8.2 defines, introduced in this phase**: one logical record per registered endpoint, holding that endpoint's `GET` and/or `POST` entries where it serves those methods and an explicit `OPTIONS` entry in every case — `GET`-only, `POST`-only, `GET`+`POST` and the legacy endpoints of §8.2.2 alike — each `OPTIONS` entry holding exactly `Cache-Control: no-store` and `X-Robots-Tag: noindex`, never inherited, defaulted or resolved by a lookup fallback (the values may come from a shared constant; the entry must be in the record), with the registry's physical shape and data structure decided by **ADR 0006**, accepted for that decision **before** the registry is implemented; **`tests/web/test_web_policy_registry.py`**, the structural test criterion (12) requires — it enumerates endpoints from the registry's own records, cross-checks that enumeration against this phase's route inventory, and inspects each record for its explicit `OPTIONS` entry, so it fails when the registry, a record or an entry is absent and cannot pass from observed HTTP headers; and **`tests/web/test_web_routes.py`**, one assertion per `(method, URL)` pair **introduced up to and including this phase** — not the whole of §8.2.1 — covering success and error responses, canonical behaviour, the five legacy redirect cases of §8.2.2, `HEAD` and `OPTIONS` semantics, `405` with a correct `Allow` set, the matched/unmatched cache and indexing rules of §8.2 (including the fallback for an unmatched `404` and `405`), and the cache and indexing headers of each pair, driven by a route inventory that fails when a pair introduced in the current phase has no assertion. Later phases extend that inventory as they add pairs. |
 | **Snapshot harness design** | Canonical serialisation already exists: `dump_document` uses `sort_keys=True`, `indent=2`, `ensure_ascii=False`, `allow_nan=False` and a trailing newline `[V]` (`serialization.py:89-108`). The harness stores the exact text for each of the 22 fixtures, hashes it, and compares byte-for-byte. Coverage is controlled: every registered procedure must have at least one snapshot per input branch that produces a document (accepted and rejected), asserted by a registry-driven test. Updates are **never** automatic in CI: an intentional change requires a recorded engineering reason, a `CHANGELOG.md` entry and a procedure-version bump where numbers change, and the regenerated file is reviewed in the pull request (M6). |
-| **Dependencies** | Phase 0 (route freeze, claims register, ADR 0007). D-5 (decimal separator) and D-6 (error model) settled before merge. |
-| **Priority / complexity** | P0 / Medium–High (the harness and the browser job are new capability, not styling) |
-| **ADRs** | **ADR 0007 — error model and HTTP status-code semantics** (written before the form-status change lands). |
-| **Risks** | (a) Automated checks give false comfort — mitigated by requiring an M4 pass as part of the phase, not an extra; (b) the decimal-comma parser could change documents — mitigated by G-OSG, which must be green for every existing fixture; (c) browser tests are slow and flaky — mitigated by a small fixed viewport matrix, one browser for the default run and a single Firefox job, retries limited to two, and traces uploaded on failure. |
-| **Acceptance criteria** | (1) Every text token pair used in templates computes ≥ 4.5:1 (≥ 3:1 large text) **and** every non-text pair listed in §3.4 AX2 computes ≥ 3:1 — asserted by a test that recomputes from the stylesheet (M2). (2) No interactive target below 24 × 24 CSS px except inline links in prose — asserted in the browser at all three viewports (M3), with the CSS minimum declared so the assertion has a source (M2). (3) At 320 CSS px the page does not scroll horizontally and no content is lost; tables scroll only inside `.table-scroll` (M3). (4) On validation failure, focus lands on the error summary and every summary link reaches its field without the sticky header covering it (M3) and the announcement is heard with a screen reader (M4). (5) On success, focus lands on the result heading and the completion message is announced (M3, M4). (6) Rendered responses contain no inline `<style>` element or `style=` attribute (M2), and a strict CSP produces **no console violation** at all three viewports (M3). (7) With JavaScript disabled every procedure still calculates and renders a complete result (M3). (8) Chart labels render at ≥ 11 CSS px effective at 360 px width — arithmetic from `render()` width and label size (M2), confirmed in the browser (M3). (9) The snapshot harness fails when one value in one document is tampered with, and passes unchanged for all 22 fixtures otherwise (M1). (10) G-CI, G-COV, G-OSG green. |
-| **Out of scope** | A visual redesign, dark mode, changes to result content or ordering, any change to engine rounding, any new route. |
+| **Dependencies** | **Phase 0 accepted against criteria 1–5** — not the route freeze alone: the freeze (criterion 4) is one of five, and criteria 2–3 are the legal and about content. Plus the claims register, ADR 0007, **ADR 0006 accepted for its registry-shape decision** — the registry is this phase's deliverable, so that decision cannot wait for Phase 2, while the deployment-topology part of the same ADR stays a Phase 2 gate — the D-1 content approved and recorded in `legal-content-approval.md`, and a recorded implementation authorisation (§8.2). D-5 (decimal separator) and D-6 (error model) settled before merge. The four informational pages cannot merge before D-1 is answered and the content approved; their content is Phase 0's, their implementation is this phase's. **The Phase 0 freeze binds this phase**: implementation and tests use the frozen canonical URLs from §8.2 only, and any change to them requires the reviewed amendment process of §8.2.5 — a constraint this phase inherits, not evidence that Phase 0 is complete. **The re-split that placed them here is a proposed planning amendment requiring the Product Owner's confirmation at the M6 review (Appendix A.6 is history, not that confirmation).** |
+| **Priority / complexity** | P0 / Medium–High (the harness and the browser job are new capability, not styling). The four informational pages added by the Phase 0/Phase 1 re-split are an **unestimated scope increase**: no per-page effort figure is given here, because the estimate depends on D-1's content length and on how much of the page skeleton the accessibility work already builds, and a number invented today would be a guess dressed as a plan. What can be said without inventing anything: the phase now adds four routes, four templates and their content-binding tests on top of the work it already carried, which is why the rating rose from Medium to Medium–High. |
+| **ADRs** | **ADR 0006 — deployment topology and operational model**, accepted for the registry-shape decision before the registry lands (the deployment-topology decisions the same ADR carries are Phase 2's); **ADR 0007 — error model and HTTP status-code semantics** (written before the form-status change lands). |
+| **Risks** | (a) Automated checks give false comfort — mitigated by requiring an M4 pass as part of the phase, not an extra; (b) the decimal-comma parser could change documents — mitigated by G-OSG, which must be green for every existing fixture; (c) browser tests are slow and flaky — mitigated by a small fixed viewport matrix, one browser for the default run and a single Firefox job, retries limited to two, and traces uploaded on failure; (d) the four pages depend on content approved only at the Phase 0 gate, so a slipped D-1 blocks the phase's **exit** rather than its start — mitigated by building skeletons and tests first and binding content last; (e) the phase is now larger than the plan it inherited, without a re-estimate — recorded rather than hidden in a rounder number. |
+| **Acceptance criteria** | (1) Every text token pair used in templates computes ≥ 4.5:1 (≥ 3:1 large text) **and** every non-text pair listed in §3.4 AX2 computes ≥ 3:1 — asserted by a test that recomputes from the stylesheet (M2). (2) No interactive target below 24 × 24 CSS px except inline links in prose — asserted in the browser at all three viewports (M3), with the CSS minimum declared so the assertion has a source (M2). (3) At 320 CSS px the page does not scroll horizontally and no content is lost; tables scroll only inside `.table-scroll` (M3). (4) On validation failure, focus lands on the error summary and every summary link reaches its field without the sticky header covering it (M3) and the announcement is heard with a screen reader (M4). (5) On success, focus lands on the result heading and the completion message is announced (M3, M4). (6) Rendered responses contain no inline `<style>` element or `style=` attribute (M2), and a strict CSP produces **no console violation** at all three viewports (M3). (7) With JavaScript disabled every procedure still calculates and renders a complete result (M3). (8) Chart labels render at ≥ 11 CSS px effective at 360 px width — arithmetic from `render()` width and label size (M2), confirmed in the browser (M3). (9) The snapshot harness fails when one value in one document is tampered with, and passes unchanged for all 22 fixtures otherwise (M1). (10) Every route pair introduced by this phase matches §8.2.1 and the legacy rules match §8.2.2: methods, `HEAD` and `OPTIONS` behaviour, `405` with a correct `Allow` **set**, redirect status and `Location`, and that no query string is forwarded — asserted pair by pair, with the inventory test failing when a pair has no assertion (M1). (11) The cache and indexing headers are asserted on the success **and** error responses of every pair this phase introduces (`400`, `404`, `409`, `413`, `429`, `500` as applicable), so no error body on a calculation pair is cacheable or indexable (M1). (12) The cache and indexing headers are asserted per `(endpoint, policy_method)` entry (§8.2), on every endpoint this phase introduces: a `GET` and an automatic `HEAD` on the same endpoint return the **same** cache and indexing headers, both having consulted the `GET` entry; an automatic `OPTIONS` carries `Cache-Control: no-store` and `X-Robots-Tag: noindex` from the endpoint's explicit `OPTIONS` entry; a `POST` returns its own `POST` entry's headers, so `GET` and `POST` on `/procedures/<slug>` differ; `Allow` values are compared as normalized **sets**, not as literal strings. Non-inheritance is asserted by **two separate tests**, because one header assertion cannot distinguish an explicit entry from an inherited policy when the two produce the same headers. **A structural registry test** enumerates every registered endpoint and asserts that an explicit `(endpoint, OPTIONS)` entry exists and that it holds exactly `Cache-Control: no-store` and `X-Robots-Tag: noindex`; it fails when the entry is missing, inherited from the `GET` entry, generated by a lookup fallback, or supplied by a default the endpoint's record does not contain — the value may come from a shared constant, but the entry must be present in the record. **An HTTP behaviour test** sends an automatic `OPTIONS` to a representative `GET`-only, `POST`-only and `GET`+`POST` endpoint, asserts the same two headers on each response, and asserts that none of the three carries the endpoint's `GET` or `POST` cache policy. The structural test proves explicit registration; the HTTP test proves effective response behaviour, and neither substitutes for the other: the structural test inspects the registry rather than responses, enumerates endpoints from the registry's own records, cross-checks that enumeration against this phase's route inventory, and **fails while no registry exists** — it does not skip, and it cannot pass because HTTP responses happen to carry the right headers. The unmatched case is asserted by its condition, not by a list of status codes: every response the suite can produce with `request.endpoint` `None` — an unmatched `404`, a `405` for an unaccepted method, and a synthetic response returned before dispatch on such a path — carries `Cache-Control: no-store` and `X-Robots-Tag: noindex`, and the test records `request.endpoint is None` for each, so the fallback is proved to be selected by the condition rather than by the status code (M1). (13) `/about` and the three legal pages render without JavaScript and without a database once the D-1 content is approved and recorded in `legal-content-approval.md`, and are the only pages added besides the procedure pair (M1, M3). (14) G-CI, G-COV, G-OSG green. |
+| **Out of scope** | A visual redesign, dark mode, changes to result content or ordering, any change to engine rounding, any route beyond those §8.2.1 marks for this phase — the `/procedures/<slug>` pair, the `/static/<path>` and `/favicon.ico` handlers, the §8.2.2 redirects and the four informational pages — and therefore no catalogue, verification, document, machine or operational page, and no registry schema change. |
 
 ### Phase 2 — Deployment hardening, staging and operational readiness
 
 | | |
 | --- | --- |
 | **Objective** | Make the service safe and diagnosable to operate publicly, with a rehearsed deploy and rollback, before any public hostname resolves. |
-| **Required repository changes** | `gunicorn.conf.py` (gthread, one process, N threads, timeouts) invoking `create_app()`; `Dockerfile` (multi-stage, non-root, pinned base) and a lock/constraints file; `web/app.py`: `after_request` implementing the header set and the route-class cache policy (`no-store` + `X-Robots-Tag: noindex` on calculation routes), `ProxyFix` with the correct trusted-proxy count, Fetch Metadata/`Origin` check on HTML POST, row cap, in-process rate limiter; error handlers for 400/405/413/429/500 with request ids and no tracebacks; `/livez`, `/readyz` (registry load + one fixture through `engine.run`), `/status` (versions + `DEPLOYED_COMMIT` string only); JSON logging per §10.7; uptime monitor configuration in the runbook; staging environment with the same image; `.github/workflows/ci.yml` gains dependency audit, container build, header/status assertions (M1 against the test client) and a tag-triggered deploy job with permissions scoped to the platform, never `contents: write`; `docs/operations/runbook.md` (deploy, rollback, rotate, incident, staging vs production differences). |
-| **Dependencies** | Phase 0 (legal pages before a public hostname), Phase 1 (chart presentation attributes must exist before the strict CSP is enabled, and the browser job must exist to check for violations). D-3 (hosting), D-8 (monitoring owner), D-10 (rate-limit model). |
+| **Required repository changes** | `gunicorn.conf.py` (gthread, one process, N threads, timeouts) invoking `create_app()`; `Dockerfile` (multi-stage, non-root, pinned base) and a lock/constraints file; `web/app.py`: `after_request` implementing the header set and the per-`(method, URL)` cache and indexing policy, keyed on `(endpoint, policy_method)` — `HEAD` consulting the `GET` entry, `OPTIONS` consulting the endpoint's own entry, `POST` consulting its own — so `GET` and `POST` on `/procedures/<slug>` are governed independently, error responses raised inside a matched view inherit their entry's headers, and responses with no matched endpoint take the fallback, `ProxyFix` with the correct trusted-proxy count, Fetch Metadata/`Origin` check on HTML POST, row cap, in-process rate limiter; error handlers for 400/405/413/429/500 with request ids and no tracebacks; `/livez`, `/readyz` (registry load + one fixture through `engine.run`), `/status` (versions + `DEPLOYED_COMMIT` string only); JSON logging per §10.7; uptime monitor configuration in the runbook; staging environment with the same image; `.github/workflows/ci.yml` gains dependency audit, container build, header/status assertions (M1 against the test client) and a tag-triggered deploy job with permissions scoped to the platform, never `contents: write`; `docs/operations/runbook.md` (deploy, rollback, rotate, incident, staging vs production differences). |
+| **Dependencies** | Phase 0 accepted (contract frozen by review, claims register, D-1 content approved) and Phase 1 (the four informational pages must exist before a public hostname; the chart's presentation attributes must exist before the strict CSP is enabled; the browser job must exist to check for violations). ADR 0006 accepted for its deployment-topology part (its registry-shape part was accepted before the Phase 1 registry landed); D-3 (hosting), D-8 (monitoring owner), D-10 (rate-limit model). |
 | **Priority / complexity** | P0 / Medium |
-| **ADRs** | **ADR 0006 — deployment topology and operational model** (before the container and the deploy job land). |
+| **ADRs** | **ADR 0006 — deployment topology and operational model** (its registry-shape part accepted before the Phase 1 registry lands; its deployment-topology part before the container and the deploy job land). |
 | **Risks** | (a) Headers breaking the app — mitigated by asserting headers and rendering in the same M1 test and by the M3 CSP check; (b) rate limits blocking legitimate batch entry — limits set generously and documented; (c) deploy credentials over-scoped; (d) staging diverging from production — §10.5 makes divergence a defect. |
-| **Acceptance criteria** | (1) Staging returns HSTS (short `max-age`), `nosniff`, `frame-ancestors 'none'`, a referrer policy, a permissions policy and a strict CSP on every informational route, and no framework version banner (M5). (2) `/procedures/<id>` POST responses and `/procedures/<id>/document.json` both return `Cache-Control: no-store` and `X-Robots-Tag: noindex` (M1, confirmed M5). (3) `/livez` returns 200 without touching the engine; `/readyz` returns 200 with a healthy registry and 503 with a deliberately removed registry file, and the fixture calculation it runs produces a document identical to the CLI's (M1 + M5). (4) 400, 405, 413, 429 and 500 each render a styled page containing a request id and no traceback; a 2 000-row POST returns the documented row-cap message, not 500 (M1). (5) An HTML POST without `Sec-Fetch-Site` or `Origin` is rejected; with a same-origin value it succeeds (M1). (6) The N+1th request from one client in the configured window returns 429 with `Retry-After` (M1). (7) A sentinel string submitted as an engineering value appears in no log line (M2). (8) The image builds from the lock file, starts as non-root, and the deploy job uses scoped permissions (M6 review of the workflow diff). (9) Rollback to the previous image digest is exercised once and recorded in the runbook (M5). (10) G-CI, G-COV, G-OSG green. |
+| **Acceptance criteria** | (1) Staging returns HSTS (short `max-age`), `nosniff`, `frame-ancestors 'none'`, a referrer policy, a permissions policy and a strict CSP on every informational route, and no framework version banner (M5). (2) `/procedures/<slug>` POST responses and `/procedures/<slug>/document.json` both return `Cache-Control: no-store` and `X-Robots-Tag: noindex`, while `GET /procedures/<slug>` stays cacheable and indexable — asserted per `(method, URL)` pair, and asserted again on the `400`, `409`, `413`, `429` and `500` responses produced inside those pairs, so the policy is proved to hold for every matched response and not only for successes (M1, confirmed M5). The same test asserts the matched key and the unmatched condition: a `GET` and an automatic `HEAD` return identical headers, an automatic `OPTIONS` carries `Cache-Control: no-store` and `X-Robots-Tag: noindex` from the endpoint's own `OPTIONS` entry rather than the `GET` one, the registry introduced in Phase 1 having its `OPTIONS` entries checked structurally as Phase 1 criterion 12 requires, a `POST` carries its own, and every response produced with `request.endpoint` `None` — an unmatched `404`, a `405`, and a synthetic pre-dispatch response — carries `no-store` and `X-Robots-Tag: noindex`, with the `405`'s `Allow` set re-derived from the URL map rather than from `request.endpoint` (M1). (3) `/livez` returns 200 without touching the engine; `/readyz` returns 200 with a healthy registry and 503 with a deliberately removed registry file, and the fixture calculation it runs produces a document identical to the CLI's (M1 + M5). (4) 400, 405, 413, 429 and 500 each render a styled page containing a request id and no traceback; a 2 000-row POST returns the documented row-cap message, not 500 (M1). (5) An HTML POST without `Sec-Fetch-Site` or `Origin` is rejected; with a same-origin value it succeeds (M1). (6) The N+1th request from one client in the configured window returns 429 with `Retry-After` (M1). (7) A sentinel string submitted as an engineering value appears in no log line (M2). (8) The image builds from the lock file, starts as non-root, and the deploy job uses scoped permissions (M6 review of the workflow diff). (9) Rollback to the previous image digest is exercised once and recorded in the runbook (M5). (10) G-CI, G-COV, G-OSG green. |
 | **Out of scope** | Autoscaling, multi-region, a database, a queue, a WAF rule set beyond rate limiting, SSO, a status page, HSTS steps 3–4. |
 
 ### Phase 3 — Public information architecture (content)
 
 | | |
 | --- | --- |
-| **Objective** | Publish the pages described in §8, with procedure and verification content generated from the registry so it cannot drift. Routes are already frozen (Phase 0) and already implemented as shells (Phase 1). |
-| **Required repository changes** | Templates for catalogue, method section, verification panel, document contract page; a view layer over `contract_for()` producing page models (no numbers typed into templates), including the **existing** `edition_status`, `edition_status_source` and `notes` fields — no registry schema change; static `robots.txt` and `sitemap.xml`; a worked example on `/` rendered from a fixture; unique `<title>` and meta description per page; a link-check script wired into CI; claims-register update. |
+| **Objective** | Publish the pages described in §8, with procedure and verification content generated from the registry so it cannot drift. By this phase the route contract is frozen in Phase 0 — frozen only once the M6 review is recorded, which it is not today — and the routes it schedules for Phase 1 exist as shells. |
+| **Required repository changes** | Templates for catalogue, method section, verification panel, document contract page; a view layer over `contract_for()` producing page models (no numbers typed into templates), including the **existing** `edition_status`, `edition_status_source` and `notes` fields — no registry schema change; `/verification` and `/verification/<slug>` rendered from the registry plus the web-layer slug mapping of §8.2, never by deriving a filename from `procedure_id`; `robots.txt` and `sitemap.xml` served from explicit root routes (§8.2.1) with the contents §8.2.3 specifies — the sitemap at the D-2 origin, the robots file disallowing nothing; a worked example on `/` rendered from an existing verified fixture chosen in this phase — no new fixture and no invented numerical example; unique `<title>` and meta description per page; a link-check script wired into CI; claims-register update. |
 | **Dependencies** | Phase 0 (claims register, ADR stubs), Phase 1 (accessible page skeletons, M2/M3 capability), Phase 2 (headers and cache policy already enforced centrally so new routes inherit them). |
 | **Priority / complexity** | P0 for the procedure/catalogue/verification/legal subset; P1 for `/documents` depth / Medium |
 | **Risks** | (a) Generated pages describing standards status could read as a standards relationship — mitigated by rendering the registry's own `notes` and `edition_status` verbatim and by the claims register; (b) editorial drift into clause reproduction — mitigated by M6 review against standing rule 4. |
-| **Acceptance criteria** | (1) Every string that describes the method, limits, assumptions, citations or standards status on a procedure page is rendered from the contract or the registry — asserted by a test that mutates a contract and a registry value in a fixture app and observes the page change (M1). (2) The catalogue count equals the number of registered procedures (M1). (3) `sitemap.xml` is static, valid XML, and lists exactly the public informational routes (M1). (4) No page contains standard clause text or reproduced tables — checked by a review against the specifications and by the banned-pattern test (M6 + M2). (5) Every internal link resolves (M2 link check). (6) Each page has a unique title and a meta description (M2). (7) Every page is reachable and complete without JavaScript (M3). (8) New routes inherit the header and cache policy without duplicating configuration (M1). (9) G-CI, G-COV, G-OSG green. |
+| **Acceptance criteria** | (1) Every string that describes the method, limits, assumptions, citations or standards status on a procedure page is rendered from the contract or the registry — asserted by a test that mutates a contract and a registry value in a fixture app and observes the page change (M1). (2) The catalogue count equals the number of registered procedures (M1). (3) `sitemap.xml` is a hand-written static file served by an explicit root route, valid XML, carrying the absolute D-2 origin and listing only eligible public informational canonical URLs: the reserved `/accessibility` (while it returns 404), every `noindex` route, the legacy redirects, `/static/*` and `/favicon.ico` are absent; `robots.txt` names the sitemap at the same origin and disallows nothing, so the `noindex` headers stay observable (M1, M6). (4) No page contains standard clause text or reproduced tables — checked by a review against the specifications and by the banned-pattern test (M6 + M2). (5) Every internal link resolves (M2 link check). (6) Each page has a unique title and a meta description (M2). (7) Every page is reachable and complete without JavaScript (M3). (8) New routes inherit the header and cache policy without duplicating configuration (M1): the header set comes from the central rule, and each new route's `OPTIONS` entry is registered explicitly in the endpoint-policy registry (§8.2) — a shared constant may supply its two values, but the entry is not resolved at request time from another entry. (9) For every procedure, the verification facts shown on `/procedures/<slug>`, on `/verification/<slug>` and in the result document agree, asserted from the registry rather than from hand-written text (M1). (10) G-CI, G-COV, G-OSG green. |
 | **Out of scope** | A blog, newsletter, customer stories, pricing pages, internationalisation, dynamically generated sitemaps. |
 
 ### Phase 4 — Machine interface, input contract and schema governance
@@ -948,12 +1395,12 @@ Every phase closes only when all of the following hold. They are not restated pe
 | | |
 | --- | --- |
 | **Objective** | Offer the same calculation over a versioned JSON interface with a published, strict input contract and error model, so integration does not depend on scraping HTML and cannot silently mis-key inputs. |
-| **Required repository changes** | **Input contract work in `core/`**: an input `schema_version` field and a strict unknown-field policy shared by CLI, web and API (a single validation module so parity is structural); structured diagnostics for `INPUT_UNKNOWN_FIELD` and `INPUT_UNSUPPORTED_SCHEMA_VERSION`; `docs/specifications/` gains the input contract and the compatibility policy; `schema_version` handling documented for output as well; `/api/v1/calc/<id>`, `/api/v1/procedures`, `/api/v1/schema/<id>`; a **hand-written, version-controlled** OpenAPI document plus contract tests that fail if implementation and document diverge; CORS denied by default; per-endpoint limits shared with Phase 2's limiter; API error responses use **422** for semantic validation and the documented error shape; snapshot fixtures extended to cover rejections. |
+| **Required repository changes** | **Input contract work in `core/`**: an input `schema_version` field and a strict unknown-field policy shared by CLI, web and API (a single validation module so parity is structural); structured diagnostics for `INPUT_UNKNOWN_FIELD` and `INPUT_UNSUPPORTED_SCHEMA_VERSION`; `docs/specifications/` gains the input contract and the compatibility policy; `schema_version` handling documented for output as well; `POST /api/v1/calc/<slug>`, `GET /api/v1/procedures`, `GET /api/v1/schema/<slug>` — the catalogue and schema responses `public, max-age=300` with `X-Robots-Tag: noindex`, the calculation response `no-store` and `noindex`, per §8.2.3; a **hand-written, version-controlled** OpenAPI document plus contract tests that fail if implementation and document diverge; CORS denied by default; per-endpoint limits shared with Phase 2's limiter; API error responses use **422** for semantic validation and the documented error shape; snapshot fixtures extended to cover rejections. |
 | **Dependencies** | Phase 2 (limiter, headers, cache policy), Phase 3 (document contract page), ADR 0008 written before the endpoint lands. Q5 decides whether the API is public at launch. |
 | **Priority / complexity** | P1 / Medium |
 | **Risks** | (a) Tightening input validation is an **engine-layer change** that can alter accepted documents — mitigated by G-OSG (all 22 fixtures must be unchanged), by keeping unknown-key rejection behind the documented policy, and by a `CHANGELOG.md` entry; (b) freezing a schema prematurely — mitigated by an additive-within-major policy in ADR 0008; (c) becoming an unattended scraping target — mitigated by the limiter and a fair-use note. |
 | **ADRs** | **ADR 0008 — API compatibility, input schema versioning and unknown-field policy**. |
-| **Acceptance criteria** | (1) An input document containing an unknown field is rejected with a structured diagnostic naming the field, and the **same** behaviour is observed through the CLI, the HTML form path and the API (M1, three-way test). (2) An input document declaring an unsupported `schema_version` is rejected with a specific diagnostic; the supported version is accepted; a document declaring no version follows the documented default and says so (M1). (3) Rejected inputs produce the documented error shape with diagnostics in all three surfaces; no bare 400 or bare 422 without a body (M1). (4) Diagnostic codes are identical across surfaces for the same input (M1). (5) For every accepted fixture, the API response bytes equal the CLI's output bytes — asserted because both must traverse the same serialiser, and the test fails if the API ever formats independently (M1). (6) Responses from an unlisted origin carry no CORS headers; `OPTIONS` behaviour is documented (M1). (7) The N+1th API request returns 429 with the documented shape (M1). (8) The OpenAPI document validates and matches the implementation under contract tests; adding a procedure needs no hand edit to the API layer (M1). (9) G-CI, G-COV, G-OSG green. |
+| **Acceptance criteria** | (1) An input document containing an unknown field is rejected with a structured diagnostic naming the field, and the **same** behaviour is observed through the CLI, the HTML form path and the API (M1, three-way test). (2) An input document declaring an unsupported `schema_version` is rejected with a specific diagnostic; the supported version is accepted; a document declaring no version follows the documented default and says so (M1). (3) Rejected inputs produce the documented error shape with diagnostics in all three surfaces; no bare 400 or bare 422 without a body (M1). (4) Diagnostic codes are identical across surfaces for the same input (M1). (5) For every accepted fixture, the API response bytes equal the CLI's output bytes — asserted because both must traverse the same serialiser, and the test fails if the API ever formats independently (M1). (6) Responses from an unlisted origin carry no CORS headers; `OPTIONS` behaviour is documented (M1). (7) The N+1th API request returns 429 with the documented shape (M1). (8) The OpenAPI document validates and matches the implementation under contract tests; adding a procedure needs no hand edit to the API layer (M1). (9) Each API route returns the cache and indexing headers its `(method, URL)` pair requires in §8.2.1 (M1). (10) G-CI, G-COV, G-OSG green. |
 | **Out of scope** | Batch endpoints, webhooks, authentication, per-key quotas, SDK publication, GraphQL. |
 
 ### Phase 5 — Verification depth, edition currency and procedure admission
@@ -1001,7 +1448,8 @@ Phase 0 ──▶ Phase 1 ──▶ Phase 2 ──▶ Phase 3 ──▶ Phase 4 
    │            │            │            │
    │            │            └────────────┴──▶ Phase 4 may start once 2 and 3 land
    │            └──▶ Phase 3 needs 1 (page skeletons, M2/M3 capability)
-   └──▶ Phase 1 needs 0 (route freeze, claims register, ADR 0007 drafted)
+   └──▶ Phase 1 needs 0 accepted (criteria 1-5, D-1 content approved and recorded), ADR 0006 accepted
+        (registry shape), ADR 0007 drafted
 
 Phase 7: gated on evidence, may never run.
 ```
@@ -1010,12 +1458,12 @@ Phase 7: gated on evidence, may never run.
 
 | Phase | Requires before it opens | ADR | Test infrastructure required | CI capability required | Environment required |
 | --- | --- | --- | --- | --- | --- |
-| 0 | D-1, D-2, D-4, D-7 | stubs 0006–0009 | existing suite | existing | none |
-| 1 | Phase 0 route freeze; D-5, D-6; ADR 0007 drafted | **0007** | snapshot harness, contrast test, a11y structural test, Playwright suite | browser job | none |
-| 2 | Phase 1 (SVG attributes, browser job); D-3, D-8, D-10; ADR 0006 drafted | **0006** | header/status tests, log-sentinel test, readiness test | container build, dependency audit, scoped deploy job | **staging** |
+| 0 | **Preconditions** D-1, D-2, D-4, D-7 — known before the phase opens, answered and recorded as resolved in the decision record §3 before the criterion that consumes each one can be met; D-11 feeds ADR 0007, drafted by Phase 1 | stubs 0006–0009 | existing suite | existing | none |
+| 1 | **Phase 0 accepted against criteria 1–5** — not the route freeze alone — with the D-1 content approved and recorded in `legal-content-approval.md` and an implementation authorisation recorded; D-5, D-6; ADR 0006 accepted for the registry shape; ADR 0007 drafted | **0006** (registry shape), **0007** | snapshot harness, contrast test, a11y structural test, Playwright suite, a structural policy-registry test, and a route/header inventory test covering matched and unmatched responses | browser job | none |
+| 2 | Phase 1 (SVG attributes, browser job, the endpoint-policy registry); D-3, D-8, D-10; ADR 0006 accepted for its deployment-topology part | **0006** | header/status tests, log-sentinel test, readiness test | container build, dependency audit, scoped deploy job | **staging** |
 | 3 | Phases 0–2 | — | link check, contract-driven page tests | link-check step | staging for verification |
 | 4 | Phases 2–3; D-9 (public API or not); ADR 0008 drafted | **0008** | three-way parity tests, contract tests for OpenAPI | existing + container | staging |
-| 5 | Phase 3; publisher access (U-2) | — | registry assertions | existing | none |
+| 5 | Phase 3; publisher access (U-10) | — | registry assertions | existing | none |
 | 6a | Phases 2–3, 5 | — | print assertions | browser print step | staging |
 | 6b | Q6 justifies it; 6a shipped; ADR 0009 drafted | **0009** | in-image determinism test | image-level test job | staging + image |
 | 7 | Research evidence + legal basis | new ADR | retention/deletion tests | existing | staging |
@@ -1029,7 +1477,7 @@ Phase 7: gated on evidence, may never run.
 | # | Blocker | Phase | Why it cannot wait |
 | --- | --- | --- | --- |
 | B1 | Public claims true: README, footer and every page consistent with a public service | 0 | The repository currently says the opposite `[V]` |
-| B2 | Disclaimer, terms, privacy and operator identification reachable from every page | 0 | Legal exposure and user trust |
+| B2 | Disclaimer, terms, privacy and operator identification reachable from every page — **content prepared, reviewed and approved in Phase 0; pages implemented and merged in Phase 1** | 0 (content) + 1 (pages) | Legal exposure and user trust |
 | B3 | Contrast (text **and** non-text), target size, focus visibility, error summary, table semantics, 320 px reflow, no-shrink-to-fit | 1 | Users who cannot read the caveats cannot use the product safely |
 | B4 | Decimal-comma entry decided and tested | 1 | Silent rejection of a valid entry is a wrong-input risk in the target market |
 | B5 | Post-submit focus, error-summary focus, sticky-header offset | 1 | Otherwise the result is unreachable for keyboard and screen-reader users |
@@ -1053,7 +1501,7 @@ Phase 7: gated on evidence, may never run.
 | 4 | New procedures | 5 | Only with a full evidence set, one at a time |
 | 5 | Error tracking, status page | 2 → post | First incident |
 | 6 | Field performance measurement | post | Any traffic; cookie-free |
-| 7 | Accessibility statement with a dated audit | post | After the Phase 1 M4 pass plus an external audit |
+| 7 | Accessibility statement with a dated audit, published at the reserved `/accessibility` route (§8.2.5) | post | After the Phase 1 M4 pass plus an external audit, and only once D-7 is approved |
 | 8 | HSTS steps 3–4 | post | §10.6 preconditions |
 | 9 | Accounts, history, commercial tiers | 7 | Research evidence, not ambition |
 
@@ -1090,7 +1538,7 @@ records what this document does, not what has been done.
 | R14 | Marketing drift after launch ("used by", "validated", "trusted") | Medium | High | Claims register (Phase 0) and review of every copy change; G-DOC | Reject at review, not after publication |
 | R15 | **A strict CSP silently breaks the chart** because of the inline `<style>` block `[V]` | High if unaddressed | Medium | Presentation attributes land in Phase 1, before the CSP in Phase 2; M2 asserts no `<style>`/`style=`; M3 asserts zero console violations | Never `style-src 'unsafe-inline'` |
 | R16 | **Unknown input keys are silently ignored**, so a client typo yields a plausible but unintended calculation | Medium | High | Phase 4 input contract: `schema_version` + structured rejection, shared by CLI/web/API | Phase 4 release blocker |
-| R17 | **Result pages cached or indexed**, exposing engineering data on shared machines | Medium | Medium | Central route-class policy: `no-store` + `noindex` on all calculation responses; M1/M5 assertions | Launch blocker B7 |
+| R17 | **Result pages cached or indexed**, exposing engineering data on shared machines | Medium | Medium | Central policy keyed on `(endpoint, policy_method)`: `no-store` + `noindex` on every response governed by a `POST` entry, on **every** endpoint's `OPTIONS` entry whatever its route class, and on every unmatched response, error responses included; M1/M5 assertions enumerate pairs, check the registry's `OPTIONS` entries structurally, and cover the fallback | Launch blocker B7 |
 | R18 | Browser test suite is slow, flaky or treated as the only accessibility evidence | Medium | Medium | Small viewport matrix, one default browser plus a single Firefox job, two retries, traces on failure; M4 required in the same phase; screenshots never accepted as accessibility proof | Accept the cost; do not weaken |
 | R19 | Rate limiting gives false assurance across workers or after restarts | Medium | Low | Single `gthread` process at launch, documented limitations, edge limit as the real control | §10.4; no shared store |
 | R20 | An error path leaks internals (traceback, framework banner, config) | Low | High | Handlers for 400/405/413/429/500 with request ids; M1 asserts no traceback text; M5 asserts no version banner | Phase 2 |
@@ -1330,3 +1778,259 @@ Review identifiers refer to the independent adversarial review of revision 1; AX
 (revision 2). No source, test, dependency, workflow, packaging, verification or release file was
 modified; no commit, tag, push or release action was taken. No browser, screen reader or deployment was
 used, and no measurement is claimed.
+
+### A.5 Route-contract revision (owner design decisions, 2026-12-17)
+
+This revision rewrote the route contract in §8.2 and the places that depend on it. It implements no
+route, changes no code, and performs no review: **M6 remained outstanding and the contract remained
+`PROPOSED — AWAITING NAMED HUMAN REVIEWER` at that time.** The review path has since changed by the
+owner's direction — see the readiness update at the head of this document — and the marker now reads
+`PROPOSED — AWAITING OWNER FREEZE`. The history above is left as it was written.
+
+| ID | Finding in the previous contract | Status | Where |
+| --- | --- | --- | --- |
+| RC1 | The table packed several paths into one cell, so "13 rows" was never a route count, and the URL totals omitted the static asset space, the favicon and the legacy redirects | Corrected and explained: 24 canonical rows, 23 URL patterns, 24 `(method, pattern)` pairs; 2 legacy rows (26 / 25 / 27 in total); 25 concrete URLs by Phase 3, 32 with the API | §8.2.1, §8.2.6, decision record §2.8 |
+| RC2 | Procedure URLs used an internal `<id>` placeholder | Corrected to the public `<slug>`, with `slug` and `procedure_id` distinguished and the redirect's relationship to both stated | §8.2 preamble, Phases 1–4, claims register |
+| RC3 | The flat legacy URLs were described as "replaced", with no behaviour specified | Corrected: explicit per-slug `308` redirects; `GET` and `POST` redirected, `HEAD` follows `GET` and returns the same `308` and `Location`, `OPTIONS` returns `200` with an `Allow` set rather than redirecting, and any other method returns `405` with that set; shipped in the same change as the canonical routes | §8.2.2, §8.3 |
+| RC4 | `/robots.txt` and `/sitemap.xml` were assumed to be files in the static directory | Corrected: explicit root routes, because the static mount serves under `/static/`; neither is a static-directory file | §8.2.1, §8.2.3, Phase 3 |
+| RC5 | Static assets and the site icon were absent from the table | Added, with a cache policy and `immutable` gated on content-hashed filenames | §8.2.1, §8.2.3, Phase 1 |
+| RC6 | The policy was stated row by row with no general principle and no indexing column — `GET` and `POST` on `/procedures/<id>` already carried different cache values, so the split existed, but only as one table's habit | Corrected: the principle is stated (per `(method, URL)` pair, never per URL or per class), indexing is its own column, and the implementation key is fixed as `(endpoint, method)` (§A.8 R1 refined the method component to `policy_method`) | §8.2 preamble, §8.2.3, Phase 2 |
+| RC7 | `/status` already stated its contents (engine version, procedure versions, schema version, deployment commit, no uptime, no clock); what it lacked was a hard bound on the field set | Corrected by **narrowing**: exactly three fields — release version, schema version, deployment commit — with procedure versions moved to the procedure and catalogue pages and every other category forbidden | §8.2.1, §8.2.3, §10.2 |
+| RC8 | API methods were unstated, and all three API rows carried the same `no-store` — the calculation policy applied indiscriminately to two read-only responses | Corrected: explicit methods (`POST` for calculation, `GET` for catalogue and schema) and a differentiated policy — calculation stays `no-store`, catalogue and schema are conservatively cacheable and `noindex` | §8.2.1, §8.2.3, Phase 4 |
+| RC9 | Navigation had no fixed footer inventory | Corrected: a fixed header of four items and a fixed footer set, with the never-linked routes named | §8.2.4, §8.4 |
+| RC10 | No route could be reserved, and `/accessibility` had no gate beyond D-7 | `/accessibility` reserved and returning 404, with a six-step amendment process; no statement before D-7 | §8.2.5, §12.2 |
+| RC11 | Verification facts appeared on three surfaces with no consistency requirement | Added as a Phase 3 acceptance criterion, asserted from the registry | Phase 3 criterion 9 |
+| RC12 | The homepage example invited an invented numerical example | Pinned to an existing verified fixture, selected in Phase 3; no fixture and no number invented here | Phase 3 |
+| RC13 | The Phase 1 scope said "any new route" while Phase 1 must add the procedure routes | Corrected: Phase 1 adds the `/procedures/<slug>` pair, the static handlers and the redirects; no new route class | Phase 1 |
+
+Deliberately unchanged: D-1 and D-7 stay open; every other decision status is as it was; no legal text,
+operator identity, domain, contact route or accessibility claim was created; the ADRs stay
+`proposed — decision pending`; `v0.1.0` and its release are untouched.
+
+**Change summary for this revision.** Three documentation files modified —
+`docs/product/2027_public_product_roadmap.md` (§8.2 rewritten, §8.3, §8.4, §10.2, §12.2, Phases 1–4,
+Appendix A), `docs/product/phase0_decision_record.md` (§2 replaced, §6 criterion 4, §7 preamble,
+blockers) and `docs/product/claims_register.md` (one route placeholder). No source, test, dependency,
+workflow, packaging, verification or release file was modified; no tag, release or merge action was
+taken; M6 has not occurred.
+
+### A.6 Corrections after the independent adversarial review of PR #3 (2026-12-17)
+
+The review verified the inventory arithmetic and the fidelity of the two mirrored tables, and raised
+twelve mandatory and twelve recommended findings against §8.2. Each is recorded here with what changed.
+No finding was resolved by weakening a claim: where the review found that the document described the
+system inaccurately, the description was corrected and the requirement made testable.
+
+| ID | Finding | Resolution | Where |
+| --- | --- | --- | --- |
+| **H1** | The §8.2 heading said implementation starts in Phase 1, while four rows targeted Phase 0 and Phase 0 required the legal pages to render — inside a phase whose acceptance is the gate for implementation | The stages are now separated explicitly (contract definition / Phase 0 exit criteria / implementation authorisation). Every route, `/about` and the three legal pages included, is a **Phase 1** deliverable; Phase 0's criteria are about *content* (D-1 answered, text approved), and Phase 0 is stated to build no route | §8.2 preamble, §8.2.1 rows, Phase 0, Phase 1 |
+| **H2** | "the registry's `slug`" named a field that does not exist, and collided with Phase 3's "no registry schema change" | `procedure_id` is the engine identifier, `slug` the public web-layer identifier; the current home is `PAGES` in `web/app.py`; Phase 1 must make that mapping authoritative, with a uniqueness and resolution test; no registry schema change | §8.2 preamble, Phase 1 |
+| **M1** | Policy was asserted per `(method, URL)` while the mechanism was described as route-class based | The class is defined as a label, not a key; the central rule keys on `(endpoint, method)`; §10.1, R17 and Phase 2 say so, and ADR 0006 must adopt the keying when it is decided (§A.8 R1 refined the method component to `policy_method`, because `HEAD` and automatic `OPTIONS` are not their own request methods in the key) | §8.2 preamble, §8.2.3, §10.1, R17, Phase 2, ADR 0006 |
+| **M2** | "Any method a row does not define returns 405" was false for `HEAD` and `OPTIONS` | A method table states the four cases; `HEAD` follows `GET` without a body, `OPTIONS` returns `200` with `Allow`, other methods return `405`; all asserted by test, on canonical and legacy paths | §8.2.1, §8.2.2 |
+| **M3** | The explicit-redirect rationale rested on "a `/<anything>` rule would shadow `/procedures`", which Werkzeug's precedence already prevents | Rationale replaced with the real reasons: open redirect, redirects into 404s, an unbounded and untestable set, and capture of future first segments | §8.2.2 |
+| **M4** | Query-string preservation was presented as framework behaviour | Removed as an assertion and made an explicit requirement of the opposite kind: the canonical path only, query discarded, with a regression test | §8.2.2 |
+| **M5** | Sitemap and robots contents were unspecified where they can do harm | Both specified: eligible/ineligible URL classes, D-2 origin, no placeholder, and a robots file that names the sitemap and disallows nothing so `noindex` stays observable | §8.2.3, Phase 3 criteria |
+| **M6** | Policy was attached to pairs but not to every response on them | Stated that the pair's headers apply to `200`, `304`, `400`, `404`, `405`, `409`, `413`, `429` and `500`; the current code is recorded as not satisfying it; Phase 1 and Phase 2 criteria assert error paths. §A.7 then removed `405` from that list: a `405` has no pair and takes the unmatched fallback | §8.2 preamble, §8.2.3, Phase 1, Phase 2 |
+| **M7** | A.5's RC6, RC7 and RC8 overstated what the previous contract omitted | Rewritten to describe the actual differences: the split existed but without a principle or an indexing column; `/status` had contents and was narrowed; the API rows had `no-store` and were differentiated | A.5 |
+| **M8** | The decision record's §2.1 preamble said "Only the row marked Implemented exists today" while two rows carry an implemented status | Replaced with the roadmap's wording: `GET /` is an implemented application route, `/static/<path>` an existing framework mount whose policy is a Phase 1 target, everything else planned or reserved | Decision record §2.1 |
+| **M9** | Route rows, patterns, pairs and concrete URLs were not consistently labelled, and the URL totals' exclusions were unstated | Counting rules defined; the two different 25s labelled; URL totals stated to exclude the asset space and the six legacy URLs, with the inclusive totals **31** (Phase 3) and **38** (Phase 4) | §8.2.6, decision record §2.8 |
+| **M10** | Phase 1 was required to assert headers for every pair in §8.2.1, most of which do not exist until Phases 2–4, and had no acceptance criterion for its route work | The requirement is scoped to pairs introduced up to and including Phase 1, driven by an inventory test; criteria (10)–(13) cover route behaviour, error-path headers, matched and unmatched responses, and the four informational pages (§A.7 renumbered them) | Phase 1 |
+| **L1** | `/about` cited §8.2.4 for identification placement, which §8.2.4 does not decide | The cross-reference is replaced by the open D-1 issue; the table records no identity | §8.2.1 |
+| **L2** | The Access column disagreed with the header inventory | `/procedures`, `/verification`, `/documents` now read "Public, header link"; `/verification/<slug>` is marked as reached through its parent | §8.2.1 |
+| **L3** | "Accounts are refused (E-2)" overstated a deferral | "Deferred with a default of none (E-2, §13.3)" | §8.2.1 |
+| **L4** | The favicon's day-long cache was unexplained next to the 300-second asset policy | Explained: a fixed root name cannot be content-hashed, the cost of staleness is cosmetic, and a hashed `<link rel="icon">` can carry the long policy later | §8.2.3 |
+| **L5** | The reserved route's 404 could be cached | `no-store` while it returns 404, `noindex` while 404; the published policy is set on publication | §8.2.1 |
+| **L6** | The robots policy was undefined | Disallows nothing, names the sitemap, and explains why blocking would cancel the `noindex` it relies on | §8.2.3 |
+| **L7** | Phase 3 read "Routes are already frozen (Phase 0)" as if the freeze had occurred | Reworded to a conditional: frozen only once the M6 review is recorded, which it is not | Phase 3 |
+| **L8** | §3.3's route inventory omitted the framework's static mount that §8.2.1 now labels as existing | §3.3 lists `GET /static/<path:filename>` with its current headers, marked `[V]` | §3.3 |
+| **L9** | `/verification/<slug>` could be read as a filename lookup into `docs/verification/`, whose files are named by `procedure_id` | Both the table row and Phase 3 state that the page is rendered from the registry and the slug mapping | §8.2.1, Phase 3 |
+| **L10** | Nothing said what a redirect response carries | `Cache-Control: public, max-age=3600` set deliberately, no `X-Robots-Tag`, and the five legacy method cases defined | §8.2.2, §8.2.3 |
+| **L11** | Decision record §2.6 mixed document scopes without labels | References now name the document, e.g. "roadmap §8.2 preamble; this record §2.1" | Decision record §2.6 |
+| **L12** | The exact review marker appeared only in A.5, and §8.2 used a different phrasing | §8.2 now carries `PROPOSED — AWAITING NAMED HUMAN REVIEWER` verbatim, and every occurrence says plainly that no review has occurred | §8.2 preamble, decision record §2 |
+
+What did **not** change, deliberately: M6 has still not happened and the contract is not frozen; Phase 0 is
+still incomplete and its criteria are still unmet; D-1, D-2, D-4, D-7 and every other decision keep their
+status; no legal text, operator identity, domain, contact route or accessibility claim was created; the
+ADRs remain `proposed — decision pending`; `v0.1.0` and its release are untouched.
+
+**Change summary for this revision.** Documentation only. The route tables in §8.2.1 and decision record
+§2.1 were edited together and remain byte-identical; ADR 0006 received one clarification of the policy
+key and kept its `proposed` status; no source, template, style, script, test, dependency, workflow,
+packaging, verification or release file was modified.
+
+### A.7 Corrections after the second independent adversarial review (2026-12-17)
+
+The second review confirmed the inventory arithmetic (26 / 25 / 27 rows, patterns and pairs; 25 concrete
+URLs by the end of Phase 3 and 32 after Phase 4) and the byte-identity of the mirrored tables, and
+raised one mechanism defect, five consistency items and five low findings. Each is recorded here with
+what changed. Nothing in this appendix is a review, an approval, a freeze or a planning decision.
+
+| ID | Finding | Resolution | Where |
+| --- | --- | --- | --- |
+| **E1** | The contract required the pair's cache and indexing headers on every response "on the pair" while keying the mechanism on `(endpoint, method)`; a `405` has no matched rule, so `request.endpoint` is `None` and the requirement was unimplementable as written, with no fallback stated anywhere (§A.8 R1 and R2 later refined the key to `policy_method` and the fallback to its condition) | Matched and unmatched requests are now two stated rules. **Matched** (a resolved rule and view, including `HEAD`, a matched automatic `OPTIONS`, `304` and errors raised inside the view) keeps the `(endpoint, method)` key and the pair's policy. **Unmatched** (no rule for the path, or no rule for the method — the `405` case, where `request.endpoint` and `request.url_rule` are both `None`) takes a fixed fallback: `no-store`, `X-Robots-Tag: noindex`, and an `Allow` set re-derived from the URL map's valid methods. The endpoint-is-`None` case and its framework basis are stated, Phase 1 (10)–(12) and Phase 2 (2) assert both paths, and ADR 0006 must decide where the fallback lives | §8.2 preamble, §8.2.1, §8.2.3, Phase 1, Phase 2, ADR 0006 |
+| **N2** | §11.10 opened Phase 1 on "Phase 0 route freeze" alone | Phase 1 now requires **Phase 0 accepted against criteria 1–5**, the approved D-1 content recorded in the approval record, and a recorded implementation authorisation; the inventory test is named in the phase's test infrastructure | §11.10 |
+| **N3** | §12.1 B2 still assigned the four pages to Phase 0 implementation | B2 now reads "0 (content) + 1 (pages)" | §12.1 |
+| **N4** | Criteria 2–3 demanded "approved" text with no approver, no artefact and no way to test it | Five stages and five responsibilities are separated, and a documentation-only approval record — [`legal-content-approval.md`](legal-content-approval.md) — is the evidence artefact for criteria 2–3, with hash re-computation as the M2 check and a sign-off row in the decision record §8. The record is a **pending template**: no review, no approval, no hash, no name | §8.2, §8.2.4, Phase 0, record §8, new file |
+| **N5** | Phase 1 absorbed four pages with no change to its complexity, effort or risk description, and the re-split was presented as a correction rather than an amendment | Complexity rose to Medium–High with the increase labelled an **unestimated scope increase** and the reason for not estimating given; risks (d) and (e) added; at-a-glance rows 0 and 1 corrected; the re-split is stated to require Product Owner confirmation at M6, with A.6 explicitly not that confirmation | §11 Phase 0–1, at-a-glance, §8.2 |
+| **N6** | Phase 1 criteria ran (1)–(9), (11)–(14) | Renumbered sequentially to (1)–(14); A.6's reference updated | Phase 1, A.6 |
+| **N7** | A.5 RC3 summarised the legacy behaviour as "`GET` and `POST` only, other methods 405" while `OPTIONS` is documented as `200` | RC3 now names all five cases | A.5 |
+| **N8** | Decision record §2.4 said criterion 4 alone allowed Phase 1 to open | Now requires all applicable criteria and an explicit acceptance | Record §2.4 |
+| **N9** | D-2 was listed as a Phase 0 exit input with no criterion testing it | D-1, D-2, D-4, D-7 are stated as **preconditions** recorded as resolved in the decision record §3; D-2 carries no exit test of its own and the first criterion that consumes it is Phase 3's sitemap. D-2 remains open and no origin is invented | Phase 0, §11.10, record §3 |
+| **N10** | Publication was not distinguished from implementation | Publication is stage 5, defined as the Phase 2 hostname and release gate, with the order for the four pages stated | §8.2 |
+| **E2** | `Allow` was written as a literal ordered string | The method **set** is specified and tests compare normalized sets | §8.2.2, Phase 1 |
+| **C-a** | The redirect's `max-age=3600` sat unexplained next to the destination's `max-age=300` | The relationship is explained, both are stated as proposed defaults pending ADR 0006, and a slug change must move redirect and destination in one reviewed change | §8.2.2 |
+| **D-a** | §3.3's static-mount header claim had no provenance | The observation is dated and attributed (Flask 3.1.3, test client, `create_app()`), and labelled framework behaviour rather than a product guarantee | §3.3 |
+
+Deliberately unchanged by this pass: M6 has still not happened and the contract is not frozen; Phase 0 is
+still incomplete and its criteria are still unmet, with criteria 2 and 3 now evidenced as *pending*
+rather than as vague; D-1, D-2, D-4, D-7 and every other decision keep their status; no legal text,
+operator identity, domain, contact route or accessibility claim was created; ADRs 0006–0009 remain
+`proposed — decision pending`; `v0.1.0` and its release are untouched.
+
+**Change summary for this pass.** Documentation only, four files plus one new document. §8.2 gained the
+matched/unmatched rules and the five stages; Phase 0 and Phase 1 and §11.10 were corrected together;
+§12.1 and both appendices were corrected; ADR 0006 gained the fallback it must decide;
+`docs/product/legal-content-approval.md` was added as a pending template. No source, template, style,
+script, test, dependency, workflow, packaging, verification or release file was modified, and no human
+approval of any kind is recorded.
+
+### A.8 Corrections after the third independent adversarial review (2026-12-17)
+
+The third review confirmed the route arithmetic, the byte-identity of the mirrored tables and every
+governance invariant, and raised eight documentation findings: two Medium and six Low. Each is recorded
+here with what changed. Nothing in this appendix is a review, an approval, a freeze or a planning
+decision, and no finding was closed by weakening a requirement.
+
+| ID | Finding | Resolution | Where |
+| --- | --- | --- | --- |
+| **R1** | The policy key was stated as `(endpoint, method)`, with `HEAD` said to inherit `GET` "because Flask routes `HEAD` to the `GET` endpoint" — a routing fact that does not make `(endpoint, HEAD)` equal `(endpoint, GET)`, and an automatic `OPTIONS` was told to take the `GET` policy although `OPTIONS` is not a pair in the table | The key is now `(endpoint, policy_method)` with an explicit mapping table: `GET` → the `GET` entry; automatic `HEAD` → the **same `GET` entry**, so its headers equal the `GET` response's; automatic `OPTIONS` → the endpoint's **own explicit `OPTIONS` entry**, never `GET`; `POST` → its own entry; anything else → no entry, so the fallback applies. Endpoint identity and policy-method normalization are stated as separate concepts, the registry entry is stated **not** to be a route in §8.2.1, a restrictiveness rule binds an endpoint's entries (replaced after the fourth review by a fixed `no-store` + `X-Robots-Tag: noindex` value on every `OPTIONS` entry — see A.9), and the per-endpoint cases (`GET`-only, `GET`+`POST`, `POST`-only) are spelled out. Phase 1 (12) and Phase 2 (2) assert the four consequences; ADR 0006 must record the mapping it adopts | §8.2, §8.2.1, §8.2.3, §10.1, R17, Phase 1 (12), Phase 2, ADR 0006, decision record §2.6 |
+| **R2** | The fallback was selected by two status codes (`404`, `405`), although any response produced with no matched endpoint is unmatched — a `429` from a `before_request` limiter is the realistic case, and it had no stated policy | The fallback is now selected by the **condition** — no matched endpoint, `request.endpoint` and `request.url_rule` `None` — with `404` and `405` named as examples and a pre-dispatch `429` named explicitly; the framework observation is recorded; the headers are unchanged (`no-store`, `noindex`) and the requirement that the fallback never read `request.endpoint` is kept. Phase 1 (12) and Phase 2 (2) assert the condition rather than a status list | §8.2, §8.2.1, §8.2.3, Phase 1 (12), Phase 2 (2), ADR 0006 |
+| **R3** | Decision record §7 was headed "recorded, not corrected" and cited only Appendix A.6, while it contained an item that had since been corrected | Retitled "Observations and cross-reference corrections", with an explicit split: item 1 corrected (R6, A.8), items 2 and 3 historical observations, and A.6/A.7/A.8 cited | Decision record §7 |
+| **R4** | The claims register still said the disclaimer is linked "from every page in Phase 0", contradicting the Phase 0 content / Phase 1 page split | Both occurrences corrected: Phase 0 approves the text and records the intended placement; the link ships with each page when that page is implemented, and nothing is publicly reachable before the publication gate. The rest of the register was swept and contains no other page-implementation claim | Claims register, `CR-D-` prefix table and `CR-D-01` |
+| **R5** | The §11.9 sequencing diagram contained literal `**` emphasis inside a fenced block | Emphasis removed; the diagram's structure is unchanged and the fence now contains no Markdown | §11.9 |
+| **R6** | §11.10 listed "publisher access (U-2)" while §14.3 makes publisher access **U-10** | Corrected to U-10; the whole roadmap and the decision record were searched for further `U-2`/`U-10` slips, and the record's observation is now marked corrected. Neither U entry's status changed | §11.10, decision record §7 |
+| **R7** | Phase 0 criterion 4 bundled the freeze with "Phase 1 tests reference final URLs only", which cannot exist during Phase 0 | Criterion 4 now asks only for Phase 0 evidence — a named reviewer, a date, and the unamended frozen table recorded in the decision record — and says explicitly that no Phase 1 artefact is evidence for it. The consequence is recorded as a binding constraint on Phase 1: frozen canonical URLs only, changes through §8.2.5 | Phase 0 criterion 4, Phase 1 dependencies, decision record §2.4 and §6 |
+| **R8** | The approval record's hash-check command hard-coded `DISCLAIMER.md` | Replaced by a three-step procedure whose input list is §3 itself, with explicit failure conditions (approval without a hash, missing file, hash mismatch) and a command that derives every document name from the table, so a new approved document needs a row rather than an edit. The current disclaimer hash remains explicitly **not** an approved hash | `legal-content-approval.md` §5 |
+
+Deliberately unchanged: M6 has still not happened and the contract is not frozen; Phase 0 remains
+incomplete with its criteria unmet; D-1, D-2, D-4, D-7 and every other decision keep their status; no
+legal text, adviser, operator identity, domain, contact route, acknowledgement of acceptance or approval
+exists anywhere in these documents; the Phase 0/Phase 1 re-split is still a proposal requiring the
+Product Owner's confirmation at M6; ADRs 0006–0009 remain `proposed — decision pending`; `v0.1.0` and
+its release are untouched.
+
+**Change summary for this pass.** Documentation only, five files, no new file. The policy key and the
+fallback condition were rewritten consistently across §8.2, §8.2.1, §8.2.3, §10.1, R17, both tagged
+phases, ADR 0006 and the decision record; Phase 0 criterion 4 was separated from its Phase 1 consequence;
+the claims register, the record's §7 and the §11.10 dependency map were corrected; the approval record's
+check procedure was made extensible. No source, template, style, script, test, dependency, workflow,
+packaging, verification or release file was modified, and no human approval of any kind is recorded.
+
+### A.9 Corrections after the fourth independent adversarial review (2026-12-17)
+
+The fourth review confirmed the key mapping, the fallback condition, the R2–R8 corrections and every
+governance invariant, and raised five findings on the `OPTIONS` entry: two Medium — no determinable value,
+and a non-inheritance assertion that cannot fail when the values coincide — and three Low: the
+`/accessibility` mechanism was described two ways, the route-row-to-endpoint association was left to
+inference, and "indexable" was used of a method response. Each is recorded here with what changed.
+Nothing in this appendix is a review, an approval, a freeze or a planning decision, and no finding was
+closed by weakening a requirement.
+
+| ID | Finding | Resolution | Where |
+| --- | --- | --- | --- |
+| **F1** | The `OPTIONS` entry was bounded by an undefined "at least as restrictive" comparison, so no cache or indexing value for an automatic `OPTIONS` response was determinable, and the registry had no stated shape | The comparison is gone. Every endpoint's `OPTIONS` entry carries `Cache-Control: no-store` and `X-Robots-Tag: noindex`, with no per-endpoint exception in the proposed V1 policy, and the registry is defined as one logical endpoint-policy record per endpoint that must contain the entry. Physical location and data structure stay ADR 0006 decisions, and no registry is claimed to exist in the codebase | §8.2, §8.2.3, Phase 1 (12), Phase 2 (2), R17, ADR 0006 item 4, decision record §2.1, §2.6 |
+| **F2** | "the test fails if `OPTIONS` is shown to have inherited the `GET` entry" could not fail, because an explicit entry and an inherited policy are indistinguishable when the values coincide | Split into two future tests: a structural registry test that every registered endpoint has an explicit `(endpoint, OPTIONS)` entry with exactly those two values, failing on a missing, inherited, fallback-generated or defaulted entry; and an HTTP behaviour test over representative `GET`-only, `POST`-only and `GET`+`POST` endpoints asserting the headers and the absence of the `GET`/`POST` policy. Both are requirements, not results | Phase 1 (12), Phase 2 (2), ADR 0006 item 4 |
+| **F3** | `/accessibility` was described both as an unimplemented route and as having a `GET` entry | It is reserved with **no URL rule and no endpoint** until its §8.2.5 amendment; a request is an **unmatched** `404` taking the fallback, and the reserved status vocabulary now says so. No route row was added and the route counts are unchanged | §8.2.1 status vocabulary and row, §8.2.3, §8.2.5, decision record §2.1 |
+| **F4** | The association between a route row, its URL rule and its endpoint's entry set was left to inference | Stated explicitly: each row maps to one URL rule and endpoint, rows sharing a path share one registry record, `policy_method` selects among its entries, and no endpoint identifier has to be invented | §8.2 |
+| **F5** | The paragraph permitted "`public, max-age=300` with indexing" on an informational endpoint's `OPTIONS` entry | Removed: no `OPTIONS` response is described as indexable anywhere, and every `OPTIONS` entry carries `X-Robots-Tag: noindex`. `GET` page indexing policy is untouched | §8.2, §8.2.3, Phase 1 (12) |
+
+A.8 gained one clause in its R1 row — the pointer to this appendix — and no other content of A.8
+changed. A.8's date stands: 2026-12-17 is the day the third and fourth passes were made.
+
+Deliberately unchanged: M6 has still not happened and the contract is not frozen; Phase 0 remains
+incomplete with its criteria unmet; D-1, D-2, D-4, D-7 and every other decision keep their status; no
+legal text, adviser, operator identity, domain, contact route or approval exists anywhere in these
+documents; the Phase 0/Phase 1 re-split is still a proposal requiring the Product Owner's confirmation at
+M6; ADRs 0006–0009 remain `proposed — decision pending`; `v0.1.0` and its release are untouched.
+
+**Change summary for this pass.** Documentation only, three files amended. The `OPTIONS` policy, the
+registry definition, the `/accessibility` mechanism and the non-inheritance tests were rewritten
+consistently across §8.2, §8.2.1, §8.2.3, §8.2.5, R17, both tagged phases, ADR 0006 and the decision
+record. The claims register was read in full and needed no edit: it carries no `OPTIONS` claim and no
+method-level indexing claim, only `CR-P-01`'s statement about calculation responses, which is unchanged
+and still true. No source, template, style, script, test, dependency, workflow, packaging, verification or
+release file was modified, and no human approval of any kind is recorded.
+
+### A.10 Corrections after the fifth independent adversarial review (2026-12-17)
+
+The fifth review was read-only and made none of these corrections itself. It raised four Low findings —
+the `Allow` set on an automatic `OPTIONS`, the sequencing of the endpoint-policy registry against
+ADR 0006 and Phase 1, the cache and indexing policy of a legacy path's automatic `OPTIONS`, and the
+dates carried in front matter and in A.5–A.7 — and each is recorded here with what changed. This
+appendix records a **correction pass**: it is not a review, not an approval, not a freeze and not a
+planning decision, no finding was closed by weakening a requirement, and no sixth review has begun.
+
+| ID | Finding | Resolution | Where |
+| --- | --- | --- | --- |
+| **A-1** | The method table said a matched `OPTIONS` returns an `Allow` set containing `HEAD` and `OPTIONS` unconditionally, which is false for the two `POST`-only paths (`POST /procedures/<slug>/document.json`, `POST /api/v1/calc/<slug>`): a `POST`-only rule does not accept `HEAD` | The rule is now derived from the methods the path's rows serve: `OPTIONS` plus those methods, with `HEAD` added where and only where the path serves `GET` — {`GET`, `HEAD`, `OPTIONS`} on a `GET`-only path, {`OPTIONS`, `POST`} on a `POST`-only path, {`GET`, `HEAD`, `OPTIONS`, `POST`} on a path serving both — compared as a set, never as a string. The paragraph under the table keeps three concepts apart (the methods the URL rule serves; the `OPTIONS` the framework generates; the `policy_method` the registry is keyed on), states the mapping unchanged, and bounds the claim to this contract's rows. Route rows, route counts, endpoint identities and the two `POST`-only paths are unchanged | §8.2.1 method table and the paragraph after it; decision record §2.1 |
+| **A-2** | The registry's physical shape was deferred to a Phase 2 ADR while Phase 1 criterion (12) required a structural test of it, the Phase 1 required-changes row did not introduce it, and §11.0 already required an ADR before the decision it governs | The registry, its per-endpoint records (explicit `GET`/`POST` entries where served, an explicit `OPTIONS` entry in every case) and its structural test are Phase 1 required changes; ADR 0006 is accepted for the registry-shape decision **before** the registry is implemented, and the broader deployment-topology decisions it also carries stay Phase 2 gates. Phase 1 and Phase 2 criteria, dependencies, ADR slots, §11.9 and §11.10 now say so. ADR 0006 remains `proposed — decision pending`, and nothing here claims a registry exists | §8.2, §11.0, Phase 1, Phase 2, §11.9, §11.10, ADR 0006; decision record §2.6 item 14, §2.7 item 3 |
+| **A-3** | A legacy path's automatic `OPTIONS` had no stated cache or indexing policy, so the redirect's `public, max-age=3600` could be read as covering it | Stated: the legacy `OPTIONS` is a **matched** response, consults the legacy endpoint's own explicit `OPTIONS` entry, carries `Cache-Control: no-store` and `X-Robots-Tag: noindex`, does not inherit the legacy `GET` policy, and must not carry `public, max-age=3600`, which governs the `308` only. The redirect's proposed policy, the legacy route inventory, the target, the status code and the cache duration are unchanged | §8.2.2; decision record §2.2 |
+| **A-4** | Front-matter and appendix dates said 2026-12-16 against commits, reviews and a pull request that repository evidence dates to 2026-12-17 | Corrected where the event is dated by repository evidence, preserved where it is not, item by item below | This document's front matter, §3.3, §8.2, A.5–A.7; decision record, claims register, legal-content-approval, ADR 0006 |
+
+**A.10.1 What each date labels.** A preparation date names the day a document was written against the
+commit it cites; a commit date names when a change landed; an observation date names when a measurement
+was made; a review or release date names when that event happened. They can differ, and this pass changed
+only dates that the evidence contradicts.
+
+| Line | Written as | Event it labels | Evidence | Result |
+| --- | --- | --- | --- | --- |
+| This document, front matter | 2026-12-16 | the day the roadmap was written, against `a59cec7` | `a59cec7` committed 2026-12-17T10:50:30Z; the roadmap itself was added in `d1972c5`, 2026-12-17T11:16:49Z | 2026-12-17 |
+| §3.3, routes row | 2026-12-16 | the `send_file` header observation | the sentence entered the repository in `74e8078` (2026-12-17T14:24:22Z), the pass in which the observation was made | 2026-12-17 |
+| §5.6 | 2026-12-16 | the day vendors' own pages were read | no repository record of the reading; it can precede the write-up, and the line states a source, not a commit | **preserved**, read as the date recorded for the reading rather than a date the repository proves |
+| §8.2, endpoint-identity paragraph | 2026-12-16 | the framework observation on `HEAD` and `OPTIONS` reaching the `GET` endpoint | introduced by `74e8078` (2026-12-17T14:24:22Z) | 2026-12-17 |
+| A.5 heading | 2026-12-16 | the owner's fourteen design decisions | applied in `911e21c` (2026-12-17T12:09:15Z) | 2026-12-17 |
+| A.6 heading | 2026-12-16 | the first review, of PR #3 | PR #3 was created 2026-12-17T12:09:28Z; its first corrections are `1ddf3d9` (2026-12-17T12:48:54Z) | 2026-12-17 |
+| A.7 heading | 2026-12-16 | the second review | its corrections are `74e8078` (2026-12-17T14:24:22Z) | 2026-12-17 |
+| A.8, A.9 headings | 2026-12-17 | the third and fourth reviews | already the day those passes were made; the fourth pass's corrections are `d9f5c67` (2026-12-17T14:54:11Z) | unchanged |
+| Decision record, front matter | 2026-12-16 | the day the record was written, against `770e4ba` | `770e4ba` committed 2026-12-17T11:57:48Z | 2026-12-17 |
+| Decision record, route-contract line | 2026-12-16 | the route-contract revision | `911e21c` (2026-12-17T12:09:15Z) | 2026-12-17 |
+| Claims register, front matter | 2026-12-16 | the day the register was written, against `12b252f` | `12b252f` (2026-12-17T11:16:49Z) | 2026-12-17 |
+| Legal-content-approval, front matter | 2026-12-16 | the day the template was written, against `770e4ba` | `770e4ba` (2026-12-17T11:57:48Z) | 2026-12-17 |
+| ADR 0006, date line | 2026-12-16 | the day the stub was created | all four stubs were added in `eac3c67` (2026-12-17T11:32:25Z) | 2026-12-17; see the closure note below |
+
+**Preserved on purpose.** The `v0.1.0` release was published 2026-12-16T21:20:51Z, and nothing attached
+to it changes here: that is a genuine 2026-12-16 event, and the tag, the release and its notes are
+untouched. The §5.6 reading date is preserved because the repository records when the roadmap was
+committed, not when each source page was opened; a reading on 2026-12-16 and a document written on
+2026-12-17 are consistent, so there is nothing to correct. Dates were not made uniform: A.5–A.9 remain
+dated by the evidence for each pass, and where a recorded date contradicted the evidence it was
+corrected rather than harmonised to a house style.
+
+**Closed: the ADR `0007`–`0009` date lines.** The residual recorded here was that ADRs `0007`, `0008`
+and `0009` carried the creation date `2026-12-16` while all four stubs were created in the same commit
+(`eac3c67`, 2026-12-17T11:32:25Z). The discrepancy was identified during the fifth-review correction
+sequence and recorded here rather than hidden. Those three date lines were then corrected to
+`2026-12-17` on the evidence of that commit — its author and committer date, and the fact that no later
+commit touched any of the three files — in commit `835afc571719f3944e2c00310df7ed4b25f06473`. No date
+in the corpus is now known to be wrong. The correction was metadata only: three date lines changed,
+with no review, approval, governance decision, M6 acceptance or implementation authorisation, and ADRs
+`0006`–`0009` remain `proposed — decision pending` with owners unresolved.
+
+Deliberately unchanged: M6 has not happened and the contract is not frozen; Phase 0 remains incomplete
+with its criteria unmet; Phase 1 is not authorised; D-1, D-2, D-4, D-7 and every other decision keep
+their status; no legal text, adviser, operator identity, domain, contact route, approval date or hash
+exists anywhere in these documents; the Phase 0/Phase 1 re-split is still a proposal requiring the
+Product Owner's confirmation at M6; ADRs 0006–0009 remain `proposed — decision pending` with owners
+unresolved; `/accessibility` remains reserved, unimplemented and an unmatched `404`; no endpoint-policy
+registry exists and no cache or indexing policy is implemented; the two non-inheritance tests remain
+requirements, not results; `v0.1.0` and its release are untouched.
+
+**Change summary for this pass.** Documentation only, five files amended. The `Allow` rule, the
+registry's phase and ADR sequencing and the legacy `OPTIONS` policy were corrected consistently across
+§8.2, §8.2.1, §8.2.2, §11.0, both tagged phases, §11.9, §11.10, ADR 0006 and the decision record; the
+front-matter dates of this document, the decision record, the claims register, the legal-content-approval
+template and ADR 0006 were corrected against commit and pull-request timestamps. No route row, route
+count, endpoint, redirect target, status code or cache duration changed; no source, template, style,
+script, test, dependency, workflow, packaging, verification or release file was modified; the claims
+register needed no content change beyond its preparation date; no human approval, review, freeze or phase
+authorisation was created by this pass.

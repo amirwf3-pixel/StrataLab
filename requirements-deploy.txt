@@ -1,0 +1,12 @@
+# Runtime for a hosted (public) StrataLab instance.
+#
+#   python -m pip install -r requirements-deploy.txt
+#
+# Run that from a checkout or a container build context of this repository. The
+# first line installs the package itself together with the optional web
+# interface; the second installs the WSGI server that serves it. Only these two
+# lines are needed: the calculation engine's dependencies come with the package,
+# and nothing else is imported at runtime.
+
+.[web]
+gunicorn>=23,<24

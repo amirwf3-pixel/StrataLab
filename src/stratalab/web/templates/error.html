@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} &middot; StrataLab{% endblock %}
+{% block main %}
+<section class="panel">
+  <h1>{{ title }}</h1>
+  <p>{{ detail }}</p>
+  <p class="muted">Status {{ code }}. This page shows no submitted value, no exception text and no internal path.</p>
+  <p><a class="button" href="{{ url_for('index') }}">Back to the start page</a></p>
+</section>
+{% endblock %}

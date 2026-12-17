@@ -2,16 +2,21 @@
 
 - **Status:** proposed — decision pending. This is a **stub**. No decision has been taken, no option
   has been selected, and nothing described here is implemented.
-- **Date:** 2026-12-16 (stub created during Phase 0 preparation)
+- **Date:** 2026-12-17 (stub created during Phase 0 preparation; stubs `0007`–`0009` were created by the
+  same change and carry the same date).
 - **Applies to:** `src/stratalab/web/app.py` runtime configuration, the process model, the HTTP header
-  set, the route-class cache policy, `/livez`, `/readyz`, `/status`, logging, the container image, the
+  set, the per-`(endpoint, policy_method)` cache and indexing policy, `/livez`, `/readyz`, `/status`, logging, the container image, the
   deploy and rollback job, and staging.
 - **Related:** ADR [0005](0005-web-interface-flask.md) (the framework this topology serves), roadmap
-  §10.1–§10.7 and §11 Phase 2, roadmap decision D-3 (hosting), D-8 (monitoring), D-10 (rate limits),
+  §10.1–§10.7 and §11 Phases 1–2, roadmap decision D-3 (hosting), D-8 (monitoring), D-10 (rate limits),
   D-12 (CSP).
 - **Owner:** unresolved — not established by repository evidence.
-- **Roadmap slot:** full ADR written **before** the container image and the deploy job land, i.e. in
-  Phase 2, reviewed as a document (M6).
+- **Roadmap slot:** two parts, two gates, and neither has been accepted. The **registry-shape** part —
+  item 4's endpoint-policy registry: where it lives and what data structure holds it — is accepted
+  **before** the Phase 1 registry is implemented (roadmap §11 Phase 1, §11.10), because the registry is a
+  Phase 1 deliverable and cannot wait for Phase 2. The rest — server, proxy, header set, health, logging,
+  image, deploy and rollback — is written **before** the container image and the deploy job land, i.e. in
+  Phase 2. Both parts are reviewed as a document (M6).
 
 ## Context
 
@@ -40,8 +45,41 @@ If and when taken, this ADR must record and justify:
 3. The complete response-header set and its values, and the route class to which each header applies —
    including the CSP (D-12), `X-Content-Type-Options`, frame embedding, referrer and permissions
    policies, and the HSTS rollout stages with their `max-age` progression.
-4. The cache policy per route class, expressed as a rule the application enforces centrally rather
-   than per view: `no-store` and `X-Robots-Tag: noindex` on every calculation response.
+4. The cache and indexing policy per `(method, URL)` pair, expressed as a rule the application enforces
+   centrally rather than per view, **keyed on `(endpoint, policy_method)`** — not on the path and not on
+   a broad route class, because `GET` and `POST` on `/procedures/<slug>` are governed independently:
+   `no-store` and `X-Robots-Tag: noindex` on every response of every calculation endpoint's entries,
+   error responses raised inside a matched view included (roadmap §8.2.3).
+   `policy_method` is not always the request method, and this ADR must record the mapping it adopts:
+   `GET` consults the endpoint's `GET` entry; an **automatic `HEAD` consults the same `GET` entry**, so
+   its status and headers equal the `GET` response's — endpoint identity and policy-method normalization
+   are separate concepts, and the inheritance is a policy rule, not a consequence of the framework
+   routing `HEAD` to the `GET` view; a **matched automatic `OPTIONS` consults an explicit `OPTIONS`
+   entry** owned by the endpoint, never the `GET` entry, and that entry carries `Cache-Control: no-store`
+   and `X-Robots-Tag: noindex` — fixed by the proposed policy, with no per-endpoint exception and no
+   comparison between entries; a `POST` consults its `POST` entry. The `OPTIONS` entry is a
+   policy-registry entry and does not add an `OPTIONS` row to the canonical route table.
+   This ADR must also record the **endpoint-policy registry** roadmap §8.2 defines: one logical record per
+   endpoint holding that endpoint's entries, with an explicit `OPTIONS` entry present for every registered
+   endpoint — `GET`-only, `POST`-only and `GET`+`POST` alike — and never inferred, inherited, defaulted or
+   substituted for. Where the registry lives physically (module, table, mapping, decorator) and what data
+   structure holds it are decisions this ADR must take **before the registry is implemented**, which is
+   in Phase 1, not in Phase 2; the roadmap's requirement is logical only, and nothing in the repository
+   implements it today. Roadmap §11 Phase 1 criterion 12 requires two tests of
+   it: a structural one that every endpoint's `OPTIONS` entry exists with exactly those two values, and an
+   HTTP one that an automatic `OPTIONS` response carries them and not the endpoint's `GET` or `POST`
+   policy.
+   The key cannot cover an **unmatched** request, which is one with **no matched endpoint**:
+   `request.endpoint` and `request.url_rule` are both `None` (framework behaviour, not repository
+   behaviour — roadmap §8.2 records the observation). The named cases are a `405`, produced because no
+   rule matched the method, and a `404` for a path no rule matched, but the condition is what selects
+   the fallback, not the status code — a `429` raised by a `before_request` limiter on such a path is
+   unmatched too. This ADR must therefore also record the **fallback**: `Cache-Control: no-store` and
+   `X-Robots-Tag: noindex` on every response produced with no matched endpoint; the `405`'s `Allow` set
+   re-derived from the URL map's valid methods for the requested path, never from `request.endpoint`;
+   and where the fallback is implemented — in the `after_request` hook, in the 404/405 handlers, or in
+   both. Roadmap §8.2, §8.2.1 and §8.2.3 state the two rules; this stub adopts neither and decides
+   nothing.
 5. The health model: what `/livez` asserts (process up), what `/readyz` asserts (registry loads and a
    named fixture executes through `engine.run`), and what failure each returns.
 6. What `/status` exposes exactly — versions and a platform-supplied deployment commit, no uptime, no
@@ -57,7 +95,13 @@ If and when taken, this ADR must record and justify:
 - It does not select a domain or public name (**D-2**).
 - It does not resolve the rate-limit model (**D-10**) or the CSP strategy (**D-12**); it is the
   document in which their outcomes must be recorded once decided.
-- It states no header values. None has been chosen.
+- It states no header values. None has been chosen. The roadmap proposes default values in §8.2.3
+  (`max-age=300`, `3600`, `86400`, the `immutable` condition on hashed filenames, the redirect's
+  `max-age=3600`, and `no-store` + `X-Robots-Tag: noindex` on every endpoint's automatic `OPTIONS` entry —
+  the one proposed value that is flat across all endpoints, with no per-endpoint exception); they are
+  defaults for this ADR to adopt, change or reject, not decisions, and this stub adopts none of them.
+  Changing the `OPTIONS` value is a contract amendment under roadmap §8.2.5, not a header tweak, because
+  Phases 1–2 assert it.
 
 ## Material carried from the roadmap (positions, not adopted here)
 
@@ -121,14 +165,21 @@ account and the alerts before this ADR can be completed.
 ## Phases in which the full ADR must be completed
 
 - **Stub:** Phase 0 (this file).
+- **Registry shape:** settled and accepted **before the Phase 1 registry is written** — item 4's
+  physical location and data structure, and nothing else of this ADR. The Phase 1 required changes
+  introduce the registry, its per-endpoint records and the structural test, so this part cannot be
+  deferred to Phase 2.
 - **Full ADR:** **Phase 2**, before `gunicorn.conf.py`, the `Dockerfile`, the header set and the deploy
   job are written. Phase 1 must already have replaced the chart's inline `<style>` block, because the
   strict CSP cannot be enabled before that.
-- **Reviews:** M6 (document review) in the Phase 2 change that implements it; M5 (deployment
-  verification) after staging is up.
+- **Reviews:** M6 (document review) of the registry-shape part in Phase 1, before the registry lands,
+  and of the complete ADR in the Phase 2 change that implements it; M5 (deployment verification) after
+  staging is up.
 
 ## Consequences of leaving it open
 
 Phase 2 cannot start: the header set, the cache policy, the health endpoints, the logging policy and
-the deploy job all depend on the topology. Leaving it open also leaves blockers B6–B11 of the roadmap
-unassignable, and leaves D-10 and D-12 without a place to be recorded.
+the deploy job all depend on the topology. Phase 1's registry is halted too: its required changes
+introduce the registry, so the registry-shape part of this ADR must be accepted before that work can
+begin. Leaving it open also leaves blockers B6–B11 of the roadmap unassignable, and leaves D-10 and
+D-12 without a place to be recorded.

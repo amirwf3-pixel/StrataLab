@@ -2,7 +2,7 @@
 
 - **Status:** proposed — decision pending. This is a **stub**. No decision has been taken, no renderer
   has been selected, and no PDF capability exists.
-- **Date:** 2026-12-16 (stub created during Phase 0 preparation)
+- **Date:** 2026-12-17 (stub created during Phase 0 preparation)
 - **Applies to:** Phase 6a (print stylesheet) and Phase 6b (server-side PDF, only if justified); the
   printable record of a calculation; the dependency set; the deployment image; the determinism claim.
 - **Related:** roadmap §5.7 (external research on the renderer), §11 Phase 6, §13.3 E-9, §13.2 D-9

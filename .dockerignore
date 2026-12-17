@@ -1,0 +1,21 @@
+# Keep the image small and free of local state.
+.git
+.github
+docs
+tests
+build
+dist
+*.egg-info
+**/__pycache__
+**/*.py[cod]
+.venv
+venv
+.mypy_cache
+.pytest_cache
+.ruff_cache
+.hypothesis
+.coverage*
+htmlcov
+.DS_Store
+.idea
+.vscode
