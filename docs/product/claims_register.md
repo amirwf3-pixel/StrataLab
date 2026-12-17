@@ -2,7 +2,7 @@
 
 **Status:** DRAFT — UNREVIEWED, UNAPPROVED. Preparation material for Phase 0, not Phase 0 completion.
 **Class of document:** register of permitted and prohibited public wording (roadmap §11 Phase 0; §13.2 D-4).
-**Prepared:** 2026-12-16 against `main` at `12b252f9661eb81fcf3f64931bd946003dd25506`.
+**Prepared:** 2026-12-17 against `main` at `12b252f9661eb81fcf3f64931bd946003dd25506`.
 **Owner:** unresolved — no owner for D-4 is established by repository evidence.
 **Reviewer:** unresolved. Required review method: **M6** — review by a named person, line by line.
 **Authority:** none. This document does not approve any wording, does not authorise publication of any

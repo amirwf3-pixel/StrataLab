@@ -10,7 +10,7 @@
 > by the reviewer of this document. Until such an act happens and the row is filled in with real
 > evidence, criteria 2 and 3 of Phase 0 are **not met** and Phase 1 does not open.
 
-**Prepared:** 2026-12-16, against `main` at `770e4ba7b834b75bfa647a9a503cd6f7472452d3`.
+**Prepared:** 2026-12-17, against `main` at `770e4ba7b834b75bfa647a9a503cd6f7472452d3`.
 **Class of document:** approval metadata and references only. It is not legal text, not legal advice and
 not an authorisation to publish anything.
 **Owner of this record:** unresolved — the Product Owner named at the Phase 0 sign-off (roadmap §11

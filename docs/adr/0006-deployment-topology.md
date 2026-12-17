@@ -2,16 +2,22 @@
 
 - **Status:** proposed — decision pending. This is a **stub**. No decision has been taken, no option
   has been selected, and nothing described here is implemented.
-- **Date:** 2026-12-16 (stub created during Phase 0 preparation)
+- **Date:** 2026-12-17 (stub created during Phase 0 preparation). Stubs `0007`–`0009` were created by
+  the same change and still carry `2026-12-16`; they lie outside this correction pass's permitted file
+  set, and roadmap Appendix A.10 records the discrepancy.
 - **Applies to:** `src/stratalab/web/app.py` runtime configuration, the process model, the HTTP header
   set, the per-`(endpoint, policy_method)` cache and indexing policy, `/livez`, `/readyz`, `/status`, logging, the container image, the
   deploy and rollback job, and staging.
 - **Related:** ADR [0005](0005-web-interface-flask.md) (the framework this topology serves), roadmap
-  §10.1–§10.7 and §11 Phase 2, roadmap decision D-3 (hosting), D-8 (monitoring), D-10 (rate limits),
+  §10.1–§10.7 and §11 Phases 1–2, roadmap decision D-3 (hosting), D-8 (monitoring), D-10 (rate limits),
   D-12 (CSP).
 - **Owner:** unresolved — not established by repository evidence.
-- **Roadmap slot:** full ADR written **before** the container image and the deploy job land, i.e. in
-  Phase 2, reviewed as a document (M6).
+- **Roadmap slot:** two parts, two gates, and neither has been accepted. The **registry-shape** part —
+  item 4's endpoint-policy registry: where it lives and what data structure holds it — is accepted
+  **before** the Phase 1 registry is implemented (roadmap §11 Phase 1, §11.10), because the registry is a
+  Phase 1 deliverable and cannot wait for Phase 2. The rest — server, proxy, header set, health, logging,
+  image, deploy and rollback — is written **before** the container image and the deploy job land, i.e. in
+  Phase 2. Both parts are reviewed as a document (M6).
 
 ## Context
 
@@ -58,8 +64,9 @@ If and when taken, this ADR must record and justify:
    endpoint holding that endpoint's entries, with an explicit `OPTIONS` entry present for every registered
    endpoint — `GET`-only, `POST`-only and `GET`+`POST` alike — and never inferred, inherited, defaulted or
    substituted for. Where the registry lives physically (module, table, mapping, decorator) and what data
-   structure holds it are decisions this ADR must take; the roadmap's requirement is logical only, and
-   nothing in the repository implements it today. Roadmap §11 Phase 1 criterion 12 requires two tests of
+   structure holds it are decisions this ADR must take **before the registry is implemented**, which is
+   in Phase 1, not in Phase 2; the roadmap's requirement is logical only, and nothing in the repository
+   implements it today. Roadmap §11 Phase 1 criterion 12 requires two tests of
    it: a structural one that every endpoint's `OPTIONS` entry exists with exactly those two values, and an
    HTTP one that an automatic `OPTIONS` response carries them and not the endpoint's `GET` or `POST`
    policy.
@@ -159,14 +166,21 @@ account and the alerts before this ADR can be completed.
 ## Phases in which the full ADR must be completed
 
 - **Stub:** Phase 0 (this file).
+- **Registry shape:** settled and accepted **before the Phase 1 registry is written** — item 4's
+  physical location and data structure, and nothing else of this ADR. The Phase 1 required changes
+  introduce the registry, its per-endpoint records and the structural test, so this part cannot be
+  deferred to Phase 2.
 - **Full ADR:** **Phase 2**, before `gunicorn.conf.py`, the `Dockerfile`, the header set and the deploy
   job are written. Phase 1 must already have replaced the chart's inline `<style>` block, because the
   strict CSP cannot be enabled before that.
-- **Reviews:** M6 (document review) in the Phase 2 change that implements it; M5 (deployment
-  verification) after staging is up.
+- **Reviews:** M6 (document review) of the registry-shape part in Phase 1, before the registry lands,
+  and of the complete ADR in the Phase 2 change that implements it; M5 (deployment verification) after
+  staging is up.
 
 ## Consequences of leaving it open
 
 Phase 2 cannot start: the header set, the cache policy, the health endpoints, the logging policy and
-the deploy job all depend on the topology. Leaving it open also leaves blockers B6–B11 of the roadmap
-unassignable, and leaves D-10 and D-12 without a place to be recorded.
+the deploy job all depend on the topology. Phase 1's registry is halted too: its required changes
+introduce the registry, so the registry-shape part of this ADR must be accepted before that work can
+begin. Leaving it open also leaves blockers B6–B11 of the roadmap unassignable, and leaves D-10 and
+D-12 without a place to be recorded.

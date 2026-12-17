@@ -7,8 +7,8 @@
 > a freeze. No reviewer has been named. Phase 0 is **not** complete, and this package does **not**
 > authorise Phase 1.
 
-**Prepared:** 2026-12-16 against `main` at `770e4ba7b834b75bfa647a9a503cd6f7472452d3`.
-**Route contract revised:** 2026-12-16, applying the owner's fourteen design decisions (§2.6). The
+**Prepared:** 2026-12-17 against `main` at `770e4ba7b834b75bfa647a9a503cd6f7472452d3`.
+**Route contract revised:** 2026-12-17, applying the owner's fourteen design decisions (§2.6). The
 revision changes the proposed contract and this record's transcription of it; it implements no route
 and approves nothing.
 **Source of truth:** [`2027_public_product_roadmap.md`](2027_public_product_roadmap.md) — §8.2 (routes),
@@ -92,9 +92,12 @@ policy; every other row is planned or reserved.
 reachability and linking, not authorisation, and accounts are deferred with a default of none (E-2).
 
 **Method semantics.** `HEAD` is served wherever `GET` is, without a body and with the same status and
-headers; `OPTIONS` returns `200` with an `Allow` header listing the methods that path serves, `HEAD` and
-`OPTIONS` included; any other method returns `405` with that `Allow` header and is neither redirected nor
-cached. A matched automatic `OPTIONS` is the exception: it carries its own explicit `OPTIONS` entry —
+headers, and nowhere else — a `HEAD` on a `POST`-only path is a `405`; `OPTIONS` returns `200` with an
+`Allow` header whose **set** is `OPTIONS` plus the methods the path's rows serve, `HEAD` added where and
+only where the path serves `GET`: {`GET`, `HEAD`, `OPTIONS`} on a `GET`-only path, {`OPTIONS`, `POST`} on
+a `POST`-only path, {`GET`, `HEAD`, `OPTIONS`, `POST`} on a path serving both, in any order; any other
+method returns `405` with that `Allow` header and is neither redirected nor cached. A matched automatic
+`OPTIONS` carries its own explicit `OPTIONS` entry —
 `Cache-Control: no-store` and `X-Robots-Tag: noindex` — never the pair's `GET` or `POST` headers. Every
 other matched response, `HEAD` and every error response included, carries its entry's headers, not only
 the successes.
@@ -109,7 +112,10 @@ the successes.
 Explicit per-slug routes, never a catch-all; `308` preserves method and body; `GET` and `POST` are
 redirected, `HEAD` follows `GET` and returns the same `308` and `Location`, `OPTIONS` returns `200` with an
 `Allow` **set** of {`GET`, `HEAD`, `POST`, `OPTIONS`} (compared normalized, never as an ordered string),
-and any other method returns `405`; the canonical path only — query
+and any other method returns `405`; a legacy path's automatic `OPTIONS` is **matched** (its URL rule
+exists), consults that legacy endpoint's own explicit `OPTIONS` entry, and carries `Cache-Control:
+no-store` and `X-Robots-Tag: noindex` — it does not inherit the legacy `GET` policy and must not carry
+`public, max-age=3600`, which governs the `308` only; the canonical path only — query
 strings are discarded, by requirement and by test; the redirect sets `Cache-Control: public,
 max-age=3600` and no `X-Robots-Tag`; the redirects land in the same change as the canonical routes.
 
@@ -231,7 +237,7 @@ precisely what level 2 exists for.
 | 11 | Verification facts preserved on all three surfaces, with a consistency requirement | Roadmap Phase 3, criterion 9 |
 | 12 | Homepage example chosen from an existing verified fixture; none invented | Roadmap Phase 3 |
 | 13 | Three legal routes plus a separate `/about`, all Phase 1 | Roadmap §8.2.1 |
-| 14 | Cache and indexing defined per `(method, URL)` and applied to every response on the pair; keyed on `(endpoint, policy_method)` — `HEAD` consults the `GET` entry, `OPTIONS` has its own explicit entry rather than inheriting `GET`, and `POST` has its own (roadmap §8.2; refined after the third review's R1). Every registered endpoint has an explicit `OPTIONS` entry carrying `Cache-Control: no-store` and `X-Robots-Tag: noindex`, held in one logical endpoint-policy registry and never inherited, defaulted or substituted; non-inheritance is proved by a structural registry test and an HTTP test, not by a comparison between entries (roadmap §11 Phase 1 criterion 12; refined after the fourth review's F1–F2) | Roadmap §8.2, §8.2.3, Phase 1 criterion 12, Phase 2 criterion 2, ADR 0006 item 4 |
+| 14 | Cache and indexing defined per `(method, URL)` and applied to every response on the pair; keyed on `(endpoint, policy_method)` — `HEAD` consults the `GET` entry, `OPTIONS` has its own explicit entry rather than inheriting `GET`, and `POST` has its own (roadmap §8.2; refined after the third review's R1). Every registered endpoint has an explicit `OPTIONS` entry carrying `Cache-Control: no-store` and `X-Robots-Tag: noindex`, held in one logical endpoint-policy registry and never inherited, defaulted or substituted; non-inheritance is proved by a structural registry test and an HTTP test, not by a comparison between entries (roadmap §11 Phase 1 criterion 12; refined after the fourth review's F1–F2). The registry, its records and the structural test are **Phase 1 deliverables**, and ADR 0006 records the registry's physical shape and is accepted **before** the registry is implemented (refined after the fifth review's A-2) | Roadmap §8.2, §8.2.3, §11.0, Phase 1 criterion 12, Phase 2 criterion 2, ADR 0006 item 4 |
 
 ### 2.7 Open issues this contract still hands to the reviewer
 
@@ -239,7 +245,7 @@ precisely what level 2 exists for.
 | --- | --- | --- | --- |
 | 1 | Exact placement of operator identification and contact across `/about` and `/legal/*` | legal — nothing may be invented | **D-1** + qualified adviser |
 | 2 | Whether the public accessibility statement may be published, and in which words | legal and editorial | **D-7** |
-| 3 | Confirmation of the concrete `max-age` values with the deployment header set | engineering | ADR 0006 in Phase 2 |
+| 3 | Confirmation of the concrete `max-age` values with the deployment header set | engineering | ADR 0006 in Phase 2 — its deployment-topology part; its registry-shape part is settled in Phase 1, before the registry lands |
 | 4 | Selection of the existing fixture used as the `/` worked example | editorial | Phase 3 |
 | 5 | The M6 review itself, and the freeze declaration | human review | named reviewer, still unnamed |
 
@@ -415,8 +421,8 @@ freeze, and correcting a cross-reference does not settle the question behind it.
   property of the plan, not a defect to correct.
 
 The route contract itself was changed in both documents together — first by the owner's instruction
-(§2.6), then by the corrections four independent reviews required (roadmap Appendix A.6, then A.7, then A.8,
-then A.9).
+(§2.6), then by the corrections five independent reviews required (roadmap Appendix A.6, then A.7, then A.8,
+then A.9, then A.10).
 
 1. **§11.10 Phase 5 dependency — corrected.** The dependency map listed "publisher access (U-2)", but
    in §14.3 publisher access is **U-10**; U-2 is the German-identification / GDPR assumption. It was a
