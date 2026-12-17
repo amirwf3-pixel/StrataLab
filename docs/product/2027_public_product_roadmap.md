@@ -1971,7 +1971,7 @@ only dates that the evidence contradicts.
 | Decision record, route-contract line | 2026-12-16 | the route-contract revision | `911e21c` (2026-12-17T12:09:15Z) | 2026-12-17 |
 | Claims register, front matter | 2026-12-16 | the day the register was written, against `12b252f` | `12b252f` (2026-12-17T11:16:49Z) | 2026-12-17 |
 | Legal-content-approval, front matter | 2026-12-16 | the day the template was written, against `770e4ba` | `770e4ba` (2026-12-17T11:57:48Z) | 2026-12-17 |
-| ADR 0006, date line | 2026-12-16 | the day the stub was created | all four stubs were added in `eac3c67` (2026-12-17T11:32:25Z) | 2026-12-17, with the residual below |
+| ADR 0006, date line | 2026-12-16 | the day the stub was created | all four stubs were added in `eac3c67` (2026-12-17T11:32:25Z) | 2026-12-17; see the closure note below |
 
 **Preserved on purpose.** The `v0.1.0` release was published 2026-12-16T21:20:51Z, and nothing attached
 to it changes here: that is a genuine 2026-12-16 event, and the tag, the release and its notes are
@@ -1981,11 +1981,15 @@ committed, not when each source page was opened; a reading on 2026-12-16 and a d
 dated by the evidence for each pass, and where a recorded date contradicted the evidence it was
 corrected rather than harmonised to a house style.
 
-**Residual, recorded rather than hidden.** ADRs `0007`, `0008` and `0009` carry the same creation date
-that `0006` did (`2026-12-16`), and all four were created in the same commit (`eac3c67`,
-2026-12-17T11:32:25Z). They are outside this pass's permitted file set, so they still read
-`2026-12-16`; ADR 0006 records the discrepancy at its own date line. This is the one date in the corpus
-known to be wrong and not corrected by this pass.
+**Closed: the ADR `0007`–`0009` date lines.** The residual recorded here was that ADRs `0007`, `0008`
+and `0009` carried the creation date `2026-12-16` while all four stubs were created in the same commit
+(`eac3c67`, 2026-12-17T11:32:25Z). The discrepancy was identified during the fifth-review correction
+sequence and recorded here rather than hidden. Those three date lines were then corrected to
+`2026-12-17` on the evidence of that commit — its author and committer date, and the fact that no later
+commit touched any of the three files — in commit `835afc571719f3944e2c00310df7ed4b25f06473`. No date
+in the corpus is now known to be wrong. The correction was metadata only: three date lines changed,
+with no review, approval, governance decision, M6 acceptance or implementation authorisation, and ADRs
+`0006`–`0009` remain `proposed — decision pending` with owners unresolved.
 
 Deliberately unchanged: M6 has not happened and the contract is not frozen; Phase 0 remains incomplete
 with its criteria unmet; Phase 1 is not authorised; D-1, D-2, D-4, D-7 and every other decision keep

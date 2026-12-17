@@ -2,9 +2,8 @@
 
 - **Status:** proposed — decision pending. This is a **stub**. No decision has been taken, no option
   has been selected, and nothing described here is implemented.
-- **Date:** 2026-12-17 (stub created during Phase 0 preparation). Stubs `0007`–`0009` were created by
-  the same change and still carry `2026-12-16`; they lie outside this correction pass's permitted file
-  set, and roadmap Appendix A.10 records the discrepancy.
+- **Date:** 2026-12-17 (stub created during Phase 0 preparation; stubs `0007`–`0009` were created by the
+  same change and carry the same date).
 - **Applies to:** `src/stratalab/web/app.py` runtime configuration, the process model, the HTTP header
   set, the per-`(endpoint, policy_method)` cache and indexing policy, `/livez`, `/readyz`, `/status`, logging, the container image, the
   deploy and rollback job, and staging.
