@@ -1,0 +1,134 @@
+# ADR 0006 — Deployment topology and operational model
+
+- **Status:** proposed — decision pending. This is a **stub**. No decision has been taken, no option
+  has been selected, and nothing described here is implemented.
+- **Date:** 2026-12-16 (stub created during Phase 0 preparation)
+- **Applies to:** `src/stratalab/web/app.py` runtime configuration, the process model, the HTTP header
+  set, the route-class cache policy, `/livez`, `/readyz`, `/status`, logging, the container image, the
+  deploy and rollback job, and staging.
+- **Related:** ADR [0005](0005-web-interface-flask.md) (the framework this topology serves), roadmap
+  §10.1–§10.7 and §11 Phase 2, roadmap decision D-3 (hosting), D-8 (monitoring), D-10 (rate limits),
+  D-12 (CSP).
+- **Owner:** unresolved — not established by repository evidence.
+- **Roadmap slot:** full ADR written **before** the container image and the deploy job land, i.e. in
+  Phase 2, reviewed as a document (M6).
+
+## Context
+
+The interface currently runs on the Flask development server, bound to the loopback interface, for one
+local operator (`src/stratalab/web/app.py:283`). That is documented as intended for local use
+(`README.md`), and the framework's own deployment guidance excludes it for anything public.
+
+Nothing about a public deployment exists in the repository today: no WSGI server configuration, no
+container image, no header set of any kind, no `after_request` hook, no health endpoints, no rate
+limiter, no logging policy, no deploy job. The only error handler is a styled 404
+(`app.py:268`). The one caching header in the codebase is `Cache-Control: no-store` on the JSON
+download (`app.py:262-265`); the HTML result page sets no cache header at all.
+
+A public deployment therefore forces decisions that are not stylistic: how requests reach the
+application, which proxy headers may be trusted, what is cached and what may be indexed, what an
+operator sees when a dependency fails, and what is written to logs about a stranger's submission.
+
+## Decision scope
+
+If and when taken, this ADR must record and justify:
+
+1. The WSGI server, its worker class, its process and thread counts, and the request timeout.
+2. The proxy in front of it, how TLS terminates, and **how many trusted proxy hops** the application
+   consumes for client-identity purposes (the count is security-relevant: a wrong count makes the rate
+   limiter key on the proxy address).
+3. The complete response-header set and its values, and the route class to which each header applies —
+   including the CSP (D-12), `X-Content-Type-Options`, frame embedding, referrer and permissions
+   policies, and the HSTS rollout stages with their `max-age` progression.
+4. The cache policy per route class, expressed as a rule the application enforces centrally rather
+   than per view: `no-store` and `X-Robots-Tag: noindex` on every calculation response.
+5. The health model: what `/livez` asserts (process up), what `/readyz` asserts (registry loads and a
+   named fixture executes through `engine.run`), and what failure each returns.
+6. What `/status` exposes exactly — versions and a platform-supplied deployment commit, no uptime, no
+   clock — and where that commit string comes from.
+7. Where logs go, in what format, what they may never contain, and their retention.
+8. The deploy trigger, the scope of the credentials the deploy job holds, the rollback mechanism, and
+   the minimum staging environment plus how divergence between staging and production is detected.
+
+## What this stub does not decide
+
+- It does not select a hosting platform, region or account holder (that is **D-3**, a user decision).
+- It does not select a monitoring owner or alert channel (**D-8**).
+- It does not select a domain or public name (**D-2**).
+- It does not resolve the rate-limit model (**D-10**) or the CSP strategy (**D-12**); it is the
+  document in which their outcomes must be recorded once decided.
+- It states no header values. None has been chosen.
+
+## Material carried from the roadmap (positions, not adopted here)
+
+The roadmap records preferred options in §10.2–§10.7. They are repeated here **so that the eventual
+decision can consider them**, and are explicitly not adopted by this stub.
+
+They are not all the same kind of statement. Some the roadmap states as **decided** — §10.4 is titled
+"Rate-limit model (decided)" and opens "**Selected:**", and §10.5 states staging as a definition —
+while others are recommendations. A decision in the roadmap is a **planning selection**: it commits the
+plan, and it is the position this ADR must work from. It is not an approved operational decision and
+not an implemented control. This ADR must adopt each position explicitly, with its parameters, or
+supersede it with recorded reasons.
+
+| Roadmap position | Where |
+| --- | --- |
+| A single `gthread` process with N threads at launch, with the process count stated publicly because it changes the effective rate limit | §10.2, §10.4 |
+| A coarse edge rate limit per client IP plus an in-process backstop; no shared store, no Redis | §10.4 |
+| In-process counters reset on restart, documented as a known limitation | §10.4 |
+| Staged HSTS (short `max-age` first, then increase), with the OWASP lockout warning recorded | §10.6 |
+| Logs never contain request bodies or engineering inputs; IP addresses truncated; retention stated; sentinel test | §10.7 |
+| Readiness runs one fixture through `engine.run` and fails closed | §10.2, §11 Phase 2 |
+| Promotion by immutable image digest; rollback by redeploying the previous digest, rehearsed once | §10.5 |
+| Staging must match production in image, environment, headers and handlers; divergence is a defect | §10.5 |
+
+**The rate-limit model in particular (D-10).** The roadmap's §10.4 selection — a coarse edge limit per
+client IP plus an in-process backstop, one `gthread` process at launch, no shared store — is the
+position this ADR has to resolve. Three things are still missing and only this ADR can supply them:
+
+1. the numbers: process and thread counts, the per-client window and threshold, and the edge rule;
+2. the accepted limitations, stated as limitations: in-process counters reset on restart, and with more
+   than one process the effective limit is a multiple of the configured value;
+3. the relationship between any **published** limit and the effective one, so the public statement
+   remains true when the configuration changes.
+
+Until those are recorded, D-10 is open at the operational level regardless of what the roadmap says,
+and no rate limiting is implemented.
+
+## Owner
+
+**Unresolved.** No person, role or team is established by repository evidence as the owner of
+deployment decisions, and none is invented here. D-3 and D-8 must name the people who hold the
+account and the alerts before this ADR can be completed.
+
+## Decision questions
+
+1. Which WSGI server and worker class, and why is that one sufficient for a single stateless service?
+2. How many processes and threads; given that choice, is the in-process limiter exact, and does the
+   public statement about limits remain true?
+3. How many proxy hops are trusted, and what exactly does that configuration assume about the edge?
+4. What is the complete header set, and how is it asserted in tests (M1) and against a deployment (M5)?
+5. What are the HSTS stages, the `max-age` values, and the preconditions for each step?
+6. Which routes are cacheable, and how is the calculation-route rule enforced so a new route cannot
+   silently inherit the wrong policy?
+7. What does `/readyz` do when the registry file is missing or the fixture fails, and what does the
+   edge do with a failing readiness probe?
+8. What is logged, in what format, for how long, readable by whom — and how is the prohibition on
+   logging engineering inputs proved?
+9. What triggers a deploy, what permissions does the job hold, and how is a bad deploy rolled back?
+10. What is the minimum staging definition, and what test detects staging/production divergence?
+
+## Phases in which the full ADR must be completed
+
+- **Stub:** Phase 0 (this file).
+- **Full ADR:** **Phase 2**, before `gunicorn.conf.py`, the `Dockerfile`, the header set and the deploy
+  job are written. Phase 1 must already have replaced the chart's inline `<style>` block, because the
+  strict CSP cannot be enabled before that.
+- **Reviews:** M6 (document review) in the Phase 2 change that implements it; M5 (deployment
+  verification) after staging is up.
+
+## Consequences of leaving it open
+
+Phase 2 cannot start: the header set, the cache policy, the health endpoints, the logging policy and
+the deploy job all depend on the topology. Leaving it open also leaves blockers B6–B11 of the roadmap
+unassignable, and leaves D-10 and D-12 without a place to be recorded.
