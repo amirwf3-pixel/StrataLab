@@ -4,7 +4,7 @@
   has been selected, and nothing described here is implemented.
 - **Date:** 2026-12-16 (stub created during Phase 0 preparation)
 - **Applies to:** `src/stratalab/web/app.py` runtime configuration, the process model, the HTTP header
-  set, the per-`(method, URL)` cache and indexing policy, `/livez`, `/readyz`, `/status`, logging, the container image, the
+  set, the per-`(endpoint, policy_method)` cache and indexing policy, `/livez`, `/readyz`, `/status`, logging, the container image, the
   deploy and rollback job, and staging.
 - **Related:** ADR [0005](0005-web-interface-flask.md) (the framework this topology serves), roadmap
   §10.1–§10.7 and §11 Phase 2, roadmap decision D-3 (hosting), D-8 (monitoring), D-10 (rate limits),
@@ -41,19 +41,29 @@ If and when taken, this ADR must record and justify:
    including the CSP (D-12), `X-Content-Type-Options`, frame embedding, referrer and permissions
    policies, and the HSTS rollout stages with their `max-age` progression.
 4. The cache and indexing policy per `(method, URL)` pair, expressed as a rule the application enforces
-   centrally rather than per view, **keyed on `(endpoint, method)`** — not on the path and not on a
-   broad route class, because `GET` and `POST` on `/procedures/<slug>` are governed independently:
-   `no-store` and `X-Robots-Tag: noindex` on every response of every calculation pair, error responses
-   included (roadmap §8.2.3).
-   The key cannot cover an **unmatched** request: a `405` is produced because no rule matched the
-   method, and there `request.endpoint` and `request.url_rule` are both `None` (framework behaviour, not
-   repository behaviour — roadmap §8.2 records the observation). The same is true of a `404` for a path
-   no rule matches. This ADR must therefore also record the **fallback**: `Cache-Control: no-store` and
-   `X-Robots-Tag: noindex` on every unmatched `404` and `405`; the `405`'s `Allow` set re-derived from
-   the URL map's valid methods for the requested path, never from `request.endpoint`; and where the
-   fallback is implemented — in the `after_request` hook, in the 404/405 handlers, or in both. A matched
-   automatic `OPTIONS` is not an unmatched request: it keeps its pair's policy. Roadmap §8.2, §8.2.1 and
-   §8.2.3 state the two rules; this stub adopts neither and decides nothing.
+   centrally rather than per view, **keyed on `(endpoint, policy_method)`** — not on the path and not on
+   a broad route class, because `GET` and `POST` on `/procedures/<slug>` are governed independently:
+   `no-store` and `X-Robots-Tag: noindex` on every response of every calculation endpoint's entries,
+   error responses raised inside a matched view included (roadmap §8.2.3).
+   `policy_method` is not always the request method, and this ADR must record the mapping it adopts:
+   `GET` consults the endpoint's `GET` entry; an **automatic `HEAD` consults the same `GET` entry**, so
+   its status and headers equal the `GET` response's — endpoint identity and policy-method normalization
+   are separate concepts, and the inheritance is a policy rule, not a consequence of the framework
+   routing `HEAD` to the `GET` view; a **matched automatic `OPTIONS` consults an explicit `OPTIONS`
+   entry** owned by the endpoint, never the `GET` entry, and that entry must be at least as restrictive
+   as the most restrictive entry the endpoint serves; a `POST` consults its `POST` entry. The `OPTIONS`
+   entry is a policy-registry entry and does not add an `OPTIONS` row to the canonical route table.
+   The key cannot cover an **unmatched** request, which is one with **no matched endpoint**:
+   `request.endpoint` and `request.url_rule` are both `None` (framework behaviour, not repository
+   behaviour — roadmap §8.2 records the observation). The named cases are a `405`, produced because no
+   rule matched the method, and a `404` for a path no rule matched, but the condition is what selects
+   the fallback, not the status code — a `429` raised by a `before_request` limiter on such a path is
+   unmatched too. This ADR must therefore also record the **fallback**: `Cache-Control: no-store` and
+   `X-Robots-Tag: noindex` on every response produced with no matched endpoint; the `405`'s `Allow` set
+   re-derived from the URL map's valid methods for the requested path, never from `request.endpoint`;
+   and where the fallback is implemented — in the `after_request` hook, in the 404/405 handlers, or in
+   both. Roadmap §8.2, §8.2.1 and §8.2.3 state the two rules; this stub adopts neither and decides
+   nothing.
 5. The health model: what `/livez` asserts (process up), what `/readyz` asserts (registry loads and a
    named fixture executes through `engine.run`), and what failure each returns.
 6. What `/status` exposes exactly — versions and a platform-supplied deployment commit, no uptime, no

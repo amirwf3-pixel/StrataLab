@@ -137,8 +137,11 @@ Phase 0 deliverable, their *implementation* is Phase 1, and their *publication* 
 
 ### 2.4 Verification status of the reproduced tables
 
-Roadmap §11 Phase 0, acceptance criterion 4: *"The route table is frozen and Phase 1 tests reference
-final URLs only — reviewed before Phase 1 opens (M6)."*
+Roadmap §11 Phase 0, acceptance criterion 4: *"The route contract is approved and frozen by a named
+person (M6). The evidence is the approval itself: a named reviewer, a date, and the frozen table —
+§8.2 of this document, unamended since that review — recorded in the decision record."* The criterion
+carries no Phase 1 evidence; that the freeze binds Phase 1 to these URLs is a constraint on Phase 1,
+stated in the roadmap's Phase 1 row and in §8.2.5, not a thing Phase 0 can demonstrate.
 
 Three different things are commonly conflated here. **Only the first has happened.**
 
@@ -224,7 +227,7 @@ precisely what level 2 exists for.
 | 11 | Verification facts preserved on all three surfaces, with a consistency requirement | Roadmap Phase 3, criterion 9 |
 | 12 | Homepage example chosen from an existing verified fixture; none invented | Roadmap Phase 3 |
 | 13 | Three legal routes plus a separate `/about`, all Phase 1 | Roadmap §8.2.1 |
-| 14 | Cache and indexing defined per `(method, URL)` and applied to every response on the pair; keyed on `(endpoint, method)` | Roadmap §8.2 preamble, §8.2.3, Phase 2 criterion 2 |
+| 14 | Cache and indexing defined per `(method, URL)` and applied to every response on the pair; keyed on `(endpoint, policy_method)` — `HEAD` consults the `GET` entry, `OPTIONS` has its own explicit entry rather than inheriting `GET`, and `POST` has its own (roadmap §8.2; refined after the third review's R1) | Roadmap §8.2 preamble, §8.2.3, Phase 2 criterion 2 |
 
 ### 2.7 Open issues this contract still hands to the reviewer
 
@@ -388,23 +391,34 @@ not met rather than merely unapproved.
 | 1 | No public text claims a capability, standard relationship or engineering status not recorded in a contract, the registry or the claims register | M6, M2 | **Not met** — the register exists as a draft; README and footer are unchanged; three claims need correction (P0-B10) |
 | 2 | The disclaimer text is approved for publication, and §8.2.4 records where its link appears on each page type | M6, M2 | **Not met** — the approval record has no row for `DISCLAIMER.md` beyond the pending one: no review reference, no approval and no hash. No page is required by this criterion |
 | 3 | The legal and about content set is supplied and approved — D-1 answered, identification and contact route recorded, terms, privacy and disclaimer text reviewed | M6, M2 | **Not met** — D-1 is unanswered and no content document exists, so the approval record's four rows are all `not supplied`. This is a content criterion; Phase 0 implements no page |
-| 4 | The route table is frozen and Phase 1 tests reference final URLs only | M6 | **Not met** — the table is proposed and unreviewed; that its transcription matches roadmap §8.2 has been checked and recorded (§2.4), which is not a review |
+| 4 | The route contract is approved and frozen by a named person, with the reviewer, the date and the unamended frozen table recorded | M6 | **Not met** — the table is proposed and unreviewed; that its transcription matches roadmap §8.2 has been checked and recorded (§2.4), which is not a review. No Phase 1 artefact is required for this criterion |
 | 5 | The claims register exists and covers every public sentence class | M6 | **Partially met** — the draft exists and covers README, templates, footer, disclaimer and proposed claims; review has not happened |
 
 ---
 
-## 7. Cross-references for the reviewer (recorded, not corrected)
+## 7. Observations and cross-reference corrections
 
-These are observations made while reproducing the tables. **The roadmap is not corrected here**: it is
-a merged, reviewed document, and the items below are recorded for whoever reviews them. The route
-contract itself was changed in both documents together — first by the owner's instruction (§2.6), then
-by the corrections an independent review required (roadmap Appendix A.6) — and every other item below is
-left standing in the roadmap.
+Three items were recorded while reproducing the tables. **Two are historical observations, left standing
+in the roadmap and recorded here for whoever reviews them**; the third was a cross-reference slip that
+has since been corrected in both documents. Nothing in this section is a review, an approval or a
+freeze, and correcting a cross-reference does not settle the question behind it.
 
-1. **§11.10 Phase 5 dependency.** The dependency map lists "publisher access (U-2)", but in §14.3
-   publisher access is **U-10** and U-2 is the German-identification / GDPR assumption. Likely a
-   cross-reference slip. The Phase 5 gate itself is unambiguous: without publisher access the two
-   editions stay `not_verified`.
+- **Corrected in the latest pass:** item 1 (the Phase 5 `U-2` / `U-10` slip). The correction is
+  recorded in the roadmap's Appendix A.8 (`R6`) and in the roadmap itself at §11.10; this record does
+  not thereby acquire an opinion on publisher access, which remains **U-10** and unresolved.
+- **Historical observations, left standing:** items 2 and 3. Item 2 was resolved by agreement between
+  the two documents rather than by a correction to one of them, and is marked as such; item 3 is a
+  property of the plan, not a defect to correct.
+
+The route contract itself was changed in both documents together — first by the owner's instruction
+(§2.6), then by the corrections three independent reviews required (roadmap Appendix A.6, then A.7, then
+A.8).
+
+1. **§11.10 Phase 5 dependency — corrected.** The dependency map listed "publisher access (U-2)", but
+   in §14.3 publisher access is **U-10**; U-2 is the German-identification / GDPR assumption. It was a
+   cross-reference slip, fixed in §11.10 of the roadmap in the latest pass (roadmap Appendix A.8, `R6`).
+   The Phase 5 gate itself is unchanged and unambiguous: without publisher access the two editions stay
+   `not_verified`.
 2. **§11 Phase 0 dependencies vs §11.10 — now resolved in both documents.** §11 names D-1, D-2, D-4,
    D-7 **and D-11**; §11.10 lists D-1, D-2, D-4, D-7. The roadmap now states that D-1, D-2, D-4 and D-7
    are **preconditions** recorded as resolved in §3 of this record, and that D-11 belongs to ADR 0007,

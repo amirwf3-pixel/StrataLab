@@ -76,7 +76,7 @@ is not a claim about the world and is therefore out of scope for a claims regist
 | --- | --- | --- |
 | `CR-R-` | `README.md` (current, public on GitHub) | 16 |
 | `CR-W-` | Web interface templates and static assets (currently local-only) | 12 |
-| `CR-D-` | `DISCLAIMER.md` (linked from README; to be linked from every page in Phase 0) | 5 |
+| `CR-D-` | `DISCLAIMER.md` (linked from README today; the pages it will be linked from are implemented in Phase 1 and later, after Phase 0 approves the text and records its intended placement) | 5 |
 | `CR-P-` | Proposed future public claims — none currently publishable | 8 |
 | `CR-X-` | Prohibited claims, with the permitted substitute | 10 |
 
@@ -554,7 +554,9 @@ are nonetheless evidence for the rows below.
 
 - **Wording (exact):** "**StrataLab is a calculation aid. It is not a substitute for engineering
   judgement, and it carries no official status of any kind.**"
-- **Surface:** `DISCLAIMER.md`; to be linked from every page in Phase 0.
+- **Surface:** `DISCLAIMER.md`, linked from each applicable page when that page is implemented (Phase 1
+  or later). Phase 0 approves the text and records its intended placement; it does not require the pages
+  to exist, and nothing here is publicly reachable until the publication gate of roadmap §8.2.
 - **Evidence:** consistent with the engine's scope, the verification states and §7.3 refusals.
 - **Classification:** `[V]` as a statement of position.
 - **Permitted:** as written, verbatim.

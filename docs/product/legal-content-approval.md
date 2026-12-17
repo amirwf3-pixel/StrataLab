@@ -100,17 +100,31 @@ and the document's path and version identifier go in the same row, so the check 
 Documented here so it does not have to be re-invented at review time, and so that the check is the same
 one the roadmap names (Phase 0 criteria 2–3, method M2).
 
+The procedure is fixed; its **input list is §3, and it grows as rows do**. Nothing in it is hard-coded
+to one filename, and nothing in it treats a computable hash as an approval.
+
+| Step | What it does | Failure condition |
+| --- | --- | --- |
+| 1 — select | Take every row of §3 whose "Product approval" column is not `*none*`. That is the set of documents claiming an approval | A row claims an approval but its "Approved SHA-256" is `—`: **fail**, an approval without a hash cannot be checked |
+| 2 — hash | Recompute the SHA-256 of every file named in the selected rows, from the repository root | A listed file is missing: **fail** |
+| 3 — compare | Compare each computed hash with the approved hash in the same row | Any difference: **fail** — the approved text is not the text in the repository, the approval has lapsed, and the row returns to `*none*` until the changed text is approved again |
+
+The command below performs step 2 for **every** document named in §3, including rows that are not
+approved. It derives its list from the table rather than from a hard-coded filename, so supplying and
+approving a new legal document means filling in its row — not editing the procedure.
+
 ```bash
 cd "$(git rev-parse --show-toplevel)"
-for f in DISCLAIMER.md; do
+for f in $(sed -n 's/^| [0-9]* | `\([^`]*\.md\)`.*/\1/p' docs/product/legal-content-approval.md); do
   printf '%s  %s\n' "$(sha256sum "$f" | cut -d' ' -f1)" "$f"
 done
 ```
 
-The check compares that output with the "Approved SHA-256" column of the matching row. A mismatch means
-the approved text is no longer the text in the repository, so the approval has lapsed and the row returns
-to `*none*` until the changed text is approved again. The check is deliberately trivial: it must be
-possible to run it by hand in a review and to automate it later without changing its meaning.
+Run today, that prints exactly one line — the hash of `DISCLAIMER.md`, which is **not** an approved hash
+and which steps 1 and 3 exclude, because row 1 carries `*none*` in the approval column. When rows 2–4
+acquire real filenames they appear in the same output without any change to the command. A hash that
+appears in the output is a fact about a file; only the §3 approval column and steps 1 and 3 turn it into
+an approval, and nothing else in this record or any commit can do that.
 
 ## 6. Cross-references
 
