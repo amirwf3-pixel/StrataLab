@@ -1,0 +1,107 @@
+# Accessibility statement — DRAFT, UNPUBLISHED, NOT A CLAIM
+
+> ## Status: draft only. Nothing here is approved, published or verified by testing.
+>
+> This file is the text a published statement *could* carry. It is **not** an accessibility statement:
+> it is not reachable at any URL (the reserved `/accessibility` route answers `404`), it is not linked
+> from any page, it has not been approved (`D-7` is open), and no browser, screen reader or audit has
+> been run against it. It makes **no** conformance claim, cites **no** standard as met, and asserts
+> **no** user outcome.
+>
+> **Prepared:** 2026-12-17 by the Arena agent, from the source at `9e63f68fe4f2c7aa71b3e596abe601afe1fc65a8`.
+> **Approver:** none. **Reviewer:** none. **Publication authority:** not granted.
+> **Why it exists:** so that the owner has concrete wording to approve, amend or reject, instead of a
+> governance item that cannot be closed.
+
+---
+
+## 1. Text proposed for publication (subject to approval and to §4)
+
+### Accessibility of this service
+
+StrataLab is a free calculation aid for three geotechnical procedures. This page describes what the
+service does for users with disabilities, what it does not do, and where it falls short of the standard
+its developers aim at.
+
+**The target we work to.** The engineering target is WCAG 2.2 level AA. It is a target, not a result.
+
+**What has been done.**
+
+- Every page declares its language, and uses a header, a navigation landmark, a main region and a
+  footer, so that assistive technology can move between regions.
+- Every input has a visible label, and the label states the unit the field expects.
+- The interface is plain HTML forms: it works with JavaScript disabled. Two conveniences need it —
+  adding or removing a sieve row in the particle-size table, and highlighting which specific-gravity
+  route the selected method uses. Without JavaScript the table submits the rows shown on the page, and
+  both gravity routes stay visible rather than one being emphasised.
+- When a submission cannot be read, a message near the top of the page names the problem and the
+  affected field is marked invalid. No value is sent to the calculation engine in that case.
+- No value is computed in the browser, so nothing depends on a script running.
+- The service can be zoomed and reflowed: no content is fixed to a pixel width, and the tables scroll
+  horizontally rather than being clipped.
+
+**Known gaps — stated plainly.**
+
+- Several interface elements do not meet the contrast the target requires. Measured from the declared
+  colours: the border of the input fields is 1.58 : 1 against its background (the target requires
+  3 : 1); the particle-size chart's axis is 2.45 : 1 and its tick marks 1.56 : 1; and the smallest
+  supporting text is 4.04–4.30 : 1 where 4.5 : 1 is required. Text in the body, labels and error
+  messages do exceed the requirement.
+- The service has **not** been tested with a screen reader, a magnifier, voice control or switch
+  access, and it has not been audited by anyone outside the project.
+- After a submission the page reloads and keyboard focus returns to the top of the document rather
+  than to the result or to the first field in error.
+- A hint or error beside a field is part of that field's label, so screen readers may read it as part
+  of the field's name.
+- There are no accounts, no stored history and no settings, so there is nothing to configure for a
+  disability; what the page shows is what the calculation produced.
+
+**Reporting a problem.** <!-- OWNER MUST SUPPLY: a contact route. No address, mailbox or form exists,
+and none is invented here. Without it this paragraph cannot be published. -->
+
+**How this statement is maintained.** It will be revised when the contrast defects are fixed, when the
+interface changes in a way that affects the list above, and when a dated accessibility pass is recorded.
+The date of the last revision will be shown with it. <!-- The date cannot be stated before the first
+approved revision exists. -->
+
+## 2. What each sentence above rests on
+
+A statement is only as good as the evidence behind it. Every factual sentence in §1 is traceable; none
+depends on a judgement that has not been made.
+
+| Sentence in §1 | Evidence | State |
+| --- | --- | --- |
+| language, landmarks (header / nav / main / footer) | `templates/base.html`: `<html lang="en">`, `<header>`, `<nav aria-label="Procedures">`, `<main>`, `<footer>` | verified by reading the source |
+| visible label and unit per input | `templates/_macros.html`: each control is wrapped in `<label class="field">` with a `.field-label` and a `.unit` chip | verified by reading the source |
+| works without JavaScript; two conveniences need it | `static/app.js`: `wireSieveTable` (add/remove rows) and `wireRouteHint` (route emphasis); the server renders the rows and both routes | verified by reading the source; **not** verified in a browser with scripting disabled |
+| error summary and invalid marking, nothing sent to the engine | `_macros.html` `form_alert` with `role="alert"`; `aria-invalid="true"` on the field; `forms.py` refuses before calling the engine; test `test_unparsable_number_is_refused_before_the_engine` | verified by source and tests |
+| no value computed in the browser | `app.js` computes nothing; `tests/web/test_web_layering.py` keeps arithmetic out of the interface layer | verified by source and tests |
+| reflow / no fixed widths / tables scroll | `app.css`: `.table-scroll { overflow-x: auto; }`, `max-width` in `ch` on prose blocks, one `34px` brand mark; no fixed-width containers | verified by reading the source; **not** verified in a browser at 320 px or 400 % zoom |
+| contrast figures | computed with the WCAG 2.2 relative-luminance formula over the declared hex values: `--line-strong` `#c4cfda` on `#ffffff` = 1.58 : 1; `.band .axis` `#9aa7b4` = 2.45 : 1; `.band .tick` `#c7d0da` = 1.56 : 1; `--muted` `#6b7c8c` on `#ffffff` = 4.30 : 1 and on `#f6f8fa` = 4.04 : 1; `--ink` `#14202b` = 16.52 : 1; `--ink-soft` `#46586a` = 7.33 : 1; error text `#a02c22` on `#fbeceb` = 6.36 : 1 | verified by computation; independent of a browser |
+| not tested with assistive technology, not audited | no such test or audit exists in the repository or in this session | verified by absence |
+| focus returns to the top after a submission | no focus-management code exists; the form is a normal POST that reloads the page | verified by source; **not** verified with a keyboard in a browser |
+| hint/error inside the label | the `number_input` macro places `.hint` and `.error` inside the `<label>` element | verified by source; the *consequence* for a screen reader's name computation is inferred from the markup, not measured |
+
+## 3. What must not be said, in this draft or anywhere else
+
+- No "conforms to", "complies with", "WCAG 2.2 AA compliant", "accessible", "certified accessible",
+  "audited", "screen-reader tested" — none of it is true, and the project's banned-vocabulary test
+  refuses part of that vocabulary in generated text.
+- No "we are committed to accessibility" sentence on its own: a commitment with no gap list beside it is
+  the marketing form of this problem.
+- No claim about a user's outcome ("fully usable with a screen reader").
+- No date of an audit, a pass or a review that has not happened.
+
+## 4. What is missing before this text may be published
+
+| # | Missing | Why it blocks publication | Who supplies it |
+| --- | --- | --- | --- |
+| 1 | `D-7` decision: the target, and the wording above approved or amended | the project forbids publishing an accessibility claim before `D-7` is approved | owner |
+| 2 | a dated M4 accessibility pass (browser, keyboard, zoom, at least one screen reader) | the roadmap requires it before the `/accessibility` route exists | Arena, in an environment with a browser (Phase 1 work) |
+| 3 | the contrast remediation, or the decision to publish with the gaps disclosed | publishing gaps that a four-value fix removes is a poor trade | owner authorises; Arena implements |
+| 4 | a contact route | a statement with no way to report a problem is not a statement | owner |
+| 5 | an authorised route and page | the route does not exist; creating it is Phase 1 work | owner authorises; Arena implements |
+| 6 | — an external audit, **only if** the word "audit" is to appear | otherwise the statement must say no audit was performed (as it does) | external professional, owner's choice |
+
+None of the six is closed by this file. The draft exists so that closing them is a matter of approval and
+evidence rather than of authorship.
