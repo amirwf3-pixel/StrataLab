@@ -40,17 +40,20 @@ its developers aim at.
 - The service can be zoomed and reflowed: no content is fixed to a pixel width, and the tables scroll
   horizontally rather than being clipped.
 
-**Known gaps — stated plainly.**
+**Known gaps — stated plainly.** One item below is closed, and it is kept and labelled rather than
+deleted, so that a fixed gap leaves a record instead of vanishing.
 
-- **Contrast — closed on 2026-12-17, and the closure measured rather than asserted.** Until
-  commit `15dfeb0`, the border of the input fields measured 1.58 : 1 (the target requires 3 : 1), the
-  particle-size chart's axis 2.45 : 1 and its tick marks 1.56 : 1, and the smallest supporting text
-  4.04–4.30 : 1 where 4.5 : 1 is required. Those four colours were darkened, and the declared values now
-  measure **3.36 / 3.32 / 3.15 : 1** for the control boundary, the chart axis and the ticks, and
-  **4.65 : 1 or better** for the supporting text, against the backgrounds they are drawn on. The body
-  text, labels and error messages exceeded the requirement before and still do. **This is a measurement
-  of the colours declared in the stylesheet and the chart, made by an automated test — not of rendered
-  pixels, not an audit, and not a conformance result.**
+- **Contrast — closed on 2026-12-17, and the closure measured rather than asserted.** The control
+  boundary now measures **3.36 / 3.27 / 3.15 : 1** against the three backgrounds it is drawn on, the
+  particle-size chart's axis **3.32 / 3.41 : 1**, its tick marks **3.15 / 3.24 : 1**, and the smallest
+  supporting text **4.65 : 1 or better**; body text, labels and error messages already exceeded the
+  requirement. **This is a measurement of the colours declared in the stylesheet and the chart, made by
+  an automated test — not of rendered pixels, not an audit, and not a conformance result.**
+  - *Superseded historical evidence — not a current known gap.* Before commit `15dfeb0` the same
+    elements measured 1.58 : 1 (the input border, against a 3 : 1 requirement), 2.45 : 1 (the chart
+    axis), 1.56 : 1 (the chart's tick marks) and 4.04–4.30 : 1 (the smallest supporting text, against
+    4.5 : 1). Those four colours were darkened in that commit. The figures are kept only as the record
+    of what the fix addressed, and they describe no current state of the interface.
 - The service has **not** been tested with a screen reader, a magnifier, voice control or switch
   access, and it has not been audited by anyone outside the project.
 - After a submission the page reloads and keyboard focus returns to the top of the document rather
