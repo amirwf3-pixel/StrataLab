@@ -26,6 +26,14 @@ public web product, without weakening any property the engine already guarantees
 > 3. **The interface now has a server entry point.** `wsgi.py`, `gunicorn.conf.py`, `Dockerfile` and
 >    [`docs/operations/deployment.md`](../operations/deployment.md) exist, and CI builds and serves the
 >    container. No deployment has been performed and **no public URL exists**.
+> 4. **The contrast defects of §0 findings 2–3 and of AX1, AX2 and §9.2 are fixed.** The remediation
+>    (`15dfeb0`) darkened four colour values and added `tests/web/test_contrast.py`. Measured current
+>    values: control boundary `#758fa9` **3.36 : 1** on `#ffffff`, **3.27** on `#fbfcfd`, **3.15** on
+>    `#f6f8fa`; chart axis `#7c8d9e` **3.41** on white, **3.32** on `#fbfcfd`; chart ticks `#7c91a9`
+>    **3.24** on white, **3.15** on `#fbfcfd`; `--muted` `#627281` **4.95 / 4.82 / 4.65 : 1** on the same
+>    three backgrounds. The ratios quoted further down this document are the **pre-fix audit values**,
+>    kept as history and labelled where they appear. These figures measure declared colours by computed
+>    test, not rendered pixels; they are not an audit and not a conformance result.
 >
 > This note records the change; it does not rewrite the roadmap's history. Where a later statement in
 > this document describes today's state and disagrees with this note, this note and the assessment govern.
@@ -62,11 +70,15 @@ exceptions that are editorial and organisational rather than technical.
    (`--surface-alt`), below the 4.5:1 minimum for normal-size text, and it is the colour of the
    explanatory text that carries the epistemic caveats — including `table.data th`, the column
    headings of every numeric table. `[V — computed from the declared hex values with the WCAG
-   relative-luminance formula]`
+   relative-luminance formula]` **Remediated 2026-12-17 (`15dfeb0`): `--muted` is now `#627281`, measuring
+   4.95 / 4.82 / 4.65 : 1 on `#ffffff`, `#fbfcfd` and `#f6f8fa`.**
 3. **The larger accessibility defect is non-text contrast, which no earlier draft addressed.** Input
    borders compute to **1.58:1** on white and the chart axis to **2.45:1**, against WCAG 2.2
    1.4.11's 3:1 requirement for interface components and meaningful graphics. This affects the
-   primary control users touch. `[V — computed]` (§3.4, §5.1, §9.2)
+   primary control users touch. `[V — computed]` (§3.4, §5.1, §9.2) **Remediated 2026-12-17 (`15dfeb0`):
+   the control boundary is now `#758fa9` (3.36 / 3.27 / 3.15 : 1 on white, `#fbfcfd`, `#f6f8fa`), the
+   chart axis `#7c8d9e` (3.41 on white, 3.32 on `#fbfcfd`) and the tick marks `#7c91a9` (3.24 on white,
+   3.15 on `#fbfcfd`).**
 4. **Two launch blockers are not technical.** No independent reviewer is available (`D3`) and the
    edition status of two of three cited standards is `not_verified` in the registry. A public service
    must present both facts, not conceal them; the roadmap therefore treats "publish the withheld
@@ -224,8 +236,8 @@ confirm it (§11). Percentages in the WCAG column are AA criteria.
 
 | # | Finding | WCAG | Class |
 | --- | --- | --- | --- |
-| AX1 | `--muted` (`#6b7c8c`) = **4.30:1** on `--surface`, **4.04:1** on `--bg`, **4.18:1** on `--surface-alt`. Used by `.hint` (0.78 rem), `.muted` (0.88 rem), `table.data td.source` (0.8 rem), **`table.data th` (0.76 rem)**, `.kv dt` (0.84 rem), footer (0.78 rem) | 1.4.3 | `[V]` computed |
-| AX2 | **Non-text contrast failures** (see table below): input borders **1.58:1**, chart axis **2.45:1**, both below 3:1 | 1.4.11 | `[V]` computed |
+| AX1 | `--muted` (`#6b7c8c`) = **4.30:1** on `--surface`, **4.04:1** on `--bg`, **4.18:1** on `--surface-alt`. Used by `.hint` (0.78 rem), `.muted` (0.88 rem), `table.data td.source` (0.8 rem), **`table.data th` (0.76 rem)**, `.kv dt` (0.84 rem), footer (0.78 rem). **Fixed in `15dfeb0`:** `--muted` is `#627281` = 4.95 (surface) / 4.65 (bg) / 4.82 (surface-alt) : 1 | 1.4.3 | `[V]` computed |
+| AX2 | **Non-text contrast failures at the audit** (see table below): input borders **1.58:1**, chart axis **2.45:1**, both below 3:1. **Fixed in `15dfeb0`:** boundary 3.36 / 3.27 / 3.15:1 (white / `#fbfcfd` / `#f6f8fa`), axis 3.41 / 3.32:1, ticks 3.24 / 3.15:1 (both white / `#fbfcfd`) | 1.4.11 | `[V]` computed |
 | AX3 | Only one responsive breakpoint (640 px); no tablet layout between 641 px and 1120 px, where the `.cards`, `.grid` and `.split` grids reflow only by `auto-fit` | 1.4.10 | `[V]` |
 | AX4 | No `prefers-color-scheme` support; single light theme. Not a defect, but it must be a deliberate decision | 1.4.3, 1.4.8 | `[V]` |
 | AX5 | Focus styling exists for `input`/`select` only, and it sets `outline: none` with a 16 %-alpha ring plus a border-colour change (`app.css:241-245`); no `:focus-visible` treatment for links, buttons or row controls | 2.4.7 | `[V]` |
@@ -244,9 +256,9 @@ confirm it (§11). Percentages in the WCAG column are AA criteria.
 
 | Element | Colour in use | Backgrounds it appears on | Computed ratio | Status |
 | --- | --- | --- | --- | --- |
-| Text/select border | `--line-strong` `#c4cfda` | `#ffffff`, `#f6f8fa`, `#fbfcfd` | **1.58 / 1.48 / 1.54** | Fails |
-| Chart axis stroke | `#9aa7b4` (`chart.py:327`) | `#ffffff` | **2.45** | Fails |
-| Chart tick strokes | `#c7d0da` | `#ffffff` | 1.56 | Decorative grid/ticks — judgement call, not a control |
+| Text/select border | `--line-strong` `#c4cfda` → `--control-line` `#758fa9` in `15dfeb0` | `#ffffff`, `#f6f8fa`, `#fbfcfd` | **1.58 / 1.48 / 1.54** → **3.36 / 3.15 / 3.27** | Was failing; **fixed in `15dfeb0`** |
+| Chart axis stroke | `#9aa7b4` (`chart.py:327`) → `#7c8d9e` in `15dfeb0` | `#ffffff` (and `#fbfcfd`) | **2.45** → **3.41** (white), **3.32** (`#fbfcfd`) | Was failing; **fixed in `15dfeb0`** |
+| Chart tick strokes | `#c7d0da` → `#7c91a9` in `15dfeb0` | `#ffffff` (and `#fbfcfd`) | 1.56 → **3.24** (white), **3.15** (`#fbfcfd`) | Was a judgement call; **now above 3:1 in any case** |
 | Hairline panel borders | `--line` `#dde4ea` | `#ffffff` | 1.28 | Decorative separation, not a control boundary |
 | Error border | `--err` `#a02c22` | `#ffffff` | 7.30 | Passes |
 | Focus border | `--accent` `#1f4e79` | `#ffffff` | 8.66 | Passes |
@@ -349,7 +361,8 @@ The product exists to preserve these. Any roadmap item that would weaken one is 
   (`w3.org/WAI/WCAG22/Understanding/contrast-minimum.html`)
 - **1.4.11 Non-text Contrast, AA** requires 3:1 for the visual information needed to identify user
   interface components and states, and for graphical objects required to understand content. This is
-  the criterion the interface currently fails on control borders and the chart axis (§3.4 AX2). `[E]`
+  the criterion the interface failed at the audit on control borders and the chart axis (§3.4 AX2);
+  those are fixed in `15dfeb0`, and current values are in the reconciliation §2.5. `[E]`
   (`w3.org/WAI/WCAG22/Understanding/non-text-contrast.html`)
 - **1.4.10 Reflow, AA** requires content to be presentable without loss of information or
   functionality, and **without scrolling in two dimensions** for vertically scrolling content at a
@@ -1092,9 +1105,19 @@ present. The direction extends it rather than replacing it. `[V]`
 All ratios computed with the WCAG relative-luminance formula against `#ffffff`, `#f6f8fa` and
 `#fbfcfd`.
 
-| Token | Current | Computed | Action | Rationale |
+> **State at this audit, and what was actually adopted (2026-12-17).** The ratios below are the pre-fix
+> measurements. The contrast remediation of `15dfeb0` adopted **smaller** changes than the candidates
+> this table proposed, because they were the lightest values that cleared each threshold: `--muted`
+> became `#627281` (4.95 / 4.82 / 4.65) rather than `#5b6b7a`; the input boundary became a new
+> `--control-line` `#758fa9` (3.36 / 3.27 / 3.15) rather than `#7d8b99`, leaving `--line-strong` for the
+> decorative rules; the chart axis became `#7c8d9e` (3.41 white, 3.32 `#fbfcfd`) and the ticks `#7c91a9`
+> (3.24 white, 3.15 `#fbfcfd`)
+> rather than `#7e8c9a`. **The "Change to" candidates below were not adopted**, and the shipped values
+> are asserted by `tests/web/test_contrast.py`. The rest of the token work in this table is unchanged.
+
+| Token | Current (pre-fix) | Computed (pre-fix) | Action proposed at the audit | Rationale |
 | --- | --- | --- | --- | --- |
-| `--muted` | `#6b7c8c` | 4.30 / 4.04 / 4.18 — **fails 4.5:1** | **Change** to `#5b6b7a` (5.48 / 5.15 / 5.34) | The caveat text is the product's differentiator and is currently its dimmest text, including table headers |
+| `--muted` | `#6b7c8c` | 4.30 / 4.04 / 4.18 — **fails 4.5:1** | **Change** to `#5b6b7a` (5.48 / 5.15 / 5.34) — *not adopted; see the note above* | The caveat text is the product's differentiator and is currently its dimmest text, including table headers |
 | Input border | `--line-strong` `#c4cfda` | 1.58 / 1.48 / 1.54 — **fails 3:1** | **Change** to `#7d8b99` (3.49 / 3.27 / 3.39) | 1.4.11: the field boundary is the affordance |
 | Chart axis | `#9aa7b4` | 2.45 — **fails 3:1** | **Change** to `#7e8c9a` (3.44) | Axis strokes carry meaning; grid lines stay decorative |
 | `--ok`, `--warn`, `--err`, `--note` | as declared | 5.43–6.36 on their soft backgrounds | Keep | Already pass; used semantically |
@@ -1356,7 +1379,7 @@ Every phase closes only when all of the following hold. They are not restated pe
 | | |
 | --- | --- |
 | **Objective** | Implement the route set §8.2 schedules for this phase — the `/procedures/<slug>` pair, the legacy redirects, the static and icon handlers, and the four informational pages whose content Phase 0 approved — and meet WCAG 2.2 AA on the three procedure pages, the start page and the catalogue; make the interface work at 320 CSS px without shrink-to-fit; and install the document-level regression protection and browser verification capability every later phase depends on. |
-| **Required repository changes** | `static/app.css`: token corrections per §9.2 (`--muted` `#5b6b7a`; input border `#7d8b99`; chart axis `#7e8c9a`), four breakpoints, `:focus-visible` token, target-size minimums including a first `.remove-row` rule, `scroll-margin-top`, tabular numerals, print identity; `templates/base.html`: skip link, meta description, `theme-color`, favicon, `<main id>`; `templates/_macros.html`: error-summary macro, `aria-describedby` wiring, `<caption>` and `scope="col"`/`scope="row"`, hint/error moved out of the `<label>`; procedure templates: fieldset/legend where fields form a group, `<noscript>` note, `tabindex="-1"` on the result heading, visually hidden completion announcement, `autocomplete="off"`; `web/forms.py`: error model extended to carry field id + message, decimal-comma acceptance at the form boundary with an explicit grouping-separator rule, invalid-form responses return **200** per ADR 0007; `web/chart.py`: replace the inline `<style>` block with SVG presentation attributes, width-aware label sizing, three width variants; **new `tests/web/test_documents_snapshot.py`** plus `tests/fixtures/documents/` holding the canonical text for every fixture; **new `tests/web/test_web_a11y.py`, `test_web_contrast.py` (text **and** non-text pairs), `test_web_form_numbers.py`, `test_web_csp.py`**; `pyproject.toml` `dev` extra gains `playwright` and a pinned browser build; `.github/workflows/ci.yml` gains a browser job (install browsers, run the M3 suite, upload traces) — the first CI change in this roadmap, scoped to `contents: read`; **routes**: `web/app.py` gains the canonical `/procedures/<slug>` pair, the 308 redirects of §8.2.2, the `/static/<path>` and `/favicon.ico` handlers (the static handler replacing the framework's default mount so its cache policy is controlled), and the `/about`, `/legal/terms`, `/legal/privacy` and `/legal/disclaimer` pages rendered from the text Phase 0 approved — no legal wording is drafted in this phase; a **single authoritative web-layer slug mapping** in `PAGES` (one entry per registered procedure, no duplicate slug, every slug resolving to one procedure, asserted by a test); **the endpoint-policy registry §8.2 defines, introduced in this phase**: one logical record per registered endpoint, holding that endpoint's `GET` and/or `POST` entries where it serves those methods and an explicit `OPTIONS` entry in every case — `GET`-only, `POST`-only, `GET`+`POST` and the legacy endpoints of §8.2.2 alike — each `OPTIONS` entry holding exactly `Cache-Control: no-store` and `X-Robots-Tag: noindex`, never inherited, defaulted or resolved by a lookup fallback (the values may come from a shared constant; the entry must be in the record), with the registry's physical shape and data structure decided by **ADR 0006**, accepted for that decision **before** the registry is implemented; **`tests/web/test_web_policy_registry.py`**, the structural test criterion (12) requires — it enumerates endpoints from the registry's own records, cross-checks that enumeration against this phase's route inventory, and inspects each record for its explicit `OPTIONS` entry, so it fails when the registry, a record or an entry is absent and cannot pass from observed HTTP headers; and **`tests/web/test_web_routes.py`**, one assertion per `(method, URL)` pair **introduced up to and including this phase** — not the whole of §8.2.1 — covering success and error responses, canonical behaviour, the five legacy redirect cases of §8.2.2, `HEAD` and `OPTIONS` semantics, `405` with a correct `Allow` set, the matched/unmatched cache and indexing rules of §8.2 (including the fallback for an unmatched `404` and `405`), and the cache and indexing headers of each pair, driven by a route inventory that fails when a pair introduced in the current phase has no assertion. Later phases extend that inventory as they add pairs. |
+| **Required repository changes** | `static/app.css`: token corrections per §9.2 (**the three contrast tokens are already applied in `15dfeb0` with the values recorded in §9.2's status note**), four breakpoints, `:focus-visible` token, target-size minimums including a first `.remove-row` rule, `scroll-margin-top`, tabular numerals, print identity; `templates/base.html`: skip link, meta description, `theme-color`, favicon, `<main id>`; `templates/_macros.html`: error-summary macro, `aria-describedby` wiring, `<caption>` and `scope="col"`/`scope="row"`, hint/error moved out of the `<label>`; procedure templates: fieldset/legend where fields form a group, `<noscript>` note, `tabindex="-1"` on the result heading, visually hidden completion announcement, `autocomplete="off"`; `web/forms.py`: error model extended to carry field id + message, decimal-comma acceptance at the form boundary with an explicit grouping-separator rule, invalid-form responses return **200** per ADR 0007; `web/chart.py`: replace the inline `<style>` block with SVG presentation attributes, width-aware label sizing, three width variants; **new `tests/web/test_documents_snapshot.py`** plus `tests/fixtures/documents/` holding the canonical text for every fixture; **new `tests/web/test_web_a11y.py`, `test_web_contrast.py` (text **and** non-text pairs), `test_web_form_numbers.py`, `test_web_csp.py`**; `pyproject.toml` `dev` extra gains `playwright` and a pinned browser build; `.github/workflows/ci.yml` gains a browser job (install browsers, run the M3 suite, upload traces) — the first CI change in this roadmap, scoped to `contents: read`; **routes**: `web/app.py` gains the canonical `/procedures/<slug>` pair, the 308 redirects of §8.2.2, the `/static/<path>` and `/favicon.ico` handlers (the static handler replacing the framework's default mount so its cache policy is controlled), and the `/about`, `/legal/terms`, `/legal/privacy` and `/legal/disclaimer` pages rendered from the text Phase 0 approved — no legal wording is drafted in this phase; a **single authoritative web-layer slug mapping** in `PAGES` (one entry per registered procedure, no duplicate slug, every slug resolving to one procedure, asserted by a test); **the endpoint-policy registry §8.2 defines, introduced in this phase**: one logical record per registered endpoint, holding that endpoint's `GET` and/or `POST` entries where it serves those methods and an explicit `OPTIONS` entry in every case — `GET`-only, `POST`-only, `GET`+`POST` and the legacy endpoints of §8.2.2 alike — each `OPTIONS` entry holding exactly `Cache-Control: no-store` and `X-Robots-Tag: noindex`, never inherited, defaulted or resolved by a lookup fallback (the values may come from a shared constant; the entry must be in the record), with the registry's physical shape and data structure decided by **ADR 0006**, accepted for that decision **before** the registry is implemented; **`tests/web/test_web_policy_registry.py`**, the structural test criterion (12) requires — it enumerates endpoints from the registry's own records, cross-checks that enumeration against this phase's route inventory, and inspects each record for its explicit `OPTIONS` entry, so it fails when the registry, a record or an entry is absent and cannot pass from observed HTTP headers; and **`tests/web/test_web_routes.py`**, one assertion per `(method, URL)` pair **introduced up to and including this phase** — not the whole of §8.2.1 — covering success and error responses, canonical behaviour, the five legacy redirect cases of §8.2.2, `HEAD` and `OPTIONS` semantics, `405` with a correct `Allow` set, the matched/unmatched cache and indexing rules of §8.2 (including the fallback for an unmatched `404` and `405`), and the cache and indexing headers of each pair, driven by a route inventory that fails when a pair introduced in the current phase has no assertion. Later phases extend that inventory as they add pairs. |
 | **Snapshot harness design** | Canonical serialisation already exists: `dump_document` uses `sort_keys=True`, `indent=2`, `ensure_ascii=False`, `allow_nan=False` and a trailing newline `[V]` (`serialization.py:89-108`). The harness stores the exact text for each of the 22 fixtures, hashes it, and compares byte-for-byte. Coverage is controlled: every registered procedure must have at least one snapshot per input branch that produces a document (accepted and rejected), asserted by a registry-driven test. Updates are **never** automatic in CI: an intentional change requires a recorded engineering reason, a `CHANGELOG.md` entry and a procedure-version bump where numbers change, and the regenerated file is reviewed in the pull request (M6). |
 | **Dependencies** | **Phase 0 accepted against criteria 1–5** — not the route freeze alone: the freeze (criterion 4) is one of five, and criteria 2–3 are the legal and about content. Plus the claims register, ADR 0007, **ADR 0006 accepted for its registry-shape decision** — the registry is this phase's deliverable, so that decision cannot wait for Phase 2, while the deployment-topology part of the same ADR stays a Phase 2 gate — the D-1 content approved and recorded in `legal-content-approval.md`, and a recorded implementation authorisation (§8.2). D-5 (decimal separator) and D-6 (error model) settled before merge. The four informational pages cannot merge before D-1 is answered and the content approved; their content is Phase 0's, their implementation is this phase's. **The Phase 0 freeze binds this phase**: implementation and tests use the frozen canonical URLs from §8.2 only, and any change to them requires the reviewed amendment process of §8.2.5 — a constraint this phase inherits, not evidence that Phase 0 is complete. **The re-split that placed them here is a proposed planning amendment requiring the Product Owner's confirmation at the M6 review (Appendix A.6 is history, not that confirmation).** |
 | **Priority / complexity** | P0 / Medium–High (the harness and the browser job are new capability, not styling). The four informational pages added by the Phase 0/Phase 1 re-split are an **unestimated scope increase**: no per-page effort figure is given here, because the estimate depends on D-1's content length and on how much of the page skeleton the accessibility work already builds, and a number invented today would be a guess dressed as a plan. What can be said without inventing anything: the phase now adds four routes, four templates and their content-binding tests on top of the work it already carried, which is why the rating rose from Medium to Medium–High. |
@@ -1748,7 +1771,7 @@ Review identifiers refer to the independent adversarial review of revision 1; AX
 
 | Review ID | Finding | Status | Where |
 | --- | --- | --- | --- |
-| A1 | WCAG 1.4.11 missing; input border 1.58:1, axis 2.45:1 | Corrected with element table, token candidates and CI test | AX2, §3.4, §5.1, §9.2, Phase 1 |
+| A1 | WCAG 1.4.11 missing; input border 1.58:1, axis 2.45:1 | Corrected with element table, token candidates and CI test; **remediated in `15dfeb0`** and asserted by `tests/web/test_contrast.py` | AX2, §3.4, §5.1, §9.2, Phase 1 |
 | A2 | 1.4.10 over-interpreted for tables | Corrected wording; per-case evaluation | §8.5 |
 | A3 | 2.4.11 cited but not operationalised | Corrected: `scroll-margin-top` + verification | AX14, §8.6 |
 | A4 | No post-submit focus or announcement | Corrected: focus, announcement, skip-to-result | AX15, §8.6, Phase 1 |

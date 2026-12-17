@@ -2,10 +2,11 @@
 
 > **Superseded on two points — 2026-12-17.** [`launch-gate-reconciliation.md`](launch-gate-reconciliation.md)
 > corrects this record in two places and leaves the rest standing. (1) This record says the *software*
-> was ready for publication; it was not — the interface's input borders measure 1.58 : 1 against a 3 : 1
-> non-text-contrast requirement, the chart axis 2.45 : 1, and the smallest supporting text
-> 4.04–4.30 : 1 against 4.5 : 1, all computed from the declared colours and all named as blocking by
-> risk `R3` in the roadmap. (2) This record's §11 condition 1 offers the owner the option of recording
+> was ready for publication; it was not — at `9e63f68` the interface's input borders measured 1.58 : 1
+> against a 3 : 1 non-text-contrast requirement, the chart axis 2.45 : 1, and the smallest supporting
+> text 4.04–4.30 : 1 against 4.5 : 1, all computed from the declared colours and all named as blocking by
+> risk `R3` in the roadmap. **All four were remediated in `15dfeb0`**, and the current values are in the
+> reconciliation §2.5. (2) This record's §11 condition 1 offers the owner the option of recording
 > that their jurisdiction requires no legal content; that option is withdrawn, because Phase 0
 > criterion 3 requires the text to be supplied and reviewed, and no self-certification discharges it.
 > The verdict in §11 is therefore replaced by the reconciliation's **NO-GO**, and its statement that
