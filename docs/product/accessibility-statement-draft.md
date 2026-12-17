@@ -40,13 +40,20 @@ its developers aim at.
 - The service can be zoomed and reflowed: no content is fixed to a pixel width, and the tables scroll
   horizontally rather than being clipped.
 
-**Known gaps — stated plainly.**
+**Known gaps — stated plainly.** One item below is closed, and it is kept and labelled rather than
+deleted, so that a fixed gap leaves a record instead of vanishing.
 
-- Several interface elements do not meet the contrast the target requires. Measured from the declared
-  colours: the border of the input fields is 1.58 : 1 against its background (the target requires
-  3 : 1); the particle-size chart's axis is 2.45 : 1 and its tick marks 1.56 : 1; and the smallest
-  supporting text is 4.04–4.30 : 1 where 4.5 : 1 is required. Text in the body, labels and error
-  messages do exceed the requirement.
+- **Contrast — closed on 2026-12-17, and the closure measured rather than asserted.** The control
+  boundary now measures **3.36 / 3.27 / 3.15 : 1** against the three backgrounds it is drawn on, the
+  particle-size chart's axis **3.32 / 3.41 : 1**, its tick marks **3.15 / 3.24 : 1**, and the smallest
+  supporting text **4.65 : 1 or better**; body text, labels and error messages already exceeded the
+  requirement. **This is a measurement of the colours declared in the stylesheet and the chart, made by
+  an automated test — not of rendered pixels, not an audit, and not a conformance result.**
+  - *Superseded historical evidence — not a current known gap.* Before commit `15dfeb0` the same
+    elements measured 1.58 : 1 (the input border, against a 3 : 1 requirement), 2.45 : 1 (the chart
+    axis), 1.56 : 1 (the chart's tick marks) and 4.04–4.30 : 1 (the smallest supporting text, against
+    4.5 : 1). Those four colours were darkened in that commit. The figures are kept only as the record
+    of what the fix addressed, and they describe no current state of the interface.
 - The service has **not** been tested with a screen reader, a magnifier, voice control or switch
   access, and it has not been audited by anyone outside the project.
 - After a submission the page reloads and keyboard focus returns to the top of the document rather
@@ -77,7 +84,7 @@ depends on a judgement that has not been made.
 | error summary and invalid marking, nothing sent to the engine | `_macros.html` `form_alert` with `role="alert"`; `aria-invalid="true"` on the field; `forms.py` refuses before calling the engine; test `test_unparsable_number_is_refused_before_the_engine` | verified by source and tests |
 | no value computed in the browser | `app.js` computes nothing; `tests/web/test_web_layering.py` keeps arithmetic out of the interface layer | verified by source and tests |
 | reflow / no fixed widths / tables scroll | `app.css`: `.table-scroll { overflow-x: auto; }`, `max-width` in `ch` on prose blocks, one `34px` brand mark; no fixed-width containers | verified by reading the source; **not** verified in a browser at 320 px or 400 % zoom |
-| contrast figures | computed with the WCAG 2.2 relative-luminance formula over the declared hex values: `--line-strong` `#c4cfda` on `#ffffff` = 1.58 : 1; `.band .axis` `#9aa7b4` = 2.45 : 1; `.band .tick` `#c7d0da` = 1.56 : 1; `--muted` `#6b7c8c` on `#ffffff` = 4.30 : 1 and on `#f6f8fa` = 4.04 : 1; `--ink` `#14202b` = 16.52 : 1; `--ink-soft` `#46586a` = 7.33 : 1; error text `#a02c22` on `#fbeceb` = 6.36 : 1 | verified by computation; independent of a browser |
+| contrast figures | computed with the WCAG 2.2 relative-luminance formula over the declared hex values, as of commit `15dfeb0`: `--control-line` `#758fa9` on `#ffffff` = 3.36 : 1, on `#fbfcfd` = 3.27 : 1, on `#f6f8fa` = 3.15 : 1; `.band .axis` `#7c8d9e` on `#fbfcfd` = 3.32 : 1 and on white 3.41 : 1; `.band .tick` `#7c91a9` on `#fbfcfd` = 3.15 : 1 and on white 3.24 : 1; `--muted` `#627281` on `#ffffff` = 4.95 : 1, on `#fbfcfd` = 4.82 : 1, on `#f6f8fa` = 4.65 : 1; `--ink` `#14202b` = 16.52 : 1; `--ink-soft` `#46586a` = 7.33 : 1; error text `#a02c22` on `#fbeceb` = 6.36 : 1. **Superseded pre-fix values** (`#c4cfda` 1.58 : 1, `#9aa7b4` 2.45 : 1, `#c7d0da` 1.56 : 1, `#6b7c8c` 4.04–4.30 : 1) are kept in [`launch-gate-reconciliation.md`](launch-gate-reconciliation.md) §2.5 | verified by computation in `tests/web/test_contrast.py`; independent of a browser, and **not** a rendering, audit or conformance result |
 | not tested with assistive technology, not audited | no such test or audit exists in the repository or in this session | verified by absence |
 | focus returns to the top after a submission | no focus-management code exists; the form is a normal POST that reloads the page | verified by source; **not** verified with a keyboard in a browser |
 | hint/error inside the label | the `number_input` macro places `.hint` and `.error` inside the `<label>` element | verified by source; the *consequence* for a screen reader's name computation is inferred from the markup, not measured |
@@ -98,7 +105,7 @@ depends on a judgement that has not been made.
 | --- | --- | --- | --- |
 | 1 | `D-7` decision: the target, and the wording above approved or amended | the project forbids publishing an accessibility claim before `D-7` is approved | owner |
 | 2 | a dated M4 accessibility pass (browser, keyboard, zoom, at least one screen reader) | the roadmap requires it before the `/accessibility` route exists | Arena, in an environment with a browser (Phase 1 work) |
-| 3 | the contrast remediation, or the decision to publish with the gaps disclosed | publishing gaps that a four-value fix removes is a poor trade | owner authorises; Arena implements |
+| 3 | ~~the contrast remediation~~ — **done in `15dfeb0`**, and asserted by `tests/web/test_contrast.py` | no longer outstanding; the statement may now describe the measured values above, subject to the other five rows | Arena (done) |
 | 4 | a contact route | a statement with no way to report a problem is not a statement | owner |
 | 5 | an authorised route and page | the route does not exist; creating it is Phase 1 work | owner authorises; Arena implements |
 | 6 | — an external audit, **only if** the word "audit" is to appear | otherwise the statement must say no audit was performed (as it does) | external professional, owner's choice |

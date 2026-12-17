@@ -90,13 +90,22 @@ missed: the *defects* are a launch blocker independently of the *statement*.
 - **What this reconciliation explicitly does *not* do:** decide the target, approve wording, publish a
   statement, waive the M4 pass, or create the route.
 
-### 2.5 Does anything else remain a genuine launch blocker? — **Yes: non-text contrast**
+### 2.5 Does anything else remain a genuine launch blocker? — **yes, as at `9e63f68`: non-text contrast (fixed in `15dfeb0`)**
+
+> **Status update, 2026-12-17 (added with the remediation PR; no decision changed).** The defect
+> below was **remediated in commit `15dfeb0a663c2541293ad15dd1fdbcff5b3a65e7`**, and the measurements in
+> the first table are **superseded** — they record what was true at `9e63f68`. The verified post-fix
+> values are in the second table. This annotation records a fact and a fix; the launch decision, the
+> accessibility target (`D-7`) and the verdict in §8 are **not** re-decided by it.
 
 The previous report said the software was ready and limited itself to "no browser run, so no accessibility
 claim". That was too soft. Three contrast failures are **computable from the source** and are exactly what
 the roadmap already flags as the project's largest accessibility defect (roadmap §0 finding 3; risk `R3`:
 *"Blocking; no launch without Phase 1"*). They were verified this session with the WCAG 2.2 relative-
-luminance formula over the declared hex values:
+luminance formula over the declared hex values. **These are the pre-fix values and are kept only as the
+record of what the remediation had to fix.**
+
+**Superseded measurements — state at `9e63f68`, before commit `15dfeb0`:**
 
 | Element | Colours | Ratio | Requirement | Verdict |
 | --- | --- | --- | --- | --- |
@@ -106,14 +115,36 @@ luminance formula over the declared hex values:
 | Hint and unit text | `--muted` `#6b7c8c` on white `4.30 : 1`, on `--bg` `#f6f8fa` **4.04 : 1** | 4.04–4.30 : 1 | 4.5 : 1 — SC 1.4.3 for normal text (12.5 px and 14 px) | fail |
 | Body text, labels, error text, band stroke | `#14202b`, `#46586a`, `#a02c22` on red-tint, `#1f4e79` on white | 6.36–16.52 : 1 | as above | pass |
 
+**Verified post-fix measurements — commit `15dfeb0`, by `tests/web/test_contrast.py`:**
+
+| Element | Colour after the fix | Ratio | Requirement | Verdict |
+| --- | --- | --- | --- | --- |
+| Input and select boundary | `#758fa9` on `#ffffff`, `#fbfcfd`, `#f6f8fa` | **3.36 / 3.27 / 3.15 : 1** | 3 : 1 — SC 1.4.11 | pass |
+| Chart axis line | `#7c8d9e` on `#fbfcfd` and white | **3.32 / 3.41 : 1** | 3 : 1 | pass |
+| Chart tick marks | `#7c91a9` on `#fbfcfd` and white | **3.15 / 3.24 : 1** | 3 : 1 | pass |
+| Hint, unit and footer text | `#627281` on `#ffffff`, `#fbfcfd`, `#f6f8fa` | **4.95 / 4.82 / 4.65 : 1** | 4.5 : 1 — SC 1.4.3 | pass |
+| Body text, labels, error text, band stroke | unchanged | 6.36–16.52 : 1 | as above | pass |
+
+Each new value is the lightest hue-preserving darkening of its predecessor that clears the threshold, so
+the design changes as little as the requirement allows. The control boundary became its own token,
+`--control-line`; `--line-strong` keeps its value for the decorative rules that carry no requirement. The
+chart's axis still measures darker than its ticks (3.32 vs 3.15), so the scale reads as before.
+
+**What this does and does not measure.** The test computes ratios from the **declared hex values** in
+`app.css` and `chart.py`. It does not render pixels, does not inspect a browser's computed styles, and is
+**not** an accessibility audit, a conformance test or a screen-reader test. Reverting the four values makes
+three of its six tests fail, which is how the regression was confirmed to be caught.
+
 Reproduce with the WCAG formula over those literals; the values are stable because they are hex constants,
 not rendered colours. What a browser was **not** used for: verifying that no other style overrides the
 border, and checking the focus ring visually. That does not change the computation: the observed ratio
 follows from the declared values.
 
-**Classification: a genuine software launch blocker, small and precisely specified.** It is not new
-feature work, and fixing it is *not* a superficial UI change made to close a governance item — it is the
-defect the project's own risk register names as blocking.
+**Classification (as at `9e63f68`): a genuine software launch blocker, small and precisely specified.**
+It was not new feature work, and fixing it was not a superficial UI change made to close a governance item
+— it is the defect the project's own risk register names as blocking. **It is now fixed** in `15dfeb0`
+and covered by a regression test; the classification is left as written because that is what the gate
+looked like when it was assessed.
 
 ## 3. Legal and jurisdiction handling
 
@@ -218,8 +249,8 @@ outstanding"*.
 
 | Gate | Verified status | Evidence / source | Blocker? | Exact resolution | Party |
 | --- | --- | --- | --- | --- | --- |
-| Non-text contrast (inputs, chart axis, ticks) | **fails** — 1.58 : 1, 2.45 : 1, 1.56 : 1 | §2.5; `app.css` `--line-strong`; `chart.py` `.axis`/`.tick` | **yes** | darken four colour literals to ≥3 : 1 against their backgrounds (e.g. `--line-strong` → a value ≥3 : 1 on white; `.axis` and `.tick` likewise), then re-run the computation as a test | Arena on authorisation |
-| Text contrast (hints, units, footer) | **fails** — 4.04–4.30 : 1 | §2.5; `--muted` | **yes** | darken `--muted` to ≥4.5 : 1 on both `#ffffff` and `#f6f8fa` | Arena on authorisation |
+| Non-text contrast (inputs, chart axis, ticks) | **was failing** — 1.58 : 1, 2.45 : 1, 1.56 : 1 at `9e63f68`; **fixed in `15dfeb0`** — 3.36 : 1, 3.32 : 1, 3.15 : 1 | §2.5; `app.css` `--control-line`; `chart.py` `.axis`/`.tick`; `tests/web/test_contrast.py` | **no** — remediated and covered by a regression test | done: four literals darkened, thresholds asserted | Arena (done) |
+| Text contrast (hints, units, footer) | **was failing** — 4.04–4.30 : 1 at `9e63f68`; **fixed in `15dfeb0`** — 4.65 : 1 or better on every background | §2.5; `--muted`; `tests/web/test_contrast.py` | **no** — remediated | done: `--muted` darkened | Arena (done) |
 | Security headers, caching, error pages, cross-origin POSTs | fixed and tested | `tests/web/test_web_response_policy.py`; CI green at `9e63f68` | no | — | — |
 | Production entry point and container | ready; CI builds and serves it | `Dockerfile`, `wsgi.py`, `gunicorn.conf.py`; container job in every run | no | — | — |
 | Dependency vulnerabilities | none known in the resolved deploy set | `pip-audit`, assessment §3.1 | no | re-run at each deploy | Arena/operator |
@@ -228,7 +259,7 @@ outstanding"*.
 
 | Dimension | State | What stands in the way |
 | --- | --- | --- |
-| **Software** | **not ready** — contrast fails the project's own blocking criterion; everything else audited and green | the four colour literals of §6.4 |
+| **Software** | **ready** as of `15dfeb0` — the contrast defect of §6.4 is fixed and covered by `tests/web/test_contrast.py`; everything else was audited and green | nothing, on the evidence recorded here; a browser-based pass is still outstanding by design (M4, Phase 1) |
 | **Legal** | **not ready** — no operator identity, contact route or legal text; sufficiency unassessed and not assessable here | `D-1`, `U-2` |
 | **Deployment** | **ready in the repository, not performed** — image, server config, notes and CI job exist; no account, no host, no URL | `D-3`; `D-2` for a domain |
 | **Operational** | **not ready** — no monitoring owner; rate limiting is the host's edge only and `D-10` is open | `D-8`, `D-10` |
@@ -236,20 +267,28 @@ outstanding"*.
 
 ## 7. What was *not* done here, deliberately
 
-No code or style change (including the contrast fix — that is a UI change, and this turn was scoped to
-reconciliation); no route created; no release; no deployment; no account; no legal text; no accessibility
+No code or style change **in the reconciliation turn** — including the contrast fix, which was a UI
+change and belonged to a separately authorised follow-up (commit `15dfeb0`, one test added, three files
+changed); no route created; no release; no deployment; no account; no legal text; no accessibility
 statement published; no owner decision recorded; no D/U item decided; no ADR accepted; `v0.1.0` untouched.
 
 ## 8. Verdict
 
 ### **NO-GO**
 
-Two genuine blockers prevent responsible publication at `9e63f68`, and neither can be closed by writing
-about it:
+> **Status update, 2026-12-17.** Blocker 1 below was remediated in `15dfeb0` and is covered by
+> `tests/web/test_contrast.py`; the software dimension now reads ready in §6.5. Blocker 2 is untouched.
+> **This verdict is not re-issued here**: whether the remaining gates justify publication, and when, is the
+> owner's launch-authorisation decision (§5 item 9), and the reconciliation's own rule is that only the
+> evidence for each gate, not a count of completed actions, produces a GO.
+
+Two genuine blockers prevented responsible publication at `9e63f68`, and neither could be closed by
+writing about it:
 
 1. **The interface's primary control fails non-text contrast** (1.58 : 1 against a 3 : 1 requirement), and
    the chart's axis fails it too (2.45 : 1), with hint text at 4.04–4.30 : 1 against 4.5 : 1. The project's
-   own risk register calls this blocking. It is small, well specified and mechanical to fix.
+   own risk register calls this blocking. It is small, well specified and mechanical to fix. **Fixed in
+   `15dfeb0`.**
 2. **No legal content exists and no legally sufficient text has been reviewed**: no operator
    identification, no contact route, no terms, no privacy notice, and an unapproved disclaimer. Whether
    any of it is statutorily required in Iran is a legal question this assessment does not answer; the
@@ -262,8 +301,8 @@ necessary, and only the evidence for each gate — not a count of completed acti
 
 **Path from here, in order:**
 
-1. **Authorise or decline the contrast remediation** (owner). Authorised, Arena fixes four colour literals,
-   adds a contrast assertion to the test suite, and the software dimension becomes ready.
+1. ~~**Authorise or decline the contrast remediation** (owner).~~ **Done:** authorised, implemented in
+   `15dfeb0`, asserted by `tests/web/test_contrast.py`; the software dimension reads ready in §6.5.
 2. **Supply `D-1`** (owner, with advice where the owner chooses to rely on it) and record it in
    `legal-content-approval.md`, with hashes.
 3. **Record the owner decisions** in §5 items 1–4, 6–8, as the owner sees fit.
