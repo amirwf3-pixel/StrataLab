@@ -27,9 +27,9 @@ It is **not**:
 - an approval. Nothing here is approved, and no row is marked approved;
 - legal text. No terms, privacy notice, imprint or disclaimer is drafted here, and nothing here is
   offered as legally sufficient;
-- a licence to publish. Phase 0 also requires a README rewrite, a footer rewrite, a disclaimer link on
-  every page, and three legal pages; all four remain **blocked** (see §5 of
-  [`phase0_decision_record.md`](phase0_decision_record.md));
+- a licence to publish. Phase 0 also requires a README rewrite, a footer rewrite, the approved legal and
+  about content, and a reviewed route contract; Phase 1 then renders that content on four pages. All of
+  it remains **blocked** (see §5 of [`phase0_decision_record.md`](phase0_decision_record.md));
 - evidence in itself. Every row cites evidence that exists in the repository at the commit named
   above, or states that the evidence does not exist.
 

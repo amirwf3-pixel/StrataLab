@@ -4,7 +4,7 @@
   has been selected, and nothing described here is implemented.
 - **Date:** 2026-12-16 (stub created during Phase 0 preparation)
 - **Applies to:** `src/stratalab/web/app.py` runtime configuration, the process model, the HTTP header
-  set, the route-class cache policy, `/livez`, `/readyz`, `/status`, logging, the container image, the
+  set, the per-`(method, URL)` cache and indexing policy, `/livez`, `/readyz`, `/status`, logging, the container image, the
   deploy and rollback job, and staging.
 - **Related:** ADR [0005](0005-web-interface-flask.md) (the framework this topology serves), roadmap
   §10.1–§10.7 and §11 Phase 2, roadmap decision D-3 (hosting), D-8 (monitoring), D-10 (rate limits),
@@ -40,8 +40,11 @@ If and when taken, this ADR must record and justify:
 3. The complete response-header set and its values, and the route class to which each header applies —
    including the CSP (D-12), `X-Content-Type-Options`, frame embedding, referrer and permissions
    policies, and the HSTS rollout stages with their `max-age` progression.
-4. The cache policy per route class, expressed as a rule the application enforces centrally rather
-   than per view: `no-store` and `X-Robots-Tag: noindex` on every calculation response.
+4. The cache and indexing policy per `(method, URL)` pair, expressed as a rule the application enforces
+   centrally rather than per view, **keyed on `(endpoint, method)`** — not on the path and not on a
+   broad route class, because `GET` and `POST` on `/procedures/<slug>` are governed independently:
+   `no-store` and `X-Robots-Tag: noindex` on every response of every calculation pair, error responses
+   included (roadmap §8.2.3).
 5. The health model: what `/livez` asserts (process up), what `/readyz` asserts (registry loads and a
    named fixture executes through `engine.run`), and what failure each returns.
 6. What `/status` exposes exactly — versions and a platform-supplied deployment commit, no uptime, no
@@ -57,7 +60,10 @@ If and when taken, this ADR must record and justify:
 - It does not select a domain or public name (**D-2**).
 - It does not resolve the rate-limit model (**D-10**) or the CSP strategy (**D-12**); it is the
   document in which their outcomes must be recorded once decided.
-- It states no header values. None has been chosen.
+- It states no header values. None has been chosen. The roadmap proposes default values in §8.2.3
+  (`max-age=300`, `3600`, `86400`, the `immutable` condition on hashed filenames, and the redirect's
+  `max-age=3600`); they are defaults for this ADR to adopt, change or reject, not decisions, and this
+  stub adopts none of them.
 
 ## Material carried from the roadmap (positions, not adopted here)
 
