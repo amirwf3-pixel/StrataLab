@@ -451,6 +451,19 @@ def create_app() -> Flask:
         origin = request.headers.get("Origin")
         if origin is None:
             return
+        if origin.strip().lower() == "null":
+            # Every response of this application carries ``Referrer-Policy:
+            # no-referrer``, and Fetch replaces the origin of a request with
+            # ``null`` when the referrer policy forbids a referrer. Chromium and
+            # Firefox therefore submit a same-origin form with ``Origin: null``,
+            # which this guard used to refuse: the interface could not compute at
+            # all in a browser, while the CLI and the test client, which send no
+            # Origin, were unaffected. The browser's own Fetch Metadata header is
+            # what remains, and a browser sets it itself, so a page on another
+            # origin cannot claim ``same-origin`` for it.
+            if request.headers.get("Sec-Fetch-Site", "").strip().lower() == "same-origin":
+                return
+            abort(403)
         if not _same_origin(origin, request.scheme, request.host):
             abort(403)
 

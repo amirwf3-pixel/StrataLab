@@ -291,6 +291,52 @@ def test_version_falls_back_when_no_distribution_is_installed(
     assert "engine development checkout" in body
 
 
+def test_a_browser_submission_with_a_null_origin_is_accepted(client: FlaskClient) -> None:
+    """A same-origin submission a browser marks with ``Origin: null`` is served.
+
+    Every response carries ``Referrer-Policy: no-referrer``, and Fetch replaces a
+    request's origin with ``null`` when the referrer policy forbids a referrer.
+    Chromium and Firefox consequently post this application's own forms with
+    ``Origin: null``; before this test existed, that submission was refused with
+    403 and no calculation could be run in a browser at all.
+
+    Args:
+        client: Test client of the interface.
+    """
+    accepted = client.post(
+        "/water-content",
+        data=WATER_CONTENT_FORM,
+        headers={"Origin": "null", "Sec-Fetch-Site": "same-origin"},
+    )
+    assert accepted.status_code == 200
+    assert "Water content" in accepted.get_data(as_text=True)
+    assert accepted.headers["Referrer-Policy"] == "no-referrer"
+
+
+def test_a_null_origin_is_refused_without_same_origin_metadata(client: FlaskClient) -> None:
+    """``Origin: null`` is not a pass by itself: the browser must say same-origin.
+
+    Args:
+        client: Test client of the interface.
+    """
+    cross_site = client.post(
+        "/water-content",
+        data=WATER_CONTENT_FORM,
+        headers={"Origin": "null", "Sec-Fetch-Site": "cross-site"},
+    )
+    assert cross_site.status_code == 403
+
+    bare = client.post("/water-content", data=WATER_CONTENT_FORM, headers={"Origin": "null"})
+    assert bare.status_code == 403
+
+    same_site = client.post(
+        "/water-content",
+        data=WATER_CONTENT_FORM,
+        headers={"Origin": "null", "Sec-Fetch-Site": "same-site"},
+    )
+    assert same_site.status_code == 403
+
+
 def test_cross_origin_submission_is_refused(client: FlaskClient) -> None:
     """A POST a browser marks as cross-origin is refused before it is read.
 

@@ -296,13 +296,12 @@ def test_keyboard_navigation_reaches_every_control(page: Any, base_url: str) -> 
 
 def test_focus_indicators_are_visible(page: Any, base_url: str, artifacts: Path) -> None:
     """An input, a select, a navigation link and the submit button each show focus."""
-    page.goto(f"{base_url}/water-content")
-
     for description, predicate in (
         ("the container mass input", lambda state: state.get("id") == "container_mass"),
         ("the mass unit select", lambda state: state.get("id") == "mass_unit"),
         ("the submit button", lambda state: state.get("type") == "submit"),
     ):
+        page.goto(f"{base_url}/water-content")
         state, _ = tab_until(page, predicate, description)
         assert focus_is_visible(state), f"{description} has no visible focus: {state}"
 
@@ -525,14 +524,20 @@ def test_print_styles_produce_a_usable_page(page: Any, base_url: str, artifacts:
     page.emulate_media(media="print")
 
     display = page.evaluate(
-        """() => ({
-          topbar: getComputedStyle(document.querySelector('.topbar')).display,
-          footer: getComputedStyle(document.querySelector('.footer')).display,
-          skip: getComputedStyle(document.querySelector('.skip')).display,
-          button: getComputedStyle(document.querySelector('button')).display,
-          main: getComputedStyle(document.querySelector('main')).display,
-          overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-        })"""
+        """() => {
+          const read = (selector) => {
+            const element = document.querySelector(selector);
+            return element ? getComputedStyle(element).display : 'missing';
+          };
+          return {
+            topbar: read('.topbar'),
+            footer: read('.footer'),
+            skip: read('.skip'),
+            button: read('button'),
+            main: read('main'),
+            overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          };
+        }"""
     )
     assert display["topbar"] == "none", display
     assert display["footer"] == "none", display
@@ -554,10 +559,28 @@ def test_no_page_overflows_horizontally_at_a_test_viewport(
     page.set_viewport_size({"width": width, "height": 900})
     for path in PAGES:
         page.goto(f"{base_url}{path}")
-        overflow = page.evaluate(
-            "document.documentElement.scrollWidth - document.documentElement.clientWidth"
+        measured = page.evaluate(
+            """() => {
+              const viewport = document.documentElement.clientWidth;
+              const widest = [...document.querySelectorAll('body *')]
+                .map((element) => ({
+                  tag: element.tagName,
+                  id: element.id || null,
+                  cls: typeof element.className === 'string' ? element.className : null,
+                  right: Math.round(element.getBoundingClientRect().right),
+                }))
+                .filter((entry) => entry.right > viewport + 1)
+                .slice(0, 8);
+              return {
+                overflow: document.documentElement.scrollWidth - viewport,
+                widest,
+              };
+            }"""
         )
-        assert overflow <= 1, f"{path} overflows by {overflow} px at {width} px"
+        assert measured["overflow"] <= 1, (
+            f"{path} overflows by {measured['overflow']} px at {width} px; "
+            f"elements past the viewport: {measured['widest']}"
+        )
         slug = path.strip("/").replace("/", "-") or "index"
         screenshot(page, artifacts, f"viewport-{width}-{slug}.png", full_page=True)
 
