@@ -14,33 +14,44 @@
 {% endif %}
 {% endmacro %}
 
+{% macro _describedby(name, hint, error) %}{% if hint %}{{ name }}-hint{% if error %} {{ name }}-error{% endif %}{% elif error %}{{ name }}-error{% endif %}{% endmacro %}
+
+{# The label names the control and holds nothing else: the hint and the validation
+   message sit beside it and are attached to the control by aria-describedby, so
+   neither becomes part of its accessible name. #}
+
 {% macro number_input(name, label, value='', unit='', hint='', error='') %}
-<label class="field{% if error %} has-error{% endif %}">
-  <span class="field-label">{{ label }}{% if unit %}<span class="unit">{{ unit }}</span>{% endif %}</span>
-  <input type="number" step="any" inputmode="decimal" name="{{ name }}" value="{{ value }}"{% if error %} aria-invalid="true"{% endif %}>
-  {% if hint %}<span class="hint">{{ hint }}</span>{% endif %}
-  {% if error %}<span class="error">{{ error }}</span>{% endif %}
-</label>
+{% set described = _describedby(name, hint, error) %}
+<div class="field{% if error %} has-error{% endif %}">
+  <label class="field-label" for="{{ name }}">{{ label }}{% if unit %}<span class="unit">{{ unit }}</span>{% endif %}</label>
+  <input type="number" step="any" inputmode="decimal" id="{{ name }}" name="{{ name }}" value="{{ value }}"{% if described %} aria-describedby="{{ described }}"{% endif %}{% if error %} aria-invalid="true"{% endif %}>
+  {% if hint %}<span class="hint" id="{{ name }}-hint">{{ hint }}</span>{% endif %}
+  {% if error %}<span class="error" id="{{ name }}-error">{{ error }}</span>{% endif %}
+</div>
 {% endmacro %}
 
-{% macro text_input(name, label, value='', hint='') %}
-<label class="field">
-  <span class="field-label">{{ label }}</span>
-  <input type="text" name="{{ name }}" value="{{ value }}" autocomplete="off">
-  {% if hint %}<span class="hint">{{ hint }}</span>{% endif %}
-</label>
+{% macro text_input(name, label, value='', hint='', error='') %}
+{% set described = _describedby(name, hint, error) %}
+<div class="field{% if error %} has-error{% endif %}">
+  <label class="field-label" for="{{ name }}">{{ label }}</label>
+  <input type="text" id="{{ name }}" name="{{ name }}" value="{{ value }}" autocomplete="off"{% if described %} aria-describedby="{{ described }}"{% endif %}{% if error %} aria-invalid="true"{% endif %}>
+  {% if hint %}<span class="hint" id="{{ name }}-hint">{{ hint }}</span>{% endif %}
+  {% if error %}<span class="error" id="{{ name }}-error">{{ error }}</span>{% endif %}
+</div>
 {% endmacro %}
 
-{% macro select_input(name, label, options, selected, hint='') %}
-<label class="field">
-  <span class="field-label">{{ label }}</span>
-  <select name="{{ name }}">
+{% macro select_input(name, label, options, selected, hint='', error='') %}
+{% set described = _describedby(name, hint, error) %}
+<div class="field{% if error %} has-error{% endif %}">
+  <label class="field-label" for="{{ name }}">{{ label }}</label>
+  <select id="{{ name }}" name="{{ name }}"{% if described %} aria-describedby="{{ described }}"{% endif %}{% if error %} aria-invalid="true"{% endif %}>
     {% for option in options %}
     <option value="{{ option }}"{% if option == selected %} selected{% endif %}>{{ option }}</option>
     {% endfor %}
   </select>
-  {% if hint %}<span class="hint">{{ hint }}</span>{% endif %}
-</label>
+  {% if hint %}<span class="hint" id="{{ name }}-hint">{{ hint }}</span>{% endif %}
+  {% if error %}<span class="error" id="{{ name }}-error">{{ error }}</span>{% endif %}
+</div>
 {% endmacro %}
 
 {% macro value(value) %}{% if value is boolean %}{{ 'yes' if value else 'no' }}{% elif value is number %}{{ value|num }}{% elif value is none %}&mdash;{% else %}{{ value }}{% endif %}{% endmacro %}
@@ -111,7 +122,7 @@
   <div class="table-scroll">
     <table class="data">
       <thead>
-        <tr><th>#</th><th>Step</th><th>Expression</th><th class="num">Value</th><th>Unit</th><th>Source</th></tr>
+        <tr><th scope="col">#</th><th scope="col">Step</th><th scope="col">Expression</th><th scope="col" class="num">Value</th><th scope="col">Unit</th><th scope="col">Source</th></tr>
       </thead>
       <tbody>
         {% for step in trace.steps %}

@@ -16,9 +16,11 @@
   <form method="post" action="{{ url_for('procedure', slug=page.slug) }}" novalidate>
     <div class="grid">
       {{ select_input('mass_unit', 'Mass unit', mass_units, state.selected_mass_unit,
-                      'Applies to all three masses. The engine converts them to kilograms internally.') }}
+                      'Applies to all three masses. The engine converts them to kilograms internally.',
+                      error=state.errors.get('mass_unit', '')) }}
       {{ text_input('sample_id', 'Sample identifier (optional)', state.values.get('sample_id', ''),
-                    'Copied into the output document so a result can be traced back to its record.') }}
+                    'Copied into the output document so a result can be traced back to its record.',
+                    error=state.errors.get('sample_id', '')) }}
       {{ number_input('container_mass', 'Container mass', state.values.get('container_mass', ''),
                       unit=state.selected_mass_unit,
                       hint='Empty container, before the specimen is added.',
