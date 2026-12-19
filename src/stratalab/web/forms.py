@@ -60,6 +60,33 @@ class FormState:
         """
         return bool(self.errors)
 
+    @property
+    def selected_mass_unit(self) -> str:
+        """Return the mass unit the form is actually showing.
+
+        A submitted unit the engine does not offer is replaced by the default,
+        which is what the selector falls back to, so the label beside a mass and
+        the selector cannot disagree with each other or with the unit a
+        resubmission would send.
+
+        Returns:
+            The submitted unit when it is one the engine offers, otherwise the
+            default mass unit.
+        """
+        value = self.values.get("mass_unit", "")
+        return value if value in MASS_UNITS else DEFAULT_MASS_UNIT
+
+    @property
+    def selected_opening_unit(self) -> str:
+        """Return the sieve-opening unit the form is actually showing.
+
+        Returns:
+            The submitted unit when it is one the engine offers, otherwise the
+            default opening unit.
+        """
+        value = self.values.get("opening_unit", "")
+        return value if value in LENGTH_UNITS else DEFAULT_OPENING_UNIT
+
 
 class FormError(Exception):
     """Raised when a submission cannot be turned into a document at all."""

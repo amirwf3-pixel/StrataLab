@@ -63,7 +63,7 @@
 <ul class="checklist">
   {% for key, item in mapping.items() %}
   <li class="{{ 'met' if item else 'unmet' }}">
-    <span class="mark" aria-hidden="true">{{ 'met' if item else 'not met' }}</span>
+    <span class="mark">{{ 'met' if item else 'not met' }}</span>
     {{ key|replace('_', ' ') }}
   </li>
   {% endfor %}
@@ -201,7 +201,8 @@
     <span class="hint">Runs the same procedure again on the submitted inputs and returns the document.</span>
   </form>
   {% else %}
-  <p class="muted">No download is offered: the engine produced no result document for this input.</p>
+  <p class="muted">No file is offered: when a procedure rejects its input the command line writes no
+  document, and this page follows it. The JSON document further down is shown for inspection only.</p>
   {% endif %}
 </section>
 {% endmacro %}
@@ -209,6 +210,11 @@
 {% macro json_section(run) %}
 <section class="panel" id="json">
   <h2>Complete JSON document</h2>
+  {% if not run.ok %}
+  <p class="muted">Status <code>{{ run.status }}</code>. The command line writes no file for a rejected
+  input; this document is shown so the diagnostics, the input echo and the recorded basis can be read
+  together. It is not a result document and cannot be downloaded.</p>
+  {% endif %}
   <details>
     <summary>Show the full document ({{ run.json_text|length }} characters)</summary>
     <pre class="json">{{ run.json_text }}</pre>

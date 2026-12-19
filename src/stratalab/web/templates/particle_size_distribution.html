@@ -16,17 +16,17 @@
   {{ form_alert(state) }}
   <form method="post" action="{{ url_for('procedure', slug=page.slug) }}" novalidate>
     <div class="grid">
-      {{ select_input('mass_unit', 'Mass unit', mass_units, state.values.get('mass_unit', default_mass_unit),
+      {{ select_input('mass_unit', 'Mass unit', mass_units, state.selected_mass_unit,
                       'Applies to the total dry mass, the pan mass and every retained mass.') }}
-      {{ select_input('opening_unit', 'Opening unit', length_units, state.values.get('opening_unit', default_opening_unit),
+      {{ select_input('opening_unit', 'Opening unit', length_units, state.selected_opening_unit,
                       'Applies to every sieve opening in the table.') }}
       {{ text_input('sample_id', 'Sample identifier (optional)', state.values.get('sample_id', '')) }}
       {{ number_input('total_dry_mass', 'Total dry mass', state.values.get('total_dry_mass', ''),
-                      unit=state.values.get('mass_unit', default_mass_unit),
+                      unit=state.selected_mass_unit,
                       hint='Dry mass of the whole specimen before sieving.',
                       error=state.errors.get('total_dry_mass', '')) }}
       {{ number_input('pan_mass', 'Pan mass', state.values.get('pan_mass', ''),
-                      unit=state.values.get('mass_unit', default_mass_unit),
+                      unit=state.selected_mass_unit,
                       hint='Material retained in the pan below the finest sieve.',
                       error=state.errors.get('pan_mass', '')) }}
     </div>
