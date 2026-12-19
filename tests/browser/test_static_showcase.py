@@ -98,7 +98,7 @@ def _measure_layout(page: Any) -> dict[str, Any]:
             })
             .map((element) => ({tag: element.tagName, className: String(element.className),
               left: Math.round(element.getBoundingClientRect().left),
-              right: Math.round(element.getBoundingClientRect().right)});
+              right: Math.round(element.getBoundingClientRect().right)}));
           const clippedText = [...document.querySelectorAll('body *')]
             .filter((element) => {
               if (element.closest('.hero-orbit') || element.matches('.hero')) return false;
@@ -240,6 +240,7 @@ def test_all_section_navigation_links_and_static_resources_load(
         section_links = page.locator('a[href^="#"]')
         hrefs = sorted(
             set(section_links.evaluate_all("anchors => anchors.map(a => a.getAttribute('href'))"))
+            - {"#main"}  # The skip link is tested with keyboard activation above.
         )
         for href in hrefs:
             target_id = href.removeprefix("#")
