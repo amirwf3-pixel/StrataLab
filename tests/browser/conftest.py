@@ -133,7 +133,7 @@ def base_url(artifacts: Path) -> Iterator[str]:
 
 
 @pytest.fixture(scope="session")
-def browser(base_url: str, artifacts: Path) -> Iterator[Any]:
+def browser(artifacts: Path) -> Iterator[Any]:
     """Launch the browser named by ``BROWSER`` and record its version.
 
     Yields:
@@ -152,7 +152,6 @@ def browser(base_url: str, artifacts: Path) -> Iterator[Any]:
                     f"playwright: {_playwright_version()}",
                     f"python: {sys.version.split()[0]}",
                     f"platform: {sys.platform}",
-                    f"base url: {base_url}",
                 ]
             )
             + "\n",
