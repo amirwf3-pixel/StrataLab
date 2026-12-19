@@ -155,7 +155,7 @@ jobs:
       - name: Install the application, its WSGI server and the browser driver
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -e ".[web,browser]"
+          python -m pip install -e ".[dev,browser]"
           python -m pip install "gunicorn>=23,<24"
 
       - name: Install the browser
@@ -169,7 +169,24 @@ jobs:
       - name: Run the browser suite
         env:
           BROWSER: ${{ matrix.browser }}
-        run: pytest -m browser -q --no-header
+        run: |
+          set -o pipefail
+          pytest -m browser -q --no-header --tb=short 2>&1 | tee browser.log
+
+      - name: Report a failure in the check itself
+        if: failure()
+        run: |
+          python - <<'PY'
+          import pathlib
+
+          log = pathlib.Path("browser.log")
+          if log.exists():
+              tail = log.read_text(errors="replace")[-30000:]
+              escaped = tail.replace("%", "%25").replace("\r", "").replace("\n", "%0A")
+              print(f"::error title=pytest {log.name}::{escaped}")
+          else:
+              print("::error title=pytest::the suite produced no log")
+          PY
 
       - name: Upload screenshots, the PDF and the server log
         if: always()
