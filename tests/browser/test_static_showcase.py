@@ -47,6 +47,19 @@ class ProjectSiteHandler(SimpleHTTPRequestHandler):
 
 
 @pytest.fixture(scope="session")
+def showcase_browser() -> Iterator[Any]:
+    """Launch a browser without starting the Flask application fixture."""
+    sync_api = pytest.importorskip("playwright.sync_api")
+    name = os.environ.get("BROWSER", "chromium")
+    with sync_api.sync_playwright() as playwright:
+        launched = getattr(playwright, name).launch()
+        try:
+            yield launched
+        finally:
+            launched.close()
+
+
+@pytest.fixture(scope="session")
 def static_site_url() -> Iterator[str]:
     """Start an isolated static HTTP server beneath a project-site prefix."""
     with socket.socket() as reservation:
@@ -127,7 +140,7 @@ def _measure_layout(page: Any) -> dict[str, Any]:
 
 
 def test_chromium_responsive_layout_and_screenshots(
-    browser: Any, static_site_url: str, artifacts: Path
+    showcase_browser: Any, static_site_url: str, artifacts: Path
 ) -> None:
     """Exercise real Chromium layouts at mobile, tablet, and desktop widths."""
     if os.environ.get("BROWSER", "chromium") != "chromium":
@@ -140,7 +153,7 @@ def test_chromium_responsive_layout_and_screenshots(
                 "target: static-showcase/index.html via isolated Python static server",
                 f"url: {static_site_url}",
                 f"browser: {os.environ.get('BROWSER', 'chromium')}",
-                f"browser version: {browser.version}",
+                f"browser version: {showcase_browser.version}",
             ]
         )
         + "\n",
@@ -151,7 +164,7 @@ def test_chromium_responsive_layout_and_screenshots(
         (768, 2, 1, 2),
         (1280, 3, 2, 2),
     ):
-        page = _open_page(browser, width)
+        page = _open_page(showcase_browser, width)
         try:
             response = page.goto(static_site_url, wait_until="networkidle")
             assert response is not None
@@ -178,9 +191,11 @@ def test_chromium_responsive_layout_and_screenshots(
             _close_page(page)
 
 
-def test_skip_link_and_keyboard_focus_are_visible(browser: Any, static_site_url: str) -> None:
+def test_skip_link_and_keyboard_focus_are_visible(
+    showcase_browser: Any, static_site_url: str
+) -> None:
     """The first keyboard stop is the visible skip link, with a painted focus ring."""
-    page = _open_page(browser, 1280)
+    page = _open_page(showcase_browser, 1280)
     try:
         page.goto(static_site_url, wait_until="networkidle")
         page.keyboard.press("Tab")
@@ -211,10 +226,10 @@ def test_skip_link_and_keyboard_focus_are_visible(browser: Any, static_site_url:
 
 
 def test_all_section_navigation_links_and_static_resources_load(
-    browser: Any, static_site_url: str
+    showcase_browser: Any, static_site_url: str
 ) -> None:
     """All internal section links work and every referenced resource responds."""
-    page = _open_page(browser, 1280)
+    page = _open_page(showcase_browser, 1280)
     resource_responses: list[tuple[str, int]] = []
     page.on(
         "response",
