@@ -430,7 +430,10 @@ button.ghost:hover { color: var(--err); }
 .kv dt { color: var(--muted); font-size: 0.84rem; }
 .kv dd { margin: 0; font-family: var(--mono); font-size: 0.86rem; overflow-wrap: anywhere; }
 
-.table-scroll { overflow-x: auto; }
+/* The scroll container is the containing block for anything positioned inside a
+   table, so a visually hidden cell outside the visible columns is clipped with
+   the table instead of stretching the document. */
+.table-scroll { overflow-x: auto; position: relative; }
 
 table.data {
   width: 100%;
