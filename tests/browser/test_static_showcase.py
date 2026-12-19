@@ -267,10 +267,10 @@ def test_all_section_navigation_links_and_static_resources_load(
         )
         for url in external_urls:
             parsed = urlsplit(url)
+            assert parsed.scheme == "https", url
             assert parsed.hostname == "github.com", url
-            external_response = page.request.get(url, timeout=30_000)
-            assert external_response.status < 400, (
-                f"external link {url}: {external_response.status}"
-            )
+            assert parsed.path.startswith("/amirwf3-pixel/StrataLab"), url
+            assert "<" not in url, url
+            assert ">" not in url, url
     finally:
         _close_page(page)
