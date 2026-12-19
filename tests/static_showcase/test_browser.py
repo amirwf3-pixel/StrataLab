@@ -20,6 +20,8 @@ pytest.importorskip(
 
 from playwright.sync_api import sync_playwright
 
+pytestmark = pytest.mark.browser
+
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
 SHOWCASE_ROOT = REPOSITORY_ROOT / "static-showcase"
 ARTIFACTS = REPOSITORY_ROOT / "tests" / "browser" / "artifacts"
