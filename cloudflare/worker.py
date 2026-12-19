@@ -10,7 +10,14 @@ It lives outside ``src/`` deliberately, so it is not part of the distribution:
 the Docker image, the Gunicorn recipe, the CLI and ``pip install stratalab``
 never import ``workers``, and the package's runtime dependencies are unchanged.
 
-    uv sync --extra web --group cloudflare --no-editable
+Run these from this directory: ``cloudflare/pyproject.toml`` is the Worker's
+own project, and it already declares Flask, ``pint`` and this checkout's
+``stratalab`` as dependencies plus an isolated ``dev`` group holding Cloudflare's
+tooling. No extra or dependency group is passed on the command line, because
+there is none to pass.
+
+    cd cloudflare
+    uv sync                      # flask, pint, stratalab (from ..), workers-py
     uv run pywrangler dev        # local emulation on http://localhost:8787
     uv run pywrangler deploy     # publishes the Worker; see the pilot document
 

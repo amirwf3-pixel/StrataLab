@@ -16,8 +16,10 @@ pilot document lists them as unverified.
 
 from __future__ import annotations
 
+import ast
 import importlib.util
 import json
+import shlex
 import sys
 import tomllib
 import types
@@ -125,6 +127,58 @@ def test_the_worker_project_declares_what_pywrangler_will_vendor() -> None:
     assert "stratalab" in declared
     assert project["tool"]["uv"]["sources"]["stratalab"]["path"] == ".."
     assert project["project"]["requires-python"] == ">=3.14"
+
+
+def _entry_point_docstring() -> str:
+    """Read the entry point's module docstring without executing the module.
+
+    Returns:
+        The docstring text, or an empty string if there is none.
+    """
+    tree = ast.parse(ENTRY_POINT.read_text(encoding="utf-8"))
+    return ast.get_docstring(tree) or ""
+
+
+def _documented_commands() -> list[str]:
+    """Extract the shell lines the entry point's docstring tells a reader to run.
+
+    Returns:
+        The non-empty lines of the documented command block.
+    """
+    return [
+        line.strip()
+        for line in _entry_point_docstring().splitlines()
+        if line.strip().startswith(("uv ", "cd ", "npx "))
+    ]
+
+
+def test_the_documented_commands_match_the_workers_own_project_file() -> None:
+    # This is a check on documentation text, which is the artefact that was wrong:
+    # the docstring once said `uv sync --extra web --group cloudflare`, and
+    # cloudflare/pyproject.toml declares neither an extra nor a group of those
+    # names, so a reader following it got an error instead of an environment. The
+    # commands run from cloudflare/, so the flags must be satisfiable there.
+    project = tomllib.loads(WORKER_PROJECT.read_text(encoding="utf-8"))
+    extras = set(project["project"].get("optional-dependencies", {}))
+    groups = set(project.get("dependency-groups", {}))
+    commands = _documented_commands()
+
+    assert "cd cloudflare" in commands, "the commands are relative to cloudflare/"
+    assert any("pywrangler dev" in command for command in commands)
+    assert any("pywrangler deploy" in command for command in commands)
+
+    for command in commands:
+        parts = shlex.split(command)
+        for flag, declared, kind in (
+            ("--extra", extras, "extra"),
+            ("--group", groups, "group"),
+        ):
+            named = [parts[i + 1] for i, token in enumerate(parts[:-1]) if token == flag]
+            for value in named:
+                assert value in declared, (
+                    f"{command!r} names the {kind} {value!r}, which cloudflare/pyproject.toml "
+                    f"does not declare (it declares: {sorted(declared) or 'none'})"
+                )
 
 
 def test_the_entry_point_hands_a_flask_application_to_the_wsgi_server(
