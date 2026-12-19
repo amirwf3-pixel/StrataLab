@@ -195,6 +195,45 @@ def test_all_four_pages_render_with_a_single_main_region(page: Any, base_url: st
     assert unexpected == [], f"console errors: {unexpected}"
 
 
+def test_a_browser_form_submission_is_accepted(page: Any, base_url: str) -> None:
+    """A form posted by the browser itself reaches the engine and returns a result.
+
+    This is the first question the browser suite has to answer: whether a real
+    submission, with the headers a browser adds, is served or refused. The failure
+    message carries the request headers and the response status so a refusal can be
+    read without access to the runner's log.
+    """
+    page.goto(f"{base_url}/water-content")
+    fill_water_content(page)
+    sent: dict[str, Any] = {}
+    page.on(
+        "request",
+        lambda request: (
+            sent.update({"headers": request.all_headers(), "url": request.url})
+            if request.method == "POST"
+            else None
+        ),
+    )
+    received: dict[str, Any] = {}
+    page.on(
+        "response",
+        lambda response: (
+            received.update({"status": response.status, "url": response.url})
+            if response.request.method == "POST"
+            else None
+        ),
+    )
+    page.locator("button[type=submit]").click()
+    page.wait_for_load_state("load")
+
+    heading = page.locator("h1").first.inner_text()
+    assert received.get("status") == 200, (
+        f"the browser's own submission was answered {received.get('status')}; "
+        f"page {page.url}; sent {sent}; received {received}; heading {heading!r}"
+    )
+    expect(page.locator("#result")).to_contain_text("Result produced by the engine")
+
+
 def test_the_skip_link_is_hidden_until_it_takes_focus(
     page: Any, base_url: str, artifacts: Path
 ) -> None:
@@ -209,7 +248,12 @@ def test_the_skip_link_is_hidden_until_it_takes_focus(
 
     page.keyboard.press("Tab")
     expect(skip).to_be_focused()
-    expect(skip).to_be_in_viewport()
+    # The reveal is a 120 ms transition, so the box is read once it has settled
+    # rather than during the animation.
+    page.wait_for_function(
+        "() => document.querySelector('a.skip').getBoundingClientRect().top >= 0",
+        timeout=5000,
+    )
     shown = skip.bounding_box()
     assert shown is not None, "the focused skip link has no box"
     assert shown["y"] >= 0, f"the focused skip link is still off-screen: {shown}"

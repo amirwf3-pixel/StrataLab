@@ -180,12 +180,15 @@ jobs:
           import pathlib
 
           log = pathlib.Path("browser.log")
-          if log.exists():
-              tail = log.read_text(errors="replace")[-30000:]
-              escaped = tail.replace("%", "%25").replace("\r", "").replace("\n", "%0A")
-              print(f"::error title=pytest {log.name}::{escaped}")
-          else:
+          if not log.exists():
               print("::error title=pytest::the suite produced no log")
+              raise SystemExit(0)
+          text = log.read_text(errors="replace")[-24000:]
+          size = 3500
+          for number in range(0, len(text), size):
+              chunk = text[number : number + size]
+              escaped = chunk.replace("%", "%25").replace("\r", "").replace("\n", "%0A")
+              print(f"::error title=pytest part {number // size + 1}::{escaped}")
           PY
 
       - name: Upload screenshots, the PDF and the server log
