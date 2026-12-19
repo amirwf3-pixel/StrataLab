@@ -252,9 +252,7 @@ one local operator, with no accounts, no database, no history between requests a
 
 The same application can be served to the public behind a WSGI server; the repository carries the
 entry point (`wsgi.py`), the server configuration (`gunicorn.conf.py`), a `Dockerfile` and the
-deployment notes in [`docs/operations/deployment.md`](docs/operations/deployment.md). **No public
-instance exists yet**: no host, domain or account has been configured, so there is no public URL to
-cite, and the notes record what an operator must still supply.
+deployment notes in [`docs/operations/deployment.md`](docs/operations/deployment.md). **The functional Flask application is not publicly deployed.** A separate, static portfolio showcase is published at [amirwf3-pixel.github.io/StrataLab](https://amirwf3-pixel.github.io/StrataLab/) through GitHub Pages. That showcase is presentation-only HTML/CSS: it does not execute calculations, accept laboratory inputs, or replace the local Flask application described above.
 
 There is one page per procedure:
 
