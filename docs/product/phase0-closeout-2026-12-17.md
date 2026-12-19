@@ -13,6 +13,10 @@ exactly whose act each remaining row needs.
 | Verdict | **NO-GO**, unchanged. A closeout pass does not produce a GO; only the evidence for each gate plus the owner's launch authorisation does |
 | Change class | documentation only. No code, test, calculation, target, legal text, governance decision or deployment configuration was changed |
 
+### Dated note — 2026-12-19: subsequent M3 evidence
+
+The historical gate table above is retained as the state recorded on 2026-12-17. M3 automated browser verification was subsequently completed through PR #11: CI run `50508874050` used Playwright 1.66.1 with Chromium 161.0.8219.4 and Firefox 162.0.1, with 21 tests passed in each browser; responsive widths 360, 768 and 1280 CSS pixels were tested, including DPR 2. **M4 screen-reader/manual assistive-technology testing remains NOT PERFORMED.** This later evidence does not change any gate classification or the NO-GO verdict. See [`m3-browser-run-2026-12-19.md`](../verification/m3-browser-run-2026-12-19.md).
+
 ## 1. What this pass added, and what each artefact can and cannot do
 
 | Artefact | What it is | What it is not | Gate it helps |

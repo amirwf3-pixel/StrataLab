@@ -224,9 +224,12 @@ The original record, kept as written:
 - Configuration parsing is covered by `tests/web/test_wsgi_entrypoint.py`; the response policy by
   `tests/web/test_web_response_policy.py`.
 - **Not verified:** any hosted deployment, any DNS or certificate configuration, the HSTS header over
-  real TLS, any browser rendering of these pages, and any monitoring (`D-8`). The providers' current
-  free-tier terms were read on 2026-12-17 and none was found usable — `free-hosting-assessment.md`.
-  There is no public URL.
+  real TLS, M4 screen-reader/manual assistive-technology testing, and any monitoring (`D-8`). M3 browser
+  verification is complete; its scope and evidence are recorded in
+  [`m3-browser-run-2026-12-19.md`](../verification/m3-browser-run-2026-12-19.md). This is not an M4 result
+  or an accessibility-conformance claim. The updated provider findings are in
+  [`free-hosting-assessment.md`](../product/free-hosting-assessment.md); no provider is approved or
+  verified for production, and `D-3` remains open. There is no production host, deployment or public URL.
 
 ## 12. The owner's minimal action list
 
