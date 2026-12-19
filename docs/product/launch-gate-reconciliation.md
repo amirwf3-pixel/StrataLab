@@ -21,6 +21,12 @@ This document supersedes two claims of
 remains the engineering record: its statement that the *software* was ready (it is not — §2.5), and its
 suggestion that the owner might record that their jurisdiction requires nothing (they may not — §3).
 
+### Dated evidence update — 2026-12-19: M3 completed; M4 outstanding
+
+M3 automated browser verification was completed through PR #11. CI run [`50508874050`](https://github.com/amirwf3-pixel/StrataLab/actions/runs/50508874050) used Playwright 1.66.1, Chromium 161.0.8219.4 and Firefox 162.0.1; 21 tests passed in each browser. Responsive widths 360, 768 and 1280 CSS pixels were tested, including DPR 2. PR #11 merged at `442807fe1b335c29bb428e5ac79fbb7987c9a883`. The run record is [`m3-browser-run-2026-12-19.md`](../verification/m3-browser-run-2026-12-19.md).
+
+**M4 screen-reader/manual assistive-technology testing was NOT PERFORMED. It is not being assigned to the user by this update.** Hosting remains unapproved and `D-3` remains open. Cloudflare PR #12 is an unmerged Draft pilot: its Pyodide runtime was not executed, and compliance with the Free-plan 10 ms CPU limit remains unmeasured. These are evidence updates only: the deployment gate status and the **NO-GO** verdict remain unchanged.
+
 ## 1. Why this reconciliation exists
 
 The previous report contained a real inconsistency, and the owner was right to challenge it. It said the
@@ -245,7 +251,7 @@ outstanding"*.
 | U-9 | English-only text acceptable | — | no | decide with the audience | owner |
 | U-10 | publisher access for edition verification; without it two editions stay `not_verified`, which the pages already state | registry | no | obtain access or keep stating `not_verified` | owner |
 | U-11 | browser matrix matches the audience | — | no | M4 job in Phase 1 | Arena |
-| U-12 | Playwright fits the CI budget | — | no | Phase 1 | Arena |
+| U-12 | Playwright fits the CI budget | **resolved** by the completed CI browser verification: run `50508874050` succeeded with 21 tests in each of Chromium and Firefox | no | completed browser verification | recorded in M3 evidence |
 
 ### 6.4 Software gates found in this reconciliation
 
@@ -261,9 +267,9 @@ outstanding"*.
 
 | Dimension | State | What stands in the way |
 | --- | --- | --- |
-| **Software** | **ready** as of `15dfeb0` — the contrast defect of §6.4 is fixed and covered by `tests/web/test_contrast.py`; everything else was audited and green | nothing, on the evidence recorded here; a browser-based pass is still outstanding by design (M4, Phase 1) |
+| **Software** | **ready** as of `15dfeb0` — the contrast defect of §6.4 is fixed and covered by `tests/web/test_contrast.py`; everything else was audited and green | M3 browser verification is complete (run `50508874050`); M4 screen-reader/manual assistive-technology testing remains NOT PERFORMED. No accessibility conformance claim is made |
 | **Legal** | **not ready** — no operator identity, contact route or legal text; sufficiency unassessed and not assessable here | `D-1`, `U-2` |
-| **Deployment** | **ready in the repository, not performed** — image, server config, notes and CI job exist; no account, no host, no URL. A five-provider search for a free host found **none verified as usable**, and the provider-neutral checklist is now written | `D-3`; `D-2` for a domain — see [`free-hosting-assessment.md`](free-hosting-assessment.md) and [`../operations/deployment.md`](../operations/deployment.md) §13 |
+| **Deployment** | **ready in the repository, not performed** — image, server config, notes and CI job exist; no account, no approved production host, no deployment, no URL. The free-hosting assessment found no provider verified for production. Cloudflare PR #12 remains an unmerged Draft pilot; its Pyodide runtime was not executed and the Free-plan 10 ms CPU limit remains unmeasured | `D-3` remains open; `D-2` for a domain — see [`free-hosting-assessment.md`](free-hosting-assessment.md) and [`../operations/deployment.md`](../operations/deployment.md) §13 |
 | **Operational** | **not ready** — no monitoring owner; rate limiting is the host's edge only and `D-10` is open. The smallest viable arrangement is proposed, and nothing in it is running | `D-8`, `D-10` — see [`../operations/monitoring-proposal.md`](../operations/monitoring-proposal.md) |
 | **Public launch authorisation** | **not granted** — nothing in the repository can grant it | owner's recorded decision |
 

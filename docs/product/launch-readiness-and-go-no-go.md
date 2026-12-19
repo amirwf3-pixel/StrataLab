@@ -28,10 +28,16 @@ had. Every place where a human signature would ordinarily appear is marked as ab
 | Method | read the code and the documents; run the suites; probe the live application; run the server the deployment notes describe; build the wheel and the image recipe |
 | Verdict | **CONDITIONAL GO** — see §11 |
 
-**What has *not* been performed:** a browser or screen-reader pass, a hosted deployment, any account,
-domain or certificate configuration, an external penetration test, a legal review, an ASTM clause
-review, an independent numerical verification, or a review by a human other than the owner's own
-reading. Section §3.4 lists the resulting limits on what may be claimed.
+**Historical snapshot — 2026-12-17:** at the time of this assessment, a browser or screen-reader
+pass had not been performed. A hosted deployment, any account, domain or certificate configuration, an
+external penetration test, a legal review, an ASTM clause review, an independent numerical
+verification, and a review by a human other than the owner's own reading also had not been performed.
+Section §3.4 records the limits on what could be claimed at that time. The M3 browser status was later
+updated on 2026-12-19 below; M4 remains not performed.
+
+### Dated correction — 2026-12-19: M3 browser verification
+
+**M3 was completed through PR #11.** CI run [`50508874050`](https://github.com/amirwf3-pixel/StrataLab/actions/runs/50508874050) used Playwright 1.66.1 with Chromium 161.0.8219.4 and Firefox 162.0.1; **21 tests passed in each browser**. Responsive widths of 360, 768 and 1280 CSS pixels were tested, including device pixel ratio 2. The recorded evidence is in [`m3-browser-run-2026-12-19.md`](../verification/m3-browser-run-2026-12-19.md). This is browser verification only: **M4 screen-reader/manual assistive-technology testing remains NOT PERFORMED**. This correction does not claim accessibility conformance, change any gate, or change the NO-GO verdict.
 
 ## 1. Why this assessment exists, and what it replaces
 
@@ -167,10 +173,11 @@ recomputing it.
 
 ### 3.4 Limits of this audit — what may not be claimed
 
-- **No browser was run.** Responsive layout, keyboard order, focus management, contrast and the
-  chart's tick labels at 360 px were **not** verified here. No Playwright or axe run was performed, so
-  no accessibility claim of any kind is made, and the reserved `/accessibility` route correctly
-  answers `404`.
+- **Historical statement — 2026-12-17:** no browser was run for this assessment. Responsive layout,
+  keyboard order, focus management, contrast and the chart's tick labels at 360 px were not verified
+  in that assessment; no Playwright or axe run was performed then. M3 was subsequently completed as
+  recorded in the dated correction above. M4 remains NOT PERFORMED; no accessibility conformance claim
+  is made, and the reserved `/accessibility` route correctly answers `404`.
 - **No hosted deployment was performed**, and no provider's terms were read in this session.
 - **No legal review, no ASTM clause review, no independent numerical check** — and the procedures
   continue to say so themselves.
@@ -237,7 +244,7 @@ whole completes when the owner supplies those inputs or records a decision that 
 | D-4 | claims register review and exact wording | **B** | the three corrections are made; the register's remaining rows are internal review, not an external gate |
 | D-5 | decimal separator policy | **B** | the form accepts a point and says so; whether to accept a comma is a usability decision, not a blocker |
 | D-6 | error model and focus management | **B** | errors are now rendered as pages with a link back to the form; a full error summary is an accessibility improvement, not a launch gate |
-| D-7 | accessibility target and statement wording | **B** for the engineering pass, **C** for the statement | no statement may be published before the decision; nothing here publishes one. A dated pass needs a browser, which this environment did not run |
+| D-7 | accessibility target and statement wording | **B** for the engineering pass, **C** for the statement | M3 browser verification is complete (dated correction above); M4 screen-reader/manual assistive-technology testing remains NOT PERFORMED. No statement may be published before the decision; nothing here publishes one |
 | D-8 | monitoring owner and alert channel | **C** | a person, not code. For a stateless service the answer may be "the owner, by email", but it has to be written down |
 | D-9 | JSON API public at launch | **B** | the download is a document for a submitted form, not an API; the API stays unbuilt, which is the smaller surface |
 | D-10 | rate-limit model | **B**, with a **C** dependency | the host's edge limit covers a free tier; an in-application limiter would decide `D-10` by accident, so none was added |
@@ -303,7 +310,7 @@ Each is real; none is invented, and none is a restatement of the removed reviewe
 | 3 | host account, region, and the first deployment with recorded smoke-check output (`D-3`) | **C** | owner |
 | 4 | monitoring owner and alert channel (`D-8`) | **C** | owner |
 | 5 | the owner's recorded acceptance of this review path and of the route contract's state (`D-4`, criterion 4) | **C** | owner |
-| 6 | a dated browser and accessibility pass before any accessibility statement (`D-7`) | **B** (engineering work, not yet done) | next phase |
+| 6 | an M4 screen-reader/manual assistive-technology pass before any accessibility statement (`D-7`) | **B** (M3 browser verification is complete; M4 remains NOT PERFORMED) | next phase |
 | 7 | `robots.txt` and `sitemap.xml` before the site is announced to crawlers | **B** (contract targets, Phase 1/3) | next phase |
 | 8 | rate limiting, once `D-10` is decided | **B** | next phase |
 | 9 | strict CSP, once `D-12` is decided and the plot's inline style is removed | **B** | next phase |

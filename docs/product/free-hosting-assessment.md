@@ -254,3 +254,15 @@ and not published, and the roadmap's Phase 1 exit does not depend on a public UR
 - Nothing in `Dockerfile`, `gunicorn.conf.py`, `wsgi.py` or the application was changed as a result of
   this assessment; it found no reason to change them (see [`deployment.md`](../operations/deployment.md)
   §13).
+
+## Dated addendum — 2026-12-19
+
+This addendum records the following later hosting information without changing the original assessment or approving a provider:
+
+| Provider / option | Later information | Status for production |
+| --- | --- | --- |
+| Liara | No free tier; the cheapest identified plan was 750,000 Toman per month | not approved or verified for production |
+| Gerdoo | 14-day trial with 100,000 Toman credit; this is not permanent free hosting | not approved or verified for production |
+| Cloudflare Workers | PR #12 remains an unmerged Draft pilot; the actual Pyodide runtime was not executed and compliance with the Free-plan 10 ms CPU limit remains unverified | not approved or verified for production |
+
+**No provider is approved or verified for production. `D-3` remains OPEN.** No account, production host or deployment is recorded by this addendum.

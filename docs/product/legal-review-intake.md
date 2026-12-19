@@ -117,7 +117,7 @@ the adviser is not starting from a blank page.
 | 2 | Terms of use | what the service does and does not promise; the `conditional` verification state; the absence of any warranty; acceptable use; the user's responsibility for their inputs and for any engineering decision | criterion 3, `GET /legal/terms` |
 | 3 | Privacy notice | that submissions are not stored by the application; that no account, cookie or analytics exists; that the host's access log contains IP addresses; the provider's log retention once known; the contact route for a data question | criterion 3, `GET /legal/privacy` |
 | 4 | Disclaimer | the standing text linked from every page — currently [`DISCLAIMER.md`](../../DISCLAIMER.md), unapproved and legally unassessed | Phase 0 criterion 2, every page |
-| 5 | Accessibility statement | already drafted from evidence in [`accessibility-statement-draft.md`](accessibility-statement-draft.md); DRAFT, unpublished, and gated by `D-7` plus a recorded browser/AT pass | post-launch, `GET /accessibility` |
+| 5 | Accessibility statement | already drafted from evidence in [`accessibility-statement-draft.md`](accessibility-statement-draft.md); DRAFT and unpublished. M3 browser testing was completed (21 tests each in Chromium and Firefox; see [`m3-browser-run-2026-12-19.md`](../verification/m3-browser-run-2026-12-19.md)); M4 screen-reader/manual assistive-technology testing remains NOT PERFORMED. This is not evidence of accessibility conformance. Publication remains gated by `D-7` | post-launch, `GET /accessibility` |
 | 6 | Cookie notice | **not needed if nothing is set** — the engineering fact is that no cookie is set; the adviser should confirm that no notice is required in that case | — |
 
 ## 6. Questions for the qualified adviser
