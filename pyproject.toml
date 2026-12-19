@@ -50,6 +50,11 @@ dev = [
   "hypothesis>=6",
   "flask>=3.0,<4",
 ]
+# Driving a real browser is a verification dependency, not a runtime one: the
+# application never imports this, and the browser job in CI is the only place it
+# is installed. The browser binaries come from Playwright's own installer and are
+# never part of the package.
+browser = ["playwright>=1.49"]
 
 [project.scripts]
 stratalab = "stratalab.cli:main"
@@ -113,6 +118,7 @@ addopts = "-ra --strict-markers --strict-config"
 markers = [
   "benchmark: reproduces an independently computed reference case",
   "provenance: verifies the recorded provenance of a fixture",
+  "browser: drives a real browser against a live server; needs the browser extra and gunicorn",
 ]
 
 # --------------------------------------------------------------------------

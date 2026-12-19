@@ -30,3 +30,6 @@ htmlcov/
 .idea/
 .vscode/
 *.swp
+
+# Playwright screenshots and server logs from the browser suite
+tests/browser/artifacts/
