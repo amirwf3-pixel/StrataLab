@@ -146,6 +146,12 @@ def test_chromium_responsive_layout_and_screenshots(
         + "\n",
         encoding="utf-8",
     )
+    viewport_report = [
+        f"Browser: {os.environ.get('BROWSER', 'chromium')} {browser.version}",
+        "Target: static showcase served by isolated Python HTTP server",
+        "Widths: 360px, 768px, 1280px",
+        "",
+    ]
     for width, expected_procedure_columns, expected_arch_columns, expected_flow_columns in (
         (360, 1, 1, 1),
         (768, 2, 1, 2),
@@ -169,13 +175,30 @@ def test_chromium_responsive_layout_and_screenshots(
             assert metrics["procedureColumns"] == expected_procedure_columns, metrics
             assert metrics["architectureColumns"] == expected_arch_columns, metrics
             assert metrics["flowColumns"] == expected_flow_columns, metrics
+            screenshot_name = f"static-showcase-chromium-{width}.png"
+            viewport_report.extend(
+                [
+                    f"{width}px: PASS",
+                    f"  document/body width: {metrics['documentWidth']}/{metrics['bodyWidth']}px",
+                    f"  grid columns (procedures/architecture/flow): "
+                    f"{metrics['procedureColumns']}/{metrics['architectureColumns']}/"
+                    f"{metrics['flowColumns']}",
+                    f"  offscreen/clipped items: {len(metrics['overflowElements'])}/"
+                    f"{len(metrics['clippedText'])}",
+                    f"  screenshot: {screenshot_name}",
+                    "",
+                ]
+            )
             page.screenshot(
-                path=str(artifacts / f"static-showcase-chromium-{width}.png"),
+                path=str(artifacts / screenshot_name),
                 full_page=True,
                 animations="disabled",
             )
         finally:
             _close_page(page)
+    (artifacts / "static-showcase-viewport-results.txt").write_text(
+        "\n".join(viewport_report), encoding="utf-8"
+    )
 
 
 def test_skip_link_and_keyboard_focus_are_visible(browser: Any, static_site_url: str) -> None:
