@@ -133,3 +133,93 @@ jobs:
       - name: Remove the container
         if: always()
         run: docker rm -f stratalab || true
+
+  browser:
+    name: Browser ${{ matrix.browser }} (Playwright)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox]
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install the application, its WSGI server and the browser driver
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev,browser]"
+          python -m pip install "gunicorn>=23,<24"
+
+      - name: Install the browser
+        run: python -m playwright install --with-deps ${{ matrix.browser }}
+
+      - name: Record the browser and the interpreter
+        run: |
+          python -m playwright --version
+          python -c "import sys; print(sys.version)"
+
+      - name: Run the browser suite
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: |
+          set -o pipefail
+          pytest -m browser -q --no-header --tb=short 2>&1 | tee browser.log
+
+      - name: Report a failure in the check itself
+        if: failure()
+        run: |
+          python - <<'PY'
+          import pathlib
+
+          log = pathlib.Path("browser.log")
+          if not log.exists():
+              print("::error title=pytest::the suite produced no log")
+              raise SystemExit(0)
+          text = log.read_text(errors="replace")[-24000:]
+          size = 3500
+          for number in range(0, len(text), size):
+              chunk = text[number : number + size]
+              escaped = chunk.replace("%", "%25").replace("\r", "").replace("\n", "%0A")
+              print(f"::error title=pytest part {number // size + 1}::{escaped}")
+          PY
+
+      - name: Record what ran
+        if: always()
+        run: |
+          python - <<'PY'
+          import pathlib
+
+          def notice(title: str, text: str) -> None:
+              escaped = text.replace("%", "%25").replace("\r", "").replace("\n", "%0A")
+              print(f"::notice title={title}::{escaped}")
+
+          log = pathlib.Path("browser.log")
+          if log.exists():
+              lines = [line for line in log.read_text(errors="replace").splitlines() if line.strip()]
+              if lines:
+                  notice("pytest summary", lines[-1])
+          environment = pathlib.Path("tests/browser/artifacts/environment.txt")
+          if environment.exists():
+              notice("browser environment", environment.read_text(errors="replace"))
+          PY
+
+      - name: Upload screenshots, the PDF and the server log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-${{ matrix.browser }}
+          path: tests/browser/artifacts
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Show the server log
+        if: always()
+        run: cat tests/browser/artifacts/server.log || true

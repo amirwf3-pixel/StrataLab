@@ -67,6 +67,14 @@ even when it corrects a defect.
   **CONDITIONAL GO**.
 - Tests: `tests/web/test_web_response_policy.py` (policy, error pages, origin check, proxy trust, HSTS,
   version label) and `tests/web/test_wsgi_entrypoint.py` (entry point and server configuration).
+- **A real-browser test layer** (`tests/browser/`, optional extra `browser`): Playwright drives the
+  Flask application served by Gunicorn over HTTP, in Chromium and Firefox, at 360, 768 and 1280 CSS px
+  and at device pixel ratio 2, with and without JavaScript. It covers the skip link, keyboard order,
+  focus visibility, label and description association, sieve row add and delete, validation states,
+  table headers, print styles, the download and the error pages. The `Browser (Chromium, Firefox)` CI
+  job installs the browsers and uploads the screenshots, the print PDF and the environment record.
+  The first run is recorded in `docs/verification/m3-browser-run-2026-12-19.md`; a screen-reader pass
+  (`M4`) is still pending and no page claims one.
 
 ### Fixed
 
@@ -76,6 +84,17 @@ even when it corrects a defect.
   refuses values it cannot read before the engine is called — and the footer no longer asserts a
   loopback-only server, which was false on any host. The statements that remain ("no accounts, no
   database, no telemetry") are unchanged and still true.
+- **No form could be submitted from a browser** (`403 Submission refused` for every calculation in
+  Chromium and Firefox, while the command line and the test client were unaffected). Fetch replaces a
+  request's origin with `null` when the referrer policy forbids a referrer, and every response carries
+  `Referrer-Policy: no-referrer`, so the interface's own forms arrived with `Origin: null` and the
+  cross-origin guard refused them. A null origin is now accepted when the browser reports
+  `Sec-Fetch-Site: same-origin`, and refused otherwise. Found by the browser suite; pinned by two
+  tests in `tests/web/test_web_response_policy.py`.
+- **The particle size page scrolled sideways by 46 px at 360 px.** The visually hidden table header
+  cells are absolutely positioned, and no ancestor of the table was a containing block, so they
+  widened the document instead of the table's own scroller. `.table-scroll` is now their containing
+  block.
 - **README:** the sieve example no longer quotes numbers without a derivation (they are what the
   documented command prints, and the input reproduces them byte for byte); "all through one command
   line" now names the optional interface; a paragraph states that no public instance exists and points
