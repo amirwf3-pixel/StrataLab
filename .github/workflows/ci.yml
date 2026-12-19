@@ -191,6 +191,26 @@ jobs:
               print(f"::error title=pytest part {number // size + 1}::{escaped}")
           PY
 
+      - name: Record what ran
+        if: always()
+        run: |
+          python - <<'PY'
+          import pathlib
+
+          def notice(title: str, text: str) -> None:
+              escaped = text.replace("%", "%25").replace("\r", "").replace("\n", "%0A")
+              print(f"::notice title={title}::{escaped}")
+
+          log = pathlib.Path("browser.log")
+          if log.exists():
+              lines = [line for line in log.read_text(errors="replace").splitlines() if line.strip()]
+              if lines:
+                  notice("pytest summary", lines[-1])
+          environment = pathlib.Path("tests/browser/artifacts/environment.txt")
+          if environment.exists():
+              notice("browser environment", environment.read_text(errors="replace"))
+          PY
+
       - name: Upload screenshots, the PDF and the server log
         if: always()
         uses: actions/upload-artifact@v4

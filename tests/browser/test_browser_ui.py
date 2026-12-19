@@ -585,6 +585,56 @@ def test_no_page_overflows_horizontally_at_a_test_viewport(
         screenshot(page, artifacts, f"viewport-{width}-{slug}.png", full_page=True)
 
 
+def test_the_interface_works_without_javascript(
+    browser: Any, base_url: str, artifacts: Path
+) -> None:
+    """A full calculation completes with scripting disabled, as it did before #10.
+
+    The interface is server-rendered; the script only adds and removes sieve rows.
+    """
+    context = browser.new_context(
+        viewport={"width": 1280, "height": 900}, java_script_enabled=False
+    )
+    try:
+        page = context.new_page()
+        page.goto(f"{base_url}/water-content")
+        for name, value in VALID_WATER_CONTENT.items():
+            page.fill(f"#{name}", value)
+        page.locator("button[type=submit]").click()
+        page.wait_for_load_state("load")
+
+        expect(page.locator("#result")).to_contain_text("Result produced by the engine")
+        expect(page.locator("#trace")).to_be_visible()
+        assert page.locator("#download button:has-text('Download result JSON')").count() == 1
+        screenshot(page, artifacts, "no-javascript-result.png", full_page=True)
+    finally:
+        context.close()
+
+
+def test_a_hidpi_viewport_does_not_overflow(browser: Any, base_url: str, artifacts: Path) -> None:
+    """A 360 CSS px page at device pixel ratio 2 lays out without sideways scroll."""
+    context = browser.new_context(viewport={"width": 360, "height": 800}, device_scale_factor=2)
+    try:
+        page = context.new_page()
+        for path in PAGES:
+            page.goto(f"{base_url}{path}")
+            measured = page.evaluate(
+                """() => ({
+                  overflow: document.documentElement.scrollWidth -
+                            document.documentElement.clientWidth,
+                  ratio: window.devicePixelRatio,
+                })"""
+            )
+            assert measured["ratio"] == 2, measured
+            assert measured["overflow"] <= 1, (
+                f"{path} overflows by {measured['overflow']} px at dpr 2"
+            )
+            slug = path.strip("/").replace("/", "-") or "index"
+            screenshot(page, artifacts, f"viewport-360-dpr2-{slug}.png", full_page=True)
+    finally:
+        context.close()
+
+
 def test_the_json_download_and_the_error_pages_work_in_the_browser(
     page: Any, base_url: str, artifacts: Path
 ) -> None:
