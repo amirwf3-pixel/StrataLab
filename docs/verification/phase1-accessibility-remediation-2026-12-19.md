@@ -6,7 +6,7 @@
 | Base | `main` at `e9cfd3650f6491c0467e58a4bec19caf4f157d6e` |
 | Scope | The six source-level findings carried over from the interface audit; markup, stylesheet and the progressive-enhancement script only |
 | What it establishes | What the rendered HTML now contains, and what the script does to it |
-| What it does **not** establish | That any browser or assistive technology behaves as intended. `M3` and `M4` remain unperformed, and this record makes no claim about conformance to any standard |
+| What it does **not** establish | That any assistive technology behaves as intended. This record reads rendered HTML; it says nothing about announcements. `M3` has since been performed in CI — see [`m3-browser-run-2026-12-19.md`](m3-browser-run-2026-12-19.md) — and `M4` remains unperformed, so no claim about conformance to any standard is made by either record |
 
 ## 1. The six findings and what was changed
 
@@ -34,16 +34,20 @@ The sieve-row script was exercised once, locally, with Node v22.22.3 and jsdom 3
 
 That run used tooling that is neither a dependency of this project nor present in CI, and its harness was not committed. **jsdom is a DOM implementation, not a browser**: it does not lay out, paint, focus or expose anything to an assistive technology. It is evidence about references in a tree, and nothing more.
 
-## 4. Records that now describe the previous state
+## 4. Records that described the previous state — reconciled
 
-These documents still describe the interface as it was before this change. They are planning and statement records, not code, and the wording of the second is reserved to the owner (`D-7`), so neither was edited here:
+At the time this record was written, two documents still described the interface as it was before the change. They were left unedited then, because that change was a code change and those are owner-facing records. Both have since been reconciled against the code, in the documentation step that followed the browser run, and only where a sentence had become objectively false:
 
-- `docs/product/2027_public_product_roadmap.md` — `AX6` ("no skip link") and `AX8` ("hint and error inside the label"), and the Phase 1 list that schedules both.
-- `docs/product/accessibility-statement-draft.md` — the row recording hint/error inside the label, and any row that assumes the absence of a skip link.
+- `docs/product/2027_public_product_roadmap.md` — `AX6`, `AX7` and `AX8` now say what was corrected in PR #10 and what remains open, and the Phase 1 list marks the four items that arrived early.
+- `docs/product/accessibility-statement-draft.md` — the hint/error gap is recorded as closed rather than present, its §2 evidence rows now cite the browser suite, and the draft status is untouched.
 
-Whoever owns those records should decide whether to amend them; this change does not amend them silently.
+Neither document was turned into a claim of conformance, and neither was published.
 
 ## 5. Re-running the checks
+
+The commands below are the ones used for this record. For the browser layer, add `-m browser` with the
+`browser` extra installed; it is not part of the default run, and its own procedure and environment are
+in [`m3-browser-run-2026-12-19.md`](m3-browser-run-2026-12-19.md).
 
 ```console
 python -m pytest -q --cov=stratalab

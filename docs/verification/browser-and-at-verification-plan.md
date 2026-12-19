@@ -39,8 +39,14 @@ evidence. A step labelled M4 matters: **only a human at a machine with a screen 
 | A screen reader | **absent** — headless Linux, no AT, no audio | **no M4 step was executed** |
 | A display server | **absent** | no visual inspection of any rendered page by this agent, ever |
 
-That is why the roadmap schedules M3 into CI and M4 onto the operator's machine. It is also why no
-document in this repository claims a browser run, and why this one does not either.
+That is why the roadmap schedules M3 into CI and M4 onto the operator's machine.
+
+**The table above is a snapshot of the authoring environment on 2026-12-17 and is left as written.** Its
+first row was resolved on 2026-12-19 by putting the browser where a browser can exist: the `Browser
+(Chromium, Firefox)` job runs the suite on a GitHub runner, and the run is
+[`50508874050`](https://github.com/amirwf3-pixel/StrataLab/actions/runs/50508874050), recorded in
+[`m3-browser-run-2026-12-19.md`](m3-browser-run-2026-12-19.md). The screen-reader row did not change:
+M4 belongs on a machine with an operator, and has not been performed.
 
 ## 3. The matrix to run
 
@@ -161,15 +167,23 @@ pass is evidence of *that* pass on *that* combination, not a general statement a
 | Response-policy tests | M1 | green | `no-store` / `noindex` on calculations and errors; CSP present |
 | Local Gunicorn smoke run, 2026-12-17 | M1-adjacent | re-run, output in [`deployment.md`](../operations/deployment.md) §11 | that the server serves the pages and a calculation — not that a browser renders them |
 | [`gui_acceptance_test.md`](gui_acceptance_test.md) | user-reported manual | 3 scenarios, 2026-12-17 | that a person used the interface — **not** a browser-matrix or AT record |
+| `tests/browser/`, 21 tests × 2 engines | M3 | green in CI, run `50508874050` at `bc102b3` | §4.1–§4.6 for Chromium 161 and Firefox 162 at 360/768/1280 px and at ratio 2 — see [`m3-browser-run-2026-12-19.md`](m3-browser-run-2026-12-19.md) |
 
 ## 6. Blockers and who can clear them
 
 | Blocker | Who | Why the agent cannot |
 | --- | --- | --- |
-| Install Playwright and a browser, add the CI job | Arena, **after Phase 1 authorisation** — the roadmap places the browser job in Phase 1 and no route work is authorised today | the browser binaries come from a CDN this environment cannot reach, and adding a CI job is a change the current authorisation does not cover |
+| ~~Install Playwright and a browser, add the CI job~~ — **cleared 2026-12-19** | — | the job now exists in `.github/workflows/ci.yml` and the binaries are installed by `playwright install --with-deps` on the runner; the run is [`50508874050`](https://github.com/amirwf3-pixel/StrataLab/actions/runs/50508874050) |
 | Run the M4 pass | the owner, at a machine with NVDA or VoiceOver | a screen reader, audio output and a display are all absent here; no agent can hear an announcement |
 | Record the pass, and only then let `D-7` wording cite it | owner | naming a pass that did not happen would be a false record |
 
-Until both are done, the honest position — and the one every existing document already takes — is that
-**no browser-based or assistive-technology verification of this interface has been performed**, and no
-page may say otherwise.
+The first blocker is cleared: `M3` has been performed, in CI, in two engines, and its record is
+[`m3-browser-run-2026-12-19.md`](m3-browser-run-2026-12-19.md). The second is not. The position that
+remains true is therefore narrower than when this plan was written, and just as strict:
+
+- **no assistive-technology verification of this interface has been performed**, and no page may say
+  otherwise;
+- `M3` evidence is evidence about two browsers on Linux at 360–1280 CSS px, not about assistive
+  technology, not about 320 px or 400 % zoom, and not about accessibility in general;
+- `D-7` wording still cannot cite a pass that has not happened. [`m4-manual-at-checklist.md`](m4-manual-at-checklist.md)
+  is the short form of §4.7, ready for whoever can run it.
