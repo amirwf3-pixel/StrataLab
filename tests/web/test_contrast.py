@@ -211,3 +211,12 @@ def test_body_and_label_text_stay_above_the_text_minimum() -> None:
     for name in ("ink", "ink-soft", "err"):
         for background in ("surface", "bg"):
             assert_ratio(palette[name], palette[background], TEXT_MINIMUM, f"{name} text")
+
+
+def test_the_skip_link_text_reaches_the_text_minimum() -> None:
+    """The skip link is legible on the surface it appears on when focused."""
+    palette = variables()
+    rule = re.search(r"\.skip\s*\{([^}]*)\}", stylesheet())
+    assert rule is not None, "the skip link has no styling"
+    assert "var(--accent)" in rule.group(1), "the skip link no longer uses the accent colour"
+    assert_ratio(palette["accent"], palette["surface"], TEXT_MINIMUM, "skip link text")

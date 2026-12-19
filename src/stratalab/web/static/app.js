@@ -5,32 +5,75 @@
  * rendered, and every calculation goes to the server. What is added here is
  * convenience — adding and removing sieve rows, and marking which specific
  * gravity route the chosen method uses. No value is computed in the browser.
+ *
+ * A sieve row carries its position in four places: the visible row number, the
+ * id of each input, the accessible name of each input, and the id a failing
+ * input points at with aria-describedby. They are written from one place,
+ * renumberRows, so inserting or deleting a row cannot leave any of them stale.
  */
 (function () {
   "use strict";
 
+  function errorRowsAfter(row) {
+    var rows = [];
+    var next = row.nextElementSibling;
+    while (next && next.classList.contains("row-error")) {
+      rows.push(next);
+      next = next.nextElementSibling;
+    }
+    return rows;
+  }
+
   function renumberRows(body) {
     var rows = body.querySelectorAll("tr.sieve-row");
     rows.forEach(function (row, index) {
+      var number = index + 1;
       var cell = row.querySelector("td.row-number");
       if (cell) {
-        cell.textContent = String(index + 1);
+        cell.textContent = String(number);
       }
-      // The accessible name carries the row number too, so it has to move with
-      // the visible number; otherwise a screen reader announces the row a
-      // deleted row used to occupy.
-      row.querySelectorAll("input").forEach(function (input) {
-        var name = input.getAttribute("aria-label");
-        if (name) {
-          input.setAttribute("aria-label", name.replace(/row \d+$/, "row " + (index + 1)));
+      // The error lines that follow this row belong to it: their cells hold the
+      // messages the inputs describe themselves with. Their ids are rebuilt here
+      // so a moved row never points at another row's message.
+      var described = {};
+      errorRowsAfter(row).forEach(function (errorRow) {
+        var field = errorRow.getAttribute("data-field");
+        var target = errorRow.querySelector("td");
+        if (!field) {
+          return;
+        }
+        if (target) {
+          target.id = "sieve-" + number + "-" + field + "-error";
+        }
+        described[field] = "sieve-" + number + "-" + field + "-error";
+      });
+      row.querySelectorAll("input[data-field]").forEach(function (input) {
+        var field = input.getAttribute("data-field");
+        input.id = "sieve-" + number + "-" + field;
+        var label = input.getAttribute("data-label");
+        if (label) {
+          input.setAttribute("aria-label", label + ", row " + number);
+        }
+        if (described[field]) {
+          input.setAttribute("aria-describedby", described[field]);
+          input.setAttribute("aria-invalid", "true");
+        } else {
+          input.removeAttribute("aria-describedby");
+          input.removeAttribute("aria-invalid");
         }
       });
+      var remove = row.querySelector("button.remove-row");
+      if (remove) {
+        remove.setAttribute("aria-label", "Remove sieve row " + number);
+      }
     });
   }
 
   function clearInputs(row) {
     row.querySelectorAll("input").forEach(function (input) {
       input.value = "";
+      input.removeAttribute("aria-describedby");
+      input.removeAttribute("aria-invalid");
     });
   }
 
@@ -48,10 +91,6 @@
       }
       var clone = rows[rows.length - 1].cloneNode(true);
       clearInputs(clone);
-      var errors = body.querySelectorAll("tr.row-error");
-      errors.forEach(function (row) {
-        row.remove();
-      });
       body.appendChild(clone);
       renumberRows(body);
       var first = clone.querySelector("input");
@@ -69,16 +108,22 @@
       if (!row) {
         return;
       }
+      // The error lines belonging to this row sit directly after it; leaving one
+      // behind would attach its message to the next row.
+      function dropErrorRows() {
+        var next = row.nextElementSibling;
+        while (next && next.classList.contains("row-error")) {
+          var following = next.nextElementSibling;
+          next.remove();
+          next = following;
+        }
+      }
       var rows = body.querySelectorAll("tr.sieve-row");
       if (rows.length <= 1) {
         clearInputs(row);
+        dropErrorRows();
       } else {
-        // The error line belonging to this row sits directly after it; leaving
-        // it behind would attach one row's message to the next row.
-        var next = row.nextElementSibling;
-        if (next && next.classList.contains("row-error")) {
-          next.remove();
-        }
+        dropErrorRows();
         row.remove();
       }
       renumberRows(body);

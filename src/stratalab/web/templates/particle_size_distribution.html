@@ -17,10 +17,13 @@
   <form method="post" action="{{ url_for('procedure', slug=page.slug) }}" novalidate>
     <div class="grid">
       {{ select_input('mass_unit', 'Mass unit', mass_units, state.selected_mass_unit,
-                      'Applies to the total dry mass, the pan mass and every retained mass.') }}
+                      'Applies to the total dry mass, the pan mass and every retained mass.',
+                      error=state.errors.get('mass_unit', '')) }}
       {{ select_input('opening_unit', 'Opening unit', length_units, state.selected_opening_unit,
-                      'Applies to every sieve opening in the table.') }}
-      {{ text_input('sample_id', 'Sample identifier (optional)', state.values.get('sample_id', '')) }}
+                      'Applies to every sieve opening in the table.',
+                      error=state.errors.get('opening_unit', '')) }}
+      {{ text_input('sample_id', 'Sample identifier (optional)', state.values.get('sample_id', ''),
+                    error=state.errors.get('sample_id', '')) }}
       {{ number_input('total_dry_mass', 'Total dry mass', state.values.get('total_dry_mass', ''),
                       unit=state.selected_mass_unit,
                       hint='Dry mass of the whole specimen before sieving.',
@@ -36,24 +39,38 @@
     <div class="table-scroll">
       <table class="data sieve-table">
         <thead>
-          <tr><th>#</th><th>Sieve label</th><th>Opening</th><th>Retained mass</th><th></th></tr>
+          <tr>
+            <th scope="col"><span class="visually-hidden">Row number</span><span aria-hidden="true">#</span></th>
+            <th scope="col">Sieve label</th>
+            <th scope="col">Opening</th>
+            <th scope="col">Retained mass</th>
+            <th scope="col"><span class="visually-hidden">Row actions</span></th>
+          </tr>
         </thead>
         <tbody id="sieve-rows">
           {% set rows = state.sieve_rows %}
           {% set count = [rows|length, 8]|max %}
+          {# The id stem of each cell differs from the submitted name: the label is
+             submitted as "sieve" and named "label" here, so that every id reads as
+             sieve-<row>-<field> and the script can rebuild them from one attribute. #}
+          {% set stems = {'sieve': 'label', 'opening': 'opening', 'retained_mass': 'mass'} %}
           {% for i in range(count) %}
+          {% set number = i + 1 %}
+          {% set prefix = 'sieve_row_' ~ number ~ '_' %}
           {% set row = rows[i] if i < rows|length else {'sieve': '', 'opening': '', 'retained_mass': ''} %}
+          {% set label_error = state.errors.get(prefix ~ 'sieve', '') %}
+          {% set opening_error = state.errors.get(prefix ~ 'opening', '') %}
+          {% set mass_error = state.errors.get(prefix ~ 'retained_mass', '') %}
           <tr class="sieve-row">
-            <td class="row-number">{{ i + 1 }}</td>
-            <td><input type="text" name="sieve" value="{{ row.sieve }}" placeholder="optional" aria-label="Sieve label, row {{ i + 1 }}"></td>
-            <td><input type="number" step="any" inputmode="decimal" name="opening" value="{{ row.opening }}" aria-label="Opening, row {{ i + 1 }}"></td>
-            <td><input type="number" step="any" inputmode="decimal" name="retained_mass" value="{{ row.retained_mass }}" aria-label="Retained mass, row {{ i + 1 }}"></td>
-            <td><button type="button" class="ghost remove-row">Remove</button></td>
+            <td class="row-number">{{ number }}</td>
+            <td><input type="text" id="sieve-{{ number }}-label" data-field="label" data-label="Sieve label" name="sieve" value="{{ row.sieve }}" placeholder="optional" aria-label="Sieve label, row {{ number }}"{% if label_error %} aria-describedby="sieve-{{ number }}-label-error" aria-invalid="true"{% endif %}></td>
+            <td><input type="number" step="any" inputmode="decimal" id="sieve-{{ number }}-opening" data-field="opening" data-label="Opening" name="opening" value="{{ row.opening }}" aria-label="Opening, row {{ number }}"{% if opening_error %} aria-describedby="sieve-{{ number }}-opening-error" aria-invalid="true"{% endif %}></td>
+            <td><input type="number" step="any" inputmode="decimal" id="sieve-{{ number }}-mass" data-field="mass" data-label="Retained mass" name="retained_mass" value="{{ row.retained_mass }}" aria-label="Retained mass, row {{ number }}"{% if mass_error %} aria-describedby="sieve-{{ number }}-mass-error" aria-invalid="true"{% endif %}></td>
+            <td><button type="button" class="ghost remove-row" aria-label="Remove sieve row {{ number }}">Remove</button></td>
           </tr>
-          {% for key, message in state.errors.items() %}
-          {% if key.startswith('sieve_row_' ~ (i + 1) ~ '_') %}
-          <tr class="row-error"><td colspan="5">{{ message }}</td></tr>
-          {% endif %}
+          {% for key, message in state.errors.items() if key.startswith(prefix) %}
+          {% set stem = stems.get(key[prefix|length:], 'row') %}
+          <tr class="row-error" data-field="{{ stem }}"><td colspan="5" id="sieve-{{ number }}-{{ stem }}-error">{{ message }}</td></tr>
           {% endfor %}
           {% endfor %}
         </tbody>
@@ -109,10 +126,11 @@
     <table class="data">
       <thead>
         <tr>
-          <th>#</th><th>Sieve</th><th>Label source</th><th class="num">Opening (mm)</th>
-          <th class="num">Retained (kg)</th><th class="num">Retained (%)</th>
-          <th class="num">Cumulative retained (%)</th>
-          <th class="num">Passing, lower (%)</th><th class="num">Passing, upper (%)</th>
+          <th scope="col">#</th><th scope="col">Sieve</th><th scope="col">Label source</th>
+          <th scope="col" class="num">Opening (mm)</th>
+          <th scope="col" class="num">Retained (kg)</th><th scope="col" class="num">Retained (%)</th>
+          <th scope="col" class="num">Cumulative retained (%)</th>
+          <th scope="col" class="num">Passing, lower (%)</th><th scope="col" class="num">Passing, upper (%)</th>
         </tr>
       </thead>
       <tbody>
@@ -154,7 +172,7 @@
   <p class="muted">Interpolation: <code>{{ result.characteristic_size_bounds_mm.interpolation }}</code>, applied to each bound separately.</p>
   <div class="table-scroll">
     <table class="data">
-      <thead><tr><th>Quantity</th><th class="num">From lower bound (mm)</th><th class="num">From upper bound (mm)</th></tr></thead>
+      <thead><tr><th scope="col">Quantity</th><th scope="col" class="num">From lower bound (mm)</th><th scope="col" class="num">From upper bound (mm)</th></tr></thead>
       <tbody>
         {% for key in ('d10', 'd30', 'd60') %}
         {% set entry = result.characteristic_size_bounds_mm[key] %}
@@ -171,7 +189,7 @@
   <p class="muted">Indicators only, computed by the engine from each bound. They are not a classification and carry no finality.</p>
   <div class="table-scroll">
     <table class="data">
-      <thead><tr><th>Bound</th><th class="num">Cu</th><th class="num">Cc</th></tr></thead>
+      <thead><tr><th scope="col">Bound</th><th scope="col" class="num">Cu</th><th scope="col" class="num">Cc</th></tr></thead>
       <tbody>
         {% for key, label in (('from_lower_passing_bound', 'lower bound'), ('from_upper_passing_bound', 'upper bound')) %}
         {% set entry = result.coefficient_indicators[key] %}

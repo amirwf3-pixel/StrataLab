@@ -16,10 +16,13 @@
   <form method="post" action="{{ url_for('procedure', slug=page.slug) }}" novalidate>
     <div class="grid">
       {{ select_input('method', 'Calculation route', methods, state.values.get('method', default_method),
-                      'oven_dry uses a directly measured dry soil mass; moist derives it from the moist mass and the water content.') }}
+                      'oven_dry uses a directly measured dry soil mass; moist derives it from the moist mass and the water content.',
+                      error=state.errors.get('method', '')) }}
       {{ select_input('mass_unit', 'Mass unit', mass_units, state.selected_mass_unit,
-                      'Applies to every mass below.') }}
-      {{ text_input('sample_id', 'Sample identifier (optional)', state.values.get('sample_id', '')) }}
+                      'Applies to every mass below.',
+                      error=state.errors.get('mass_unit', '')) }}
+      {{ text_input('sample_id', 'Sample identifier (optional)', state.values.get('sample_id', ''),
+                    error=state.errors.get('sample_id', '')) }}
       {{ number_input('test_temperature_celsius', 'Test temperature', state.values.get('test_temperature_celsius', ''),
                       unit='°C', hint='Temperature of the pycnometer contents, 0 to 40.',
                       error=state.errors.get('test_temperature_celsius', '')) }}
