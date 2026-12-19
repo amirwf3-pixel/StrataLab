@@ -33,3 +33,12 @@ htmlcov/
 
 # Playwright screenshots and server logs from the browser suite
 tests/browser/artifacts/
+
+# Cloudflare Workers pilot (see docs/operations/cloudflare-workers-pilot.md):
+# installed Node tooling, wrangler's local dev state, the packages pywrangler
+# vendors into the Worker bundle, and the lockfile uv generates for the pilot
+# (the project ships pip-based flows, so no lock is committed).
+node_modules/
+.wrangler/
+python_modules/
+uv.lock
