@@ -18,13 +18,10 @@ pytest.importorskip(
     reason="the browser QA needs the browser extra and an installed browser",
 )
 
-from playwright.sync_api import sync_playwright
-
 pytestmark = pytest.mark.browser
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
 SHOWCASE_ROOT = REPOSITORY_ROOT / "static-showcase"
-ARTIFACTS = REPOSITORY_ROOT / "tests" / "browser" / "artifacts"
 PROJECT_PREFIX = "/StrataLab"
 
 
@@ -64,18 +61,6 @@ def static_site_url() -> Iterator[str]:
         server.shutdown()
         thread.join(timeout=5)
         server.server_close()
-
-
-@pytest.fixture(scope="session")
-def browser() -> Iterator[Any]:
-    """Launch the browser selected by the existing CI browser matrix."""
-    name = os.environ.get("BROWSER", "chromium")
-    with sync_playwright() as playwright:
-        launched = getattr(playwright, name).launch()
-        try:
-            yield launched
-        finally:
-            launched.close()
 
 
 def _open_page(browser: Any, width: int, height: int = 900) -> Any:
@@ -141,12 +126,26 @@ def _measure_layout(page: Any) -> dict[str, Any]:
     )
 
 
-def test_chromium_responsive_layout_and_screenshots(browser: Any, static_site_url: str) -> None:
+def test_chromium_responsive_layout_and_screenshots(
+    browser: Any, static_site_url: str, artifacts: Path
+) -> None:
     """Exercise real Chromium layouts at mobile, tablet, and desktop widths."""
     if os.environ.get("BROWSER", "chromium") != "chromium":
         pytest.skip("the requested viewport sweep and screenshots are Chromium-only")
 
-    ARTIFACTS.mkdir(parents=True, exist_ok=True)
+    artifacts.mkdir(parents=True, exist_ok=True)
+    (artifacts / "static-showcase-browser.txt").write_text(
+        "\n".join(
+            [
+                "target: static-showcase/index.html via isolated Python static server",
+                f"url: {static_site_url}",
+                f"browser: {os.environ.get('BROWSER', 'chromium')}",
+                f"browser version: {browser.version}",
+            ]
+        )
+        + "\n",
+        encoding="utf-8",
+    )
     for width, expected_procedure_columns, expected_arch_columns, expected_flow_columns in (
         (360, 1, 1, 1),
         (768, 2, 1, 2),
@@ -171,7 +170,7 @@ def test_chromium_responsive_layout_and_screenshots(browser: Any, static_site_ur
             assert metrics["architectureColumns"] == expected_arch_columns, metrics
             assert metrics["flowColumns"] == expected_flow_columns, metrics
             page.screenshot(
-                path=str(ARTIFACTS / f"static-showcase-chromium-{width}.png"),
+                path=str(artifacts / f"static-showcase-chromium-{width}.png"),
                 full_page=True,
                 animations="disabled",
             )
