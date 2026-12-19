@@ -6,6 +6,7 @@
 | Method | **M3** only: an automated browser driving the application over HTTP |
 | Code under test | `bc102b3ff5454198c3e08e47e1e8cbbc26ef627c`, branched from `main` at `d62d98920feeeb49003db3e7c29515219e0634d4` |
 | Workflow run | [`50508874050`](https://github.com/amirwf3-pixel/StrataLab/actions/runs/50508874050) — event `push`, conclusion `success`, six jobs |
+| Re-runs | the same suite also ran green at `4177fb8` and at `cc7c7cb` (`50509465056`, `50509965062`), the two documentation commits on this branch; no application code differs between them, so the results above apply unchanged |
 | Browser jobs | `Browser chromium (Playwright)` — 21 passed; `Browser firefox (Playwright)` — 21 passed |
 | Chromium | `161.0.8219.4`, headless, Linux, device pixel ratio 1 and 2 |
 | Firefox | `162.0.1`, headless, Linux, device pixel ratio 1 and 2 |
