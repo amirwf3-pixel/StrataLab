@@ -4,9 +4,11 @@
 >
 > This file is the text a published statement *could* carry. It is **not** an accessibility statement:
 > it is not reachable at any URL (the reserved `/accessibility` route answers `404`), it is not linked
-> from any page, it has not been approved (`D-7` is open), and no browser, screen reader or audit has
-> been run against it. It makes **no** conformance claim, cites **no** standard as met, and asserts
-> **no** user outcome.
+> from any page, it has not been approved (`D-7` is open), and no screen reader and no external audit
+> has been run against it. An automated browser does now run against the interface, and §2 says which
+> sentences that touches; a browser measures markup and layout, not whether this text is true for a
+> person. It makes **no** conformance claim, cites **no** standard as met, and asserts **no** user
+> outcome.
 >
 > **Prepared:** 2026-12-17 by the Arena agent, from the source at `9e63f68fe4f2c7aa71b3e596abe601afe1fc65a8`.
 > **Revised:** 2026-12-19, to keep the evidence rows in §2 true after PR #10 and to record the first browser
@@ -111,7 +113,7 @@ depends on a judgement that has not been made.
 | # | Missing | Why it blocks publication | Who supplies it |
 | --- | --- | --- | --- |
 | 1 | `D-7` decision: the target, and the wording above approved or amended | the project forbids publishing an accessibility claim before `D-7` is approved | owner |
-| 2 | a dated M4 accessibility pass (browser, keyboard, zoom, at least one screen reader) | the roadmap requires it before the `/accessibility` route exists | Arena, in an environment with a browser (Phase 1 work) |
+| 2 | a dated M4 pass: at least one screen reader, with keyboard only | the roadmap requires it before the `/accessibility` route exists. The browser, keyboard and viewport half now exists as `M3` (`docs/verification/m3-browser-run-2026-12-19.md`); a screen reader is the part no automated environment here can supply | the owner, at a machine with NVDA or VoiceOver — checklist in `docs/verification/m4-manual-at-checklist.md` |
 | 3 | ~~the contrast remediation~~ — **done in `15dfeb0`**, and asserted by `tests/web/test_contrast.py` | no longer outstanding; the statement may now describe the measured values above, subject to the other five rows | Arena (done) |
 | 4 | a contact route | a statement with no way to report a problem is not a statement | owner |
 | 5 | an authorised route and page | the route does not exist; creating it is Phase 1 work | owner authorises; Arena implements |
