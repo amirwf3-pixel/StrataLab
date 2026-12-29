@@ -1,0 +1,23 @@
+// Cloudflare Workers configuration for the StrataLab pilot.
+//
+// Deliberately minimal: one Worker, one Python entry point, the Python Workers
+// runtime flag, and the free `workers.dev` hostname. No custom domain, no route,
+// no KV, no D1, no R2, no Durable Objects, no Queues, no service bindings and no
+// paid resources of any kind — the application is stateless, writes nothing and
+// talks to no other service, so it needs none of them.
+//
+// The Worker is a pilot. The reference deployment remains the container in
+// `Dockerfile` behind Gunicorn; see docs/operations/deployment.md and
+// docs/operations/cloudflare-workers-pilot.md. Run wrangler from this directory.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "stratalab-pilot",
+  "main": "worker.py",
+  // A Python Workers deployment resolves its Pyodide (CPython-to-Wasm) version
+  // from this date, so it is pinned to the day the pilot was written.
+  "compatibility_date": "2026-12-19",
+  // Selects the Python runtime. Without this flag a `.py` entry point is rejected.
+  "compatibility_flags": ["python_workers"],
+  // Serves the Worker on https://stratalab-pilot.<account>.workers.dev.
+  "workers_dev": true
+}

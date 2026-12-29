@@ -1,0 +1,42 @@
+# Cloudflare Python Workers project for the StrataLab pilot.
+#
+# This file exists so that `pywrangler` finds the *Worker's* dependencies, and it
+# is the only place the pilot's tooling is declared. It is not the library's
+# project file: ../../pyproject.toml is untouched, installs exactly as before,
+# and `pip install stratalab` never sees anything from this directory.
+#
+# Why a separate project rather than an extra on the library: `pywrangler sync`
+# reads `[project.dependencies]` of the nearest pyproject.toml and vendors that
+# list — and only that list, not extras and not dependency groups — into
+# `python_modules/` for the Pyodide runtime. The library's runtime dependencies
+# are `pint` alone by design, and the interface's `flask` lives in an extra, so a
+# Worker pointed at the library's own file would be deployed without Flask and
+# without the package itself. Declaring the Worker's three dependencies here
+# keeps both facts true at once.
+
+[project]
+name = "stratalab-pilot-worker"
+version = "0.0.0"
+description = "Cloudflare Workers pilot for the StrataLab interface. Not a distributable package."
+# The Worker executes on CPython 3.14 inside Pyodide: a compatibility date of
+# 2026-12-19 selects the `python_workers_314` runtime, which Cloudflare gates
+# from 2026-09-08 (pywrangler's PYTHON_COMPAT_VERSIONS table). This floor is the
+# runtime's, not a change to the library's 3.11 in ../../pyproject.toml -- but it
+# does mean the pilot runs the library on an interpreter the project's CI matrix
+# (3.11, 3.12, 3.13) does not cover, which is recorded as a pilot risk.
+requires-python = ">=3.14"
+# The complete vendored set. `stratalab` comes from this checkout (see
+# [tool.uv.sources] below), so the Worker always runs the code under review.
+dependencies = ["flask>=3.0,<4", "pint>=0.25,<0.26", "stratalab"]
+
+# Cloudflare's own tooling: `workers-runtime-sdk` provides the `workers` module
+# the entry point imports, and `workers-py` provides the `pywrangler` CLI. Both
+# live here rather than in the library's `[project.optional-dependencies]`, so no
+# install of the library changes and no extra exists for a thing no user needs.
+[dependency-groups]
+dev = ["workers-py>=1.17,<2", "workers-runtime-sdk>=1.9,<2"]
+
+[tool.uv.sources]
+# The library under test, from this checkout. A path source is resolved from its
+# static metadata, so vendoring needs no build and always reflects the tree.
+stratalab = { path = ".." }
